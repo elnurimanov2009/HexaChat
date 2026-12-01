@@ -70,10 +70,7 @@
       --msg-other: #103329;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       background-color: var(--bg-main);
@@ -97,39 +94,73 @@
     .text-app-accent { color: var(--accent); }
     .bg-app-accent-soft { background-color: var(--accent-soft); }
 
-    .bubble-me {
-      background: var(--msg-me);
-      color: #ffffff;
-    }
+    .bubble-me { background: var(--msg-me); color: #ffffff; }
+    .bubble-other { background-color: var(--msg-other); color: var(--text-main); border: 1px solid var(--border-color); }
 
-    .bubble-other {
-      background-color: var(--msg-other);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-    }
-
-    .custom-scroll::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: var(--border-color);
-      border-radius: 9999px;
-    }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 9999px; }
 
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .msg-animate {
-      animation: fadeSlideUp 0.18s ease-out;
+    .msg-animate { animation: fadeSlideUp 0.18s ease-out; }
+
+    /* Mobil və Desktop görünüş qaydaları */
+    #chat-screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    #chat-screen.active {
+      display: flex;
+    }
+
+    #sidebar-panel {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    #chat-panel {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Geniş ekran və ya telefonda PC görünüşü (768px+) */
+    @media (min-width: 768px) {
+      #sidebar-panel {
+        width: 360px !important;
+        display: flex !important;
+      }
+      #chat-panel {
+        display: flex !important;
+      }
+      #mobile-back-btn {
+        display: none !important;
+      }
+    }
+
+    /* Dar mobil ekranda söhbət açıq olanda */
+    @media (max-width: 767px) {
+      body.mobile-chat-open #sidebar-panel {
+        display: none;
+      }
+      body.mobile-chat-open #chat-panel {
+        display: flex;
+      }
     }
   </style>
 </head>
-<body class="flex flex-col select-none sm:select-auto">
+<body class="flex flex-col">
 
   <!-- TOAST BİLDİRİŞİ -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-app-card border border-app shadow-2xl text-xs font-medium text-app-main backdrop-blur-md">
@@ -137,10 +168,9 @@
     <span id="toast-text">Bildiriş</span>
   </div>
 
-  <!-- ================= AUTH (GİRİŞ / QEYDİYYAT) EKRANI ================= -->
+  <!-- ================= AUTH EKRANI ================= -->
   <div id="auth-screen" class="flex-1 flex items-center justify-center p-4 overflow-y-auto bg-app-main">
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 sm:p-8 shadow-2xl">
-      <!-- Brend Loqosu -->
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-14 h-14 rounded-2xl bg-app-accent flex items-center justify-center text-white shadow-lg mb-3">
           <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -150,90 +180,48 @@
         </div>
         <div class="flex items-center gap-2">
           <h1 class="text-2xl font-bold tracking-tight">HexaChat</h1>
-          <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            Online
-          </span>
+          <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Online</span>
         </div>
         <p class="text-xs text-app-muted mt-1.5 max-w-xs">
           Nömrə paylaşmadan, 6 simvollu unikal <span class="font-mono text-app-accent font-semibold">#ID</span> kodunuzla real vaxtda mesajlaşın
         </p>
       </div>
 
-      <!-- Tab Keçidi -->
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-app-input border border-app mb-5">
-        <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition">
-          Daxil ol
-        </button>
-        <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition">
-          Qeydiyyatdan keç
-        </button>
+        <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition">Daxil ol</button>
+        <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition">Qeydiyyatdan keç</button>
       </div>
 
       <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <div id="username-wrapper" class="hidden">
           <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">Görünən Adınız</label>
-          <div class="relative">
-            <input type="text" id="auth-username" placeholder="Məs: Elnur İmanov" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
-            <svg class="w-4 h-4 text-app-muted absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-            </svg>
-          </div>
+          <input type="text" id="auth-username" placeholder="Məs: Elnur İmanov" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
         </div>
 
         <div>
           <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">E-poçt ünvanı</label>
-          <div class="relative">
-            <input type="email" id="auth-email" required placeholder="ad@numune.com" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
-            <svg class="w-4 h-4 text-app-muted absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-            </svg>
-          </div>
+          <input type="email" id="auth-email" required placeholder="ad@numune.com" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
         </div>
 
         <div>
           <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">Şifrə</label>
-          <div class="relative">
-            <input type="password" id="auth-password" required minlength="6" placeholder="Ən azı 6 simvol" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
-            <svg class="w-4 h-4 text-app-muted absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-            </svg>
-          </div>
+          <input type="password" id="auth-password" required minlength="6" placeholder="Ən azı 6 simvol" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
         </div>
 
         <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400"></div>
 
         <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-app-accent text-white font-semibold text-sm shadow-lg transition flex items-center justify-center gap-2">
           <span>Daxil ol</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-          </svg>
         </button>
       </form>
-
-      <div class="mt-6 pt-4 border-t border-app flex items-center justify-between text-[11px] text-app-muted">
-        <span class="flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-          </svg>
-          Nömrəsiz & Məxfi
-        </span>
-        <span class="flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-          </svg>
-          Avtomatik #ID Kodu
-        </span>
-      </div>
     </div>
   </div>
 
-  <!-- ================= ƏSAS TƏTBİQ İNTERFEYSİ ================= -->
-  <div id="chat-screen" class="hidden flex-1 flex h-full overflow-hidden">
+  <!-- ================= ƏSAS SÖHBƏT EKRANI ================= -->
+  <div id="chat-screen">
 
-    <!-- SOL PANEL (SIDEBAR) -->
-    <aside id="sidebar-panel" class="w-full md:w-[350px] lg:w-[380px] bg-app-sidebar border-r border-app flex flex-col h-full shrink-0">
-
-      <!-- 1. Üst Brend & Status Başlığı (1-ci şəkildəki dolğun header) -->
+    <!-- SOL PANEL -->
+    <aside id="sidebar-panel" class="bg-app-sidebar border-r border-app">
       <div class="px-4 py-3.5 border-b border-app flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-app-accent flex items-center justify-center text-white shadow">
@@ -251,21 +239,17 @@
         </div>
       </div>
 
-      <!-- 2. İstifadəçi Profil Kartı & Kopyala / Dəvət / Ayarlar -->
+      <!-- İstifadəçi Profil Kartı -->
       <div class="p-4 border-b border-app flex items-center justify-between gap-2">
         <div onclick="openSettings()" class="flex items-center gap-3 min-w-0 cursor-pointer group">
           <div class="relative shrink-0">
             <img id="my-avatar-img" class="w-11 h-11 rounded-full object-cover border border-app hidden" alt="Profil" />
-            <div id="my-avatar-fallback" class="w-11 h-11 rounded-full bg-app-accent text-white font-bold text-base flex items-center justify-center shadow">
-              ?
-            </div>
+            <div id="my-avatar-fallback" class="w-11 h-11 rounded-full bg-app-accent text-white font-bold text-base flex items-center justify-center shadow">?</div>
             <span class="w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#111827] absolute bottom-0 right-0"></span>
           </div>
 
           <div class="min-w-0">
-            <div id="my-username" class="font-semibold text-sm truncate group-hover:text-app-accent transition">
-              Yüklənir...
-            </div>
+            <div id="my-username" class="font-semibold text-sm truncate group-hover:text-app-accent transition">Yüklənir...</div>
             <button type="button" onclick="event.stopPropagation(); copyMyID()" title="ID kodunu kopyala" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-app-input border border-app text-xs font-mono text-app-accent hover:border-indigo-500/50 transition">
               <span id="my-custom-id">#------</span>
               <svg class="w-3 h-3 text-app-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -276,14 +260,13 @@
           </div>
         </div>
 
-        <!-- Sağ Əməliyyat Düymələri -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="copyInviteLink()" title="Birbaşa dəvət linkini kopyala" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main hover:border-indigo-500/40 transition">
+          <button type="button" onclick="copyInviteLink()" title="Dəvət linkini kopyala" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
             </svg>
           </button>
-          <button type="button" onclick="openSettings()" title="Ayarlar (Ad, Şəkil, Tema)" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main hover:border-indigo-500/40 transition">
+          <button type="button" onclick="openSettings()" title="Ayarlar" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -292,16 +275,14 @@
         </div>
       </div>
 
-      <!-- 3. Dost Axtarış Bölməsi -->
+      <!-- Dost Axtarış Bölməsi -->
       <div class="p-4 border-b border-app">
         <form onsubmit="searchUserByID(event)" class="flex gap-2">
           <div class="relative flex-1">
             <span class="absolute left-3.5 top-2.5 text-sm font-mono text-app-muted">#</span>
             <input type="text" id="search-id-input" maxlength="7" placeholder="Dost axtar (məs: b91K22)" class="w-full pl-8 pr-3 py-2 rounded-xl bg-app-input border border-app text-xs sm:text-sm font-mono focus:outline-none focus:border-indigo-500 transition" />
           </div>
-          <button type="submit" class="px-3.5 py-2 rounded-xl bg-app-accent text-white text-xs sm:text-sm font-semibold shadow flex items-center gap-1 shrink-0 transition">
-            <span>+ Axtar</span>
-          </button>
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-app-accent text-white text-xs sm:text-sm font-semibold shadow shrink-0 transition">+ Axtar</button>
         </form>
         <div class="flex items-center justify-between mt-2 px-1 text-[11px] text-app-muted">
           <span>Başqa hesabın #ID kodunu yaz</span>
@@ -309,13 +290,13 @@
         </div>
       </div>
 
-      <!-- 4. Söhbətlər Başlığı & Sayğacı -->
+      <!-- Söhbətlər Başlığı -->
       <div class="px-4 pt-3 pb-2 flex items-center justify-between">
         <span class="text-[11px] font-bold uppercase tracking-wider text-app-muted">Söhbətlər</span>
         <span id="contacts-count" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-app-input border border-app text-app-muted">0</span>
       </div>
 
-      <!-- 5. Kontaktlar Siyahısı -->
+      <!-- Kontaktlar Siyahısı -->
       <div id="contacts-list" class="flex-1 overflow-y-auto custom-scroll px-2 pb-3 space-y-1">
         <div class="h-full flex flex-col items-center justify-center text-center p-6">
           <p class="text-xs text-app-muted leading-relaxed max-w-[230px]">
@@ -326,45 +307,25 @@
       </div>
     </aside>
 
-    <!-- SAĞ PANEL (MESAJLAŞMA SAHƏSİ) -->
-    <main id="chat-panel" class="hidden md:flex flex-1 flex-col h-full bg-app-main relative">
-
-      <!-- Boş Qarşılama Ekranı (1-ci şəkildəki dolğun mərkəz) -->
+    <!-- SAĞ PANEL -->
+    <main id="chat-panel" class="bg-app-main relative">
       <div id="empty-chat-state" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
         <div class="w-16 h-16 rounded-2xl bg-app-card border border-app flex items-center justify-center text-app-accent shadow-xl mb-4">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
           </svg>
         </div>
-
         <h2 class="text-xl font-bold tracking-tight">HexaChat-a xoş gəlmisiniz!</h2>
         <p class="text-xs sm:text-sm text-app-muted max-w-md mt-2 leading-relaxed">
           Söhbətə başlamaq üçün sol paneldən dost seçin və ya qarşı tərəfin 6 simvollu <span class="font-mono text-app-accent font-semibold">#ID</span> kodunu daxil edin.
         </p>
-
-        <!-- Xüsusiyyət Etiketləri -->
-        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-5">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-app-card border border-app text-xs text-app-muted">
-            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-            </svg>
-            Nömrəsiz əlaqə
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-app-card border border-app text-xs text-app-muted">
-            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-            </svg>
-            Real vaxtda mesajlaşma
-          </span>
-        </div>
       </div>
 
-      <!-- AKTİV SÖHBƏT PƏNCƏRƏSİ -->
-      <div id="active-chat-container" class="hidden flex-1 flex flex-col h-full">
-        <!-- Söhbət Başlığı -->
-        <header class="px-4 py-3 bg-app-sidebar border-b border-app flex items-center justify-between gap-3">
+      <!-- AKTİV SÖHBƏT -->
+      <div id="active-chat-container" class="hidden flex-1 flex flex-col h-full min-h-0">
+        <header class="px-4 py-3 bg-app-sidebar border-b border-app flex items-center justify-between gap-3 shrink-0">
           <div class="flex items-center gap-3 min-w-0">
-            <button type="button" onclick="closeMobileChat()" class="md:hidden p-2 -ml-1.5 rounded-xl bg-app-input border border-app text-app-main">
+            <button id="mobile-back-btn" type="button" onclick="closeMobileChat()" class="p-2 -ml-1.5 rounded-xl bg-app-input border border-app text-app-main">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
               </svg>
@@ -372,9 +333,7 @@
 
             <div class="relative shrink-0">
               <img id="peer-avatar-img" class="w-10 h-10 rounded-full object-cover border border-app hidden" alt="Peer" />
-              <div id="peer-avatar-fallback" class="w-10 h-10 rounded-full bg-app-accent text-white font-bold flex items-center justify-center">
-                ?
-              </div>
+              <div id="peer-avatar-fallback" class="w-10 h-10 rounded-full bg-app-accent text-white font-bold flex items-center justify-center">?</div>
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#111827] absolute bottom-0 right-0"></span>
             </div>
 
@@ -387,137 +346,81 @@
             </div>
           </div>
 
-          <button type="button" onclick="copyPeerID()" title="Qarşı tərəfin ID-sini kopyala" class="px-2.5 py-1.5 rounded-xl bg-app-input border border-app text-xs font-mono text-app-muted hover:text-app-main transition shrink-0">
-            ID Kopyala
-          </button>
+          <button type="button" onclick="copyPeerID()" class="px-2.5 py-1.5 rounded-xl bg-app-input border border-app text-xs font-mono text-app-muted hover:text-app-main transition shrink-0">ID Kopyala</button>
         </header>
 
-        <!-- Mesajlar Axını -->
-        <div id="messages-box" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3"></div>
+        <div id="messages-box" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3 min-h-0"></div>
 
-        <!-- Sürətli Emoji Paneli -->
-        <div id="emoji-bar" class="hidden px-4 py-2 bg-app-sidebar border-t border-app flex items-center gap-2 overflow-x-auto custom-scroll">
-          <button type="button" onclick="insertEmoji('👋')" class="text-lg hover:scale-125 transition">👋</button>
-          <button type="button" onclick="insertEmoji('😂')" class="text-lg hover:scale-125 transition">😂</button>
-          <button type="button" onclick="insertEmoji('❤️')" class="text-lg hover:scale-125 transition">❤️</button>
-          <button type="button" onclick="insertEmoji('🔥')" class="text-lg hover:scale-125 transition">🔥</button>
-          <button type="button" onclick="insertEmoji('👍')" class="text-lg hover:scale-125 transition">👍</button>
-          <button type="button" onclick="insertEmoji('😎')" class="text-lg hover:scale-125 transition">😎</button>
-          <button type="button" onclick="insertEmoji('🎉')" class="text-lg hover:scale-125 transition">🎉</button>
-          <button type="button" onclick="insertEmoji('🤔')" class="text-lg hover:scale-125 transition">🤔</button>
-          <button type="button" onclick="insertEmoji('🙏')" class="text-lg hover:scale-125 transition">🙏</button>
-          <button type="button" onclick="insertEmoji('✨')" class="text-lg hover:scale-125 transition">✨</button>
+        <div id="emoji-bar" class="hidden px-4 py-2 bg-app-sidebar border-t border-app flex items-center gap-2 overflow-x-auto custom-scroll shrink-0">
+          <button type="button" onclick="insertEmoji('👋')" class="text-lg">👋</button>
+          <button type="button" onclick="insertEmoji('😂')" class="text-lg">😂</button>
+          <button type="button" onclick="insertEmoji('❤️')" class="text-lg">❤️</button>
+          <button type="button" onclick="insertEmoji('🔥')" class="text-lg">🔥</button>
+          <button type="button" onclick="insertEmoji('👍')" class="text-lg">👍</button>
+          <button type="button" onclick="insertEmoji('😎')" class="text-lg">😎</button>
+          <button type="button" onclick="insertEmoji('🎉')" class="text-lg">🎉</button>
         </div>
 
-        <!-- Mesaj Yazma Paneli -->
-        <form onsubmit="sendMessage(event)" class="p-3 bg-app-sidebar border-t border-app flex items-center gap-2">
-          <button type="button" onclick="toggleEmojiBar()" title="Emojilər" class="p-2.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10"/>
-              <path stroke-linecap="round" d="M8 14s1.5 2 4 2 4-2 4-2"/>
-              <line x1="9" y1="9" x2="9.01" y2="9"/>
-              <line x1="15" y1="9" x2="15.01" y2="9"/>
-            </svg>
-          </button>
-
-          <input type="text" id="message-input" autocomplete="off" placeholder="Mesajınızı yazın..." class="flex-1 px-4 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
-
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow flex items-center gap-1.5 shrink-0 transition">
-            <span class="hidden sm:inline">Göndər</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
-            </svg>
-          </button>
+        <form onsubmit="sendMessage(event)" class="p-3 bg-app-sidebar border-t border-app flex items-center gap-2 shrink-0">
+          <button type="button" onclick="toggleEmojiBar()" class="p-2.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition shrink-0">😊</button>
+          <input type="text" id="message-input" autocomplete="off" placeholder="Mesajınızı yazın..." class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow shrink-0 transition">Göndər</button>
         </form>
       </div>
     </main>
   </div>
 
-  <!-- ================= AYARLAR (SETTINGS) MODALI ================= -->
+  <!-- ================= AYARLAR MODALI ================= -->
   <div id="settings-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 shadow-2xl max-h-[90dvh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between pb-3.5 border-b border-app mb-5">
-        <div class="flex items-center gap-2">
-          <svg class="w-5 h-5 text-app-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-          <h2 class="text-base font-bold">Profil və Sayt Ayarları</h2>
-        </div>
-        <button type="button" onclick="closeSettings()" class="p-1.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
+        <h2 class="text-base font-bold">Profil və Sayt Ayarları</h2>
+        <button type="button" onclick="closeSettings()" class="p-1.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main">✕</button>
       </div>
 
-      <!-- Profil Şəkli Yükləmə -->
       <div class="flex flex-col items-center mb-5">
         <img id="settings-avatar-img" class="w-20 h-20 rounded-full object-cover border-2 border-app shadow-lg hidden" alt="Avatar Preview" />
-        <div id="settings-avatar-fallback" class="w-20 h-20 rounded-full bg-app-accent text-white text-2xl font-bold flex items-center justify-center shadow-lg">
-          ?
-        </div>
-
+        <div id="settings-avatar-fallback" class="w-20 h-20 rounded-full bg-app-accent text-white text-2xl font-bold flex items-center justify-center shadow-lg">?</div>
         <div class="flex items-center gap-2 mt-3">
-          <label class="px-3.5 py-1.5 rounded-xl bg-app-input border border-app text-xs font-medium cursor-pointer hover:border-indigo-500/50 transition flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-app-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-            </svg>
-            <span>Şəkil Seç</span>
+          <label class="px-3.5 py-1.5 rounded-xl bg-app-input border border-app text-xs font-medium cursor-pointer">
+            📷 Şəkil Seç
             <input type="file" id="avatar-file-input" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
           </label>
-          <button type="button" onclick="removeAvatar()" class="px-3 py-1.5 rounded-xl bg-app-input border border-app text-xs text-rose-400 hover:bg-rose-500/10 transition">
-            Şəkli Sil
-          </button>
+          <button type="button" onclick="removeAvatar()" class="px-3 py-1.5 rounded-xl bg-app-input border border-app text-xs text-rose-400">Şəkli Sil</button>
         </div>
       </div>
 
-      <!-- Ad Dəyişmə -->
       <div class="mb-5">
         <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">Görünən Ad</label>
-        <input type="text" id="settings-username-input" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
+        <input type="text" id="settings-username-input" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
       </div>
 
-      <!-- Sayt Teması -->
       <div class="mb-6">
         <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-2">Sayt Teması</label>
         <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="setTheme('dark')" class="p-2.5 rounded-xl border border-app bg-[#0b0f19] text-slate-100 text-xs font-medium flex items-center gap-2.5 hover:border-indigo-500 transition">
-            <span class="w-3.5 h-3.5 rounded-full bg-indigo-500 shrink-0"></span>
-            <span>Tünd (Dark)</span>
+          <button type="button" onclick="setTheme('dark')" class="p-2.5 rounded-xl border border-app bg-[#0b0f19] text-slate-100 text-xs font-medium flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-indigo-500"></span> Tünd
           </button>
-          <button type="button" onclick="setTheme('light')" class="p-2.5 rounded-xl border border-app bg-slate-100 text-slate-900 text-xs font-medium flex items-center gap-2.5 hover:border-indigo-500 transition">
-            <span class="w-3.5 h-3.5 rounded-full bg-indigo-600 shrink-0"></span>
-            <span>İşıqlı (Light)</span>
+          <button type="button" onclick="setTheme('light')" class="p-2.5 rounded-xl border border-app bg-slate-100 text-slate-900 text-xs font-medium flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-indigo-600"></span> İşıqlı
           </button>
-          <button type="button" onclick="setTheme('cyberpunk')" class="p-2.5 rounded-xl border border-app bg-[#150b30] text-pink-200 text-xs font-medium flex items-center gap-2.5 hover:border-pink-500 transition">
-            <span class="w-3.5 h-3.5 rounded-full bg-pink-500 shrink-0"></span>
-            <span>Neon Cyber</span>
+          <button type="button" onclick="setTheme('cyberpunk')" class="p-2.5 rounded-xl border border-app bg-[#150b30] text-pink-200 text-xs font-medium flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-pink-500"></span> Neon
           </button>
-          <button type="button" onclick="setTheme('emerald')" class="p-2.5 rounded-xl border border-app bg-[#0e2c23] text-emerald-100 text-xs font-medium flex items-center gap-2.5 hover:border-emerald-500 transition">
-            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span>
-            <span>Zümrüd</span>
+          <button type="button" onclick="setTheme('emerald')" class="p-2.5 rounded-xl border border-app bg-[#0e2c23] text-emerald-100 text-xs font-medium flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Zümrüd
           </button>
         </div>
       </div>
 
-      <!-- Yadda Saxla & Çıxış -->
       <div class="space-y-2.5">
-        <button type="button" onclick="saveProfileSettings()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow-lg transition">
-          Dəyişiklikləri Yadda Saxla
-        </button>
-        <button type="button" onclick="logoutUser()" class="w-full py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-rose-500/20 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-          </svg>
-          <span>Hesabdan Çıx</span>
-        </button>
+        <button type="button" onclick="saveProfileSettings()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow-lg">Dəyişiklikləri Yadda Saxla</button>
+        <button type="button" onclick="logoutUser()" class="w-full py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs font-semibold">Hesabdan Çıx</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= FIREBASE SDK & TƏTBİQ MƏNTİQİ ================= -->
+  <!-- ================= FIREBASE SDK ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -562,9 +465,9 @@
     let currentUserData = null;
     let activePeer = null;
     let unsubscribeMessages = null;
+    let unsubscribeUserDoc = null;
     let pendingAvatarBase64 = "";
 
-    // Yaddaşdakı temanı tətbiq et
     const savedTheme = localStorage.getItem("hexachat_theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
 
@@ -583,7 +486,7 @@
       window._toastTimer = setTimeout(() => {
         toast.classList.add("hidden");
         toast.classList.remove("flex");
-      }, 2600);
+      }, 2800);
     }
 
     function generateCustomID() {
@@ -645,45 +548,49 @@
     };
 
     onAuthStateChanged(auth, async (user) => {
+      if (unsubscribeUserDoc) unsubscribeUserDoc();
+
       if (user) {
         const userRef = doc(db, "users", user.uid);
-        const snap = await getDoc(userRef);
+        const initialSnap = await getDoc(userRef);
 
-        if (snap.exists()) {
-          currentUserData = snap.data();
-        } else {
-          currentUserData = {
+        if (!initialSnap.exists()) {
+          await setDoc(userRef, {
             uid: user.uid,
             email: user.email,
             username: user.email.split("@")[0],
             customId: generateCustomID(),
             avatar: "",
             contacts: []
-          };
-          await setDoc(userRef, currentUserData);
+          });
         }
 
-        renderMyProfile();
-        await loadContacts();
+        unsubscribeUserDoc = onSnapshot(userRef, async (snap) => {
+          if (!snap.exists()) return;
+          currentUserData = snap.data();
+          renderMyProfile();
+          await loadContacts();
+        });
 
         document.getElementById("auth-screen").classList.add("hidden");
-        document.getElementById("chat-screen").classList.remove("hidden");
+        document.getElementById("chat-screen").classList.add("active");
 
-        // Dəvət linki ilə gəlibsə (?chat=ID)
         const params = new URLSearchParams(window.location.search);
         const inviteId = params.get("chat");
         if (inviteId) {
           document.getElementById("search-id-input").value = inviteId.replace("#", "");
-          searchUserByID(new Event("submit"));
+          setTimeout(() => searchUserByID(new Event("submit")), 600);
         }
       } else {
         currentUserData = null;
-        document.getElementById("chat-screen").classList.add("hidden");
+        document.body.classList.remove("mobile-chat-open");
+        document.getElementById("chat-screen").classList.remove("active");
         document.getElementById("auth-screen").classList.remove("hidden");
       }
     });
 
     function renderMyProfile() {
+      if (!currentUserData) return;
       document.getElementById("my-username").textContent = currentUserData.username;
       document.getElementById("my-custom-id").textContent = currentUserData.customId;
 
@@ -721,6 +628,7 @@
     };
 
     async function loadContacts() {
+      if (!currentUserData) return;
       const listEl = document.getElementById("contacts-list");
       const countEl = document.getElementById("contacts-count");
       const contactUids = currentUserData.contacts || [];
@@ -738,7 +646,7 @@
         return;
       }
 
-      listEl.innerHTML = "";
+      const fragment = document.createDocumentFragment();
       for (const uid of contactUids) {
         const snap = await getDoc(doc(db, "users", uid));
         if (!snap.exists()) continue;
@@ -769,18 +677,20 @@
             <p class="text-xs text-app-muted truncate mt-0.5">Söhbəti açmaq üçün klikləyin</p>
           </div>
         `;
-        listEl.appendChild(btn);
+        fragment.appendChild(btn);
       }
+      listEl.innerHTML = "";
+      listEl.appendChild(fragment);
     }
 
     window.searchUserByID = async (e) => {
       e.preventDefault();
       let raw = document.getElementById("search-id-input").value.trim();
-      if (!raw) return;
+      if (!raw || !currentUserData) return;
       const code = raw.startsWith("#") ? raw : "#" + raw;
 
       if (code === currentUserData.customId) {
-        showToast("Öz ID kodunuzu axtara bilməzsiniz!");
+        showToast("Öz ID kodunuza yaza bilməzsiniz! Telefonda fərqli hesab açın.");
         return;
       }
 
@@ -788,7 +698,7 @@
       const snap = await getDocs(q);
 
       if (snap.empty) {
-        showToast("Bu #ID ilə istifadəçi tapılmadı.");
+        showToast("Bu #ID tapılmadı (böyük/kiçik hərflərə diqqət edin).");
         return;
       }
 
@@ -797,12 +707,7 @@
         contacts: arrayUnion(peer.uid)
       });
 
-      if (!currentUserData.contacts.includes(peer.uid)) {
-        currentUserData.contacts.push(peer.uid);
-      }
-
       document.getElementById("search-id-input").value = "";
-      await loadContacts();
       openChatWithPeer(peer);
     };
 
@@ -814,11 +719,7 @@
       activePeer = peer;
       loadContacts();
 
-      // Telefon ekranında panel keçidi
-      document.getElementById("sidebar-panel").classList.add("hidden", "md:flex");
-      document.getElementById("chat-panel").classList.remove("hidden");
-      document.getElementById("chat-panel").classList.add("flex");
-
+      document.body.classList.add("mobile-chat-open");
       document.getElementById("empty-chat-state").classList.add("hidden");
       document.getElementById("active-chat-container").classList.remove("hidden");
 
@@ -875,7 +776,6 @@
             isMe ? "bubble-me rounded-br-sm" : "bubble-other rounded-bl-sm"
           }`;
           bubble.textContent = m.text;
-
           row.appendChild(bubble);
 
           if (timeStr) {
@@ -893,10 +793,7 @@
     }
 
     window.closeMobileChat = () => {
-      activePeer = null;
-      document.getElementById("chat-panel").classList.add("hidden");
-      document.getElementById("chat-panel").classList.remove("flex");
-      document.getElementById("sidebar-panel").classList.remove("hidden");
+      document.body.classList.remove("mobile-chat-open");
     };
 
     window.toggleEmojiBar = () => {
@@ -913,22 +810,27 @@
       e.preventDefault();
       const input = document.getElementById("message-input");
       const text = input.value.trim();
-      if (!text || !activePeer) return;
+      if (!text || !activePeer || !currentUserData) return;
 
       input.value = "";
       document.getElementById("emoji-bar").classList.add("hidden");
 
       const chatId = getChatId(currentUserData.customId, activePeer.customId);
 
-      await updateDoc(doc(db, "users", activePeer.uid), {
-        contacts: arrayUnion(currentUserData.uid)
-      }).catch(() => {});
+      try {
+        await addDoc(collection(db, "chats", chatId, "messages"), {
+          senderId: currentUserData.uid,
+          text,
+          createdAt: serverTimestamp()
+        });
 
-      await addDoc(collection(db, "chats", chatId, "messages"), {
-        senderId: currentUserData.uid,
-        text,
-        createdAt: serverTimestamp()
-      });
+        await updateDoc(doc(db, "users", activePeer.uid), {
+          contacts: arrayUnion(currentUserData.uid)
+        }).catch(() => {});
+      } catch (err) {
+        console.error("Mesaj xətası:", err);
+        showToast("Mesaj getmədi: " + err.message);
+      }
     };
 
     // ================= AYARLAR MODALI =================
@@ -960,7 +862,6 @@
     window.handleAvatarUpload = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (event) => {
         const img = new Image();
@@ -970,12 +871,10 @@
           canvas.width = size;
           canvas.height = size;
           const ctx = canvas.getContext("2d");
-
           const minSide = Math.min(img.width, img.height);
           const sx = (img.width - minSide) / 2;
           const sy = (img.height - minSide) / 2;
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
           pendingAvatarBase64 = canvas.toDataURL("image/jpeg", 0.78);
           updateSettingsAvatarPreview();
         };
@@ -995,21 +894,17 @@
         showToast("Ad boş ola bilməz.");
         return;
       }
-
       await updateDoc(doc(db, "users", currentUserData.uid), {
         username: newName,
         avatar: pendingAvatarBase64
       });
-
-      currentUserData.username = newName;
-      currentUserData.avatar = pendingAvatarBase64;
-      renderMyProfile();
       closeSettings();
       showToast("Profil ayarları yadda saxlanıldı!");
     };
 
     window.logoutUser = async () => {
       if (unsubscribeMessages) unsubscribeMessages();
+      if (unsubscribeUserDoc) unsubscribeUserDoc();
       await signOut(auth);
       closeSettings();
     };
