@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HexaChat — Unikal #ID ilə Sürətli Söhbət</title>
+    <title>HexaChat</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -186,8 +186,9 @@
                     </div>
                     <span class="font-bold text-lg tracking-tight text-white">Hexa<span class="text-indigo-400">Chat</span></span>
                 </div>
-                <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    v1.0 Beta
+                <span id="connection-badge" class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Firebase Online
                 </span>
             </div>
 
@@ -234,12 +235,8 @@
                     </button>
                 </form>
                 <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2 px-1">
-                    <span>Sürətli test ID-ləri:</span>
-                    <div class="flex gap-2 font-mono">
-                        <button type="button" onclick="quickSearchId('#b91K22')" class="text-indigo-400 hover:underline">#b91K22</button>
-                        <button type="button" onclick="quickSearchId('#k45M10')" class="text-indigo-400 hover:underline">#k45M10</button>
-                        <button type="button" onclick="quickSearchId('#x92P44')" class="text-indigo-400 hover:underline">#x92P44</button>
-                    </div>
+                    <span>Başqa hesabın #ID kodunu yaz</span>
+                    <span class="font-mono text-indigo-400">#a78G09</span>
                 </div>
             </div>
 
@@ -354,62 +351,124 @@
     </div>
 
     <!-- =====================================================================
-         JAVASCRIPT MƏNTİQİ (Modulyar və Firebase inteqrasiyasına hazır)
+         JAVASCRIPT MƏNTİQİ (Firebase v10 Modular SDK - Tam Onlayn Rejim)
     ====================================================================== -->
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc,
+            collection,
+            query,
+            where,
+            getDocs,
+            addDoc,
+            orderBy,
+            onSnapshot,
+            serverTimestamp,
+            arrayUnion,
+            updateDoc
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
         // Lucide ikonlarını başlat
         lucide.createIcons();
 
         // ===================================================================
-        // 1. TƏTBİQİN VƏZİYYƏTİ (APP STATE) & MOCK VERİLƏNLƏR
+        // 1. FIREBASE KONFİQURASİYASI (Sənin HexaChat Layihən)
         // ===================================================================
-        let currentUser = null;
-        let activePartnerId = null;
-
-        // Hazır demo istifadəçilər bazası
-        // --- FIREBASE INTEGRATION POINT: Gələcəkdə Firestore 'users' kolleksiyasından oxunacaq ---
-        const DEMO_DIRECTORY = {
-            '#b91K22': {
-                customId: '#b91K22',
-                username: 'Leyla',
-                online: true,
-                gradient: 'from-pink-500 to-rose-500'
-            },
-            '#k45M10': {
-                customId: '#k45M10',
-                username: 'Murad',
-                online: true,
-                gradient: 'from-emerald-500 to-teal-500'
-            },
-            '#x92P44': {
-                customId: '#x92P44',
-                username: 'Aysel',
-                online: false,
-                gradient: 'from-amber-500 to-orange-500'
-            }
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBfqw5Z9394hyYwP4vHXuimhrvmtYu4WYc",
+            authDomain: "hexachat-aad3b.firebaseapp.com",
+            projectId: "hexachat-aad3b",
+            storageBucket: "hexachat-aad3b.firebasestorage.app",
+            messagingSenderId: "683207964836",
+            appId: "1:683207964836:web:a5e7b4cbfc82744e764e31",
+            measurementId: "G-VT5H8N9L9Q"
         };
 
-        let userContacts = [];
-        let chatHistory = {}; // Struktur: { '#b91K22': [ { sender: 'me' | 'partner', text: '...', time: '21:30' } ] }
+        const app = initializeApp(FIREBASE_CONFIG);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
         // ===================================================================
-        // 2. BAŞLANĞIC VƏ SESSİYA YOXlanışı
+        // 2. TƏTBİQİN VƏZİYYƏTİ (APP STATE)
         // ===================================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedSession = localStorage.getItem('hexachat_session');
-            if (savedSession) {
-                currentUser = JSON.parse(savedSession);
-                loadUserStorage();
-                enterDashboard();
-                checkInviteUrlParam();
+        let currentUser = null;
+        let activePartner = null;
+        let userContacts = [];
+        let unsubscribeMessages = null;
+        let isDemoMode = false;
+
+        const GRADIENTS = [
+            'from-indigo-500 to-purple-600',
+            'from-pink-500 to-rose-500',
+            'from-emerald-500 to-teal-500',
+            'from-cyan-500 to-blue-600',
+            'from-amber-500 to-orange-500'
+        ];
+
+        function pickGradient(seedStr) {
+            let hash = 0;
+            for (let i = 0; i < seedStr.length; i++) {
+                hash = seedStr.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return GRADIENTS[Math.abs(hash) % GRADIENTS.length];
+        }
+
+        // ===================================================================
+        // 3. AUTH VƏZİYYƏTİNİN İZLƏNMƏSİ (ON AUTH STATE CHANGED)
+        // ===================================================================
+        onAuthStateChanged(auth, async (fbUser) => {
+            if (isDemoMode) return;
+
+            if (fbUser) {
+                try {
+                    const userRef = doc(db, "users", fbUser.uid);
+                    const userSnap = await getDoc(userRef);
+
+                    if (userSnap.exists()) {
+                        const data = userSnap.data();
+                        currentUser = {
+                            uid: fbUser.uid,
+                            email: fbUser.email,
+                            username: data.username,
+                            customId: data.customId
+                        };
+                        await updateDoc(userRef, { online: true }).catch(() => {});
+                        await loadContactsFromFirestore(data.contacts || []);
+                        enterDashboard(true);
+                        checkInviteUrlParam();
+                    }
+                } catch (err) {
+                    console.error("Profil yüklənmə xətası:", err);
+                    showToast("Profil məlumatları yüklənərkən xəta baş verdi.", "error");
+                }
+            } else {
+                currentUser = null;
+                activePartner = null;
+                if (unsubscribeMessages) {
+                    unsubscribeMessages();
+                    unsubscribeMessages = null;
+                }
+                document.getElementById('chat-dashboard').classList.add('hidden');
+                document.getElementById('auth-screen').classList.remove('hidden');
             }
         });
 
-        // URL-də ?chat=b91K22 kimi dəvət parametri varsa birbaşa həmin söhbəti aç
+        // URL-də ?chat=a78G09 dəvət parametri varsa birbaşa aç
         function checkInviteUrlParam() {
             const params = new URLSearchParams(window.location.search);
             const inviteId = params.get('chat');
-            if (inviteId) {
+            if (inviteId && currentUser) {
                 const formattedId = inviteId.startsWith('#') ? inviteId : `#${inviteId}`;
                 if (/^#[A-Za-z0-9]{6}$/.test(formattedId) && formattedId !== currentUser.customId) {
                     addOrOpenContact(formattedId);
@@ -418,19 +477,29 @@
         }
 
         // ===================================================================
-        // 3. 6 SİMVOLLU UNİKAL #ID GENERASİYASI (#a78G09)
+        // 4. 6 SİMVOLLU UNİKAL #ID GENERASİYASI (#a78G09)
         // ===================================================================
-        function generateUniqueHexaID() {
+        async function generateUniqueHexaID() {
             const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-            let result = '#';
-            for (let i = 0; i < 6; i++) {
-                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            let isUnique = false;
+            let result = '#a78G09';
+
+            while (!isUnique) {
+                result = '#';
+                for (let i = 0; i < 6; i++) {
+                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                const q = query(collection(db, "users"), where("customId", "==", result));
+                const snap = await getDocs(q);
+                if (snap.empty) {
+                    isUnique = true;
+                }
             }
             return result;
         }
 
         // ===================================================================
-        // 4. BİLDİRİŞ SİSTEMİ (TOAST NOTIFICATIONS)
+        // 5. BİLDİRİŞ SİSTEMİ (TOAST NOTIFICATIONS)
         // ===================================================================
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -458,13 +527,13 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-x-full');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3200);
         }
 
         // ===================================================================
-        // 5. QEYDİYYAT VƏ GİRİŞ (AUTHENTICATION FLOW)
+        // 6. QEYDİYYAT VƏ GİRİŞ (FIREBASE AUTHENTICATION)
         // ===================================================================
-        function switchAuthTab(tab) {
+        window.switchAuthTab = function(tab) {
             const loginForm = document.getElementById('login-form');
             const regForm = document.getElementById('register-form');
             const tabLogin = document.getElementById('tab-login');
@@ -481,141 +550,116 @@
                 tabReg.className = 'py-2.5 text-sm font-semibold rounded-xl bg-accent text-white shadow-md transition-all';
                 tabLogin.className = 'py-2.5 text-sm font-semibold rounded-xl text-slate-400 hover:text-white transition-all';
             }
-        }
+        };
 
-        function handleRegister(e) {
+        window.handleRegister = async function(e) {
             e.preventDefault();
             const username = document.getElementById('reg-username').value.trim();
             const email = document.getElementById('reg-email').value.trim().toLowerCase();
             const password = document.getElementById('reg-password').value;
 
-            // --- FIREBASE INTEGRATION POINT ---
-            // Burada createUserWithEmailAndPassword(auth, email, password) və Firestore-da profil yaradılacaq.
-            const registeredUsers = JSON.parse(localStorage.getItem('hexachat_users_db') || '{}');
-            if (registeredUsers[email]) {
-                showToast('Bu e-poçt ünvanı artıq qeydiyyatdan keçib!', 'error');
-                return;
+            try {
+                isDemoMode = false;
+                showToast('Hesab yaradılır...');
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                const customId = await generateUniqueHexaID();
+
+                await setDoc(doc(db, "users", cred.user.uid), {
+                    uid: cred.user.uid,
+                    username: username,
+                    email: email,
+                    customId: customId,
+                    online: true,
+                    contacts: [],
+                    createdAt: serverTimestamp()
+                });
+
+                currentUser = {
+                    uid: cred.user.uid,
+                    email: email,
+                    username: username,
+                    customId: customId
+                };
+
+                userContacts = [];
+                enterDashboard(true);
+                showToast(`Qeydiyyat tamamlandı! Sənin ID-n: ${customId}`);
+            } catch (error) {
+                console.error(error);
+                if (error.code === 'auth/email-already-in-use') {
+                    showToast('Bu e-poçt ünvanı artıq istifadə olunub!', 'error');
+                } else if (error.code === 'auth/weak-password') {
+                    showToast('Şifrə ən azı 6 simvol olmalıdır!', 'error');
+                } else {
+                    showToast(`Qeydiyyat xətası: ${error.message}`, 'error');
+                }
             }
+        };
 
-            const newUser = {
-                username: username,
-                email: email,
-                password: password,
-                customId: generateUniqueHexaID()
-            };
-
-            registeredUsers[email] = newUser;
-            localStorage.setItem('hexachat_users_db', JSON.stringify(registeredUsers));
-
-            currentUser = { username: newUser.username, email: newUser.email, customId: newUser.customId };
-            localStorage.setItem('hexachat_session', JSON.stringify(currentUser));
-
-            initDefaultUserData();
-            enterDashboard();
-            showToast(`Qeydiyyat tamamlandı! Sənin ID-n: ${currentUser.customId}`);
-        }
-
-        function handleLogin(e) {
+        window.handleLogin = async function(e) {
             e.preventDefault();
             const email = document.getElementById('login-email').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value;
 
-            // --- FIREBASE INTEGRATION POINT ---
-            // Burada signInWithEmailAndPassword(auth, email, password) istifadə olunacaq.
-            const registeredUsers = JSON.parse(localStorage.getItem('hexachat_users_db') || '{}');
-            const found = registeredUsers[email];
-
-            if (found) {
-                if (found.password !== password) {
-                    showToast('Şifrə yanlışdır!', 'error');
-                    return;
+            try {
+                isDemoMode = false;
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast('Daxil oldunuz!');
+            } catch (error) {
+                console.error(error);
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+                    showToast('E-poçt və ya şifrə yanlışdır!', 'error');
+                } else {
+                    showToast(`Giriş xətası: ${error.message}`, 'error');
                 }
-                currentUser = { username: found.username, email: found.email, customId: found.customId };
-            } else {
-                // Əgər lokal bazada yoxdursa, rahat test üçün yeni sessiya yaradırıq
-                const fallbackName = email.split('@')[0];
-                currentUser = {
-                    username: fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1),
-                    email: email,
-                    customId: generateUniqueHexaID()
-                };
             }
+        };
 
-            localStorage.setItem('hexachat_session', JSON.stringify(currentUser));
-            loadUserStorage();
-            enterDashboard();
-            showToast(`Xoş gəldin, ${currentUser.username}!`);
-        }
-
-        function quickDemoLogin() {
+        window.quickDemoLogin = function() {
+            isDemoMode = true;
             currentUser = {
+                uid: 'demo_user',
                 username: 'Demo İstifadəçi',
                 email: 'demo@hexachat.az',
-                customId: generateUniqueHexaID()
+                customId: '#d3M099'
             };
-            localStorage.setItem('hexachat_session', JSON.stringify(currentUser));
-            initDefaultUserData();
-            enterDashboard();
-            showToast(`Demo rejim aktivdir! ID: ${currentUser.customId}`);
-        }
+            userContacts = [
+                {
+                    uid: 'demo_leyla',
+                    customId: '#b91K22',
+                    username: 'Leyla (Demo)',
+                    online: true,
+                    gradient: 'from-pink-500 to-rose-500'
+                }
+            ];
+            enterDashboard(false);
+            showToast('Demo rejim aktivdir (Oflayn önizləmə)');
+        };
 
-        function handleLogout() {
-            // --- FIREBASE INTEGRATION POINT: signOut(auth) ---
-            localStorage.removeItem('hexachat_session');
+        window.handleLogout = async function() {
+            if (unsubscribeMessages) {
+                unsubscribeMessages();
+                unsubscribeMessages = null;
+            }
+            if (!isDemoMode && currentUser) {
+                await updateDoc(doc(db, "users", currentUser.uid), { online: false }).catch(() => {});
+                await signOut(auth);
+            }
+            isDemoMode = false;
             currentUser = null;
-            activePartnerId = null;
+            activePartner = null;
 
             document.getElementById('chat-dashboard').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('active-chat-window').classList.add('hidden');
             document.getElementById('empty-chat-state').classList.remove('hidden');
             showToast('Hesabdan çıxış edildi.');
-        }
+        };
 
         // ===================================================================
-        // 6. İSTİFADƏÇİ MƏLUMATLARININ YADDAŞDA SAXLANMASI (STORAGE)
+        // 7. DASHBOARD VƏ KONTAKTLARIN FIRESTORE-DAN YÜKLƏNMƏSİ
         // ===================================================================
-        function getStorageKey(suffix) {
-            return `hexachat_${currentUser.email}_${suffix}`;
-        }
-
-        function initDefaultUserData() {
-            userContacts = [
-                DEMO_DIRECTORY['#b91K22'],
-                DEMO_DIRECTORY['#k45M10'],
-                DEMO_DIRECTORY['#x92P44']
-            ];
-            chatHistory = {
-                '#b91K22': [
-                    { sender: 'partner', text: 'Salam! HexaChat-a xoş gəlmisən 👋', time: '21:10' },
-                    { sender: 'partner', text: 'Sənin də 6 simvollu #ID kodun artıq hazırdır. İstədiyin vaxt yaza bilərsən!', time: '21:11' }
-                ],
-                '#k45M10': [
-                    { sender: 'partner', text: 'Salam, necəsən? Yeni layihə əla görünür 🚀', time: '19:45' }
-                ],
-                '#x92P44': []
-            };
-            saveUserStorage();
-        }
-
-        function saveUserStorage() {
-            if (!currentUser) return;
-            localStorage.setItem(getStorageKey('contacts'), JSON.stringify(userContacts));
-            localStorage.setItem(getStorageKey('history'), JSON.stringify(chatHistory));
-        }
-
-        function loadUserStorage() {
-            const savedContacts = localStorage.getItem(getStorageKey('contacts'));
-            const savedHistory = localStorage.getItem(getStorageKey('history'));
-            if (savedContacts && savedHistory) {
-                userContacts = JSON.parse(savedContacts);
-                chatHistory = JSON.parse(savedHistory);
-            } else {
-                initDefaultUserData();
-            }
-        }
-
-        function enterDashboard() {
+        function enterDashboard(isOnline) {
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('chat-dashboard').classList.remove('hidden');
 
@@ -623,11 +667,38 @@
             document.getElementById('display-custom-id').textContent = currentUser.customId;
             document.getElementById('user-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
 
+            const badge = document.getElementById('connection-badge');
+            if (isOnline) {
+                badge.className = "text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Firebase Online`;
+            } else {
+                badge.className = "text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1.5";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Demo Rejim`;
+            }
+
             renderContacts();
         }
 
+        async function loadContactsFromFirestore(contactIds) {
+            userContacts = [];
+            for (const cId of contactIds) {
+                const q = query(collection(db, "users"), where("customId", "==", cId));
+                const snap = await getDocs(q);
+                if (!snap.empty) {
+                    const uData = snap.docs[0].data();
+                    userContacts.push({
+                        uid: uData.uid,
+                        customId: uData.customId,
+                        username: uData.username,
+                        online: uData.online ?? true,
+                        gradient: pickGradient(uData.customId)
+                    });
+                }
+            }
+        }
+
         // ===================================================================
-        // 7. KOPYALAMA FUNKSİYALARI (ID VƏ DƏVƏT LİNKİ)
+        // 8. KOPYALAMA FUNKSİYALARI (ID VƏ DƏVƏT LİNKİ)
         // ===================================================================
         function copyToClipboard(text, successMsg) {
             const temp = document.createElement('input');
@@ -639,33 +710,28 @@
             showToast(successMsg);
         }
 
-        function copyMyID() {
+        window.copyMyID = function() {
             if (!currentUser) return;
-            copyToClipboard(currentUser.customId, `Kopyalandı! (${currentUser.customId})`);
-        }
+            copyToClipboard(currentUser.customId, `ID kopyalandı: ${currentUser.customId}`);
+        };
 
-        function copyPartnerID() {
-            if (!activePartnerId) return;
-            copyToClipboard(activePartnerId, `ID kopyalandı: ${activePartnerId}`);
-        }
+        window.copyPartnerID = function() {
+            if (!activePartner) return;
+            copyToClipboard(activePartner.customId, `ID kopyalandı: ${activePartner.customId}`);
+        };
 
-        function copyInviteLink() {
+        window.copyInviteLink = function() {
             if (!currentUser) return;
             const baseUrl = window.location.origin + window.location.pathname;
             const cleanId = currentUser.customId.replace('#', '');
             const inviteUrl = `${baseUrl}?chat=${cleanId}`;
             copyToClipboard(inviteUrl, 'Dəvət linki kopyalandı!');
-        }
+        };
 
         // ===================================================================
-        // 8. #ID İLƏ DOST AXTARIŞI VƏ ƏLAVƏ ETMƏ
+        // 9. #ID İLƏ REAL FIRESTORE AXTARIŞI VƏ ƏLAVƏ ETMƏ
         // ===================================================================
-        function quickSearchId(id) {
-            document.getElementById('search-id-input').value = id;
-            addOrOpenContact(id);
-        }
-
-        function handleAddFriendById(e) {
+        window.handleAddFriendById = async function(e) {
             e.preventDefault();
             const input = document.getElementById('search-id-input');
             let rawId = input.value.trim();
@@ -680,58 +746,68 @@
                 return;
             }
 
-            // 6 simvollu alfanumerik yoxlama (# + 6 hərf/rəqəm)
             if (!/^#[A-Za-z0-9]{6}$/.test(rawId)) {
                 showToast('ID formatı yanlışdır! Məsələn: #a78G09', 'error');
                 return;
             }
 
             input.value = '';
-            addOrOpenContact(rawId);
-        }
+            await addOrOpenContact(rawId);
+        };
 
-        function addOrOpenContact(targetId) {
-            // Artıq siyahıda varsa birbaşa söhbəti aç
+        async function addOrOpenContact(targetId) {
             const existing = userContacts.find(c => c.customId === targetId);
             if (existing) {
-                openChat(targetId);
+                openChat(existing);
                 return;
             }
 
-            // --- FIREBASE INTEGRATION POINT ---
-            // Firestore-da where('customId', '==', targetId) sorğusu ilə istifadəçi tapılacaq.
-            let contactObj = DEMO_DIRECTORY[targetId];
+            if (isDemoMode) {
+                showToast('Demo rejimdə real istifadəçi axtarışı işləmir. Qeydiyyatdan keçin!', 'error');
+                return;
+            }
 
-            if (!contactObj) {
-                const gradients = [
-                    'from-cyan-500 to-blue-600',
-                    'from-violet-500 to-fuchsia-600',
-                    'from-emerald-500 to-cyan-600',
-                    'from-orange-500 to-red-500'
-                ];
-                const randomGrad = gradients[Math.floor(Math.random() * gradients.length)];
-                contactObj = {
-                    customId: targetId,
-                    username: `İstifadəçi ${targetId.slice(1, 4)}`,
-                    online: true,
-                    gradient: randomGrad
+            try {
+                const q = query(collection(db, "users"), where("customId", "==", targetId));
+                const snap = await getDocs(q);
+
+                if (snap.empty) {
+                    showToast(`${targetId} kodlu istifadəçi tapılmadı!`, 'error');
+                    return;
+                }
+
+                const foundUser = snap.docs[0].data();
+                const contactObj = {
+                    uid: foundUser.uid,
+                    customId: foundUser.customId,
+                    username: foundUser.username,
+                    online: foundUser.online ?? true,
+                    gradient: pickGradient(foundUser.customId)
                 };
-            }
 
-            userContacts.unshift(contactObj);
-            if (!chatHistory[targetId]) {
-                chatHistory[targetId] = [];
-            }
+                userContacts.unshift(contactObj);
+                await updateDoc(doc(db, "users", currentUser.uid), {
+                    contacts: arrayUnion(targetId)
+                });
 
-            saveUserStorage();
-            renderContacts();
-            openChat(targetId);
-            showToast(`${contactObj.username} (${targetId}) əlavə edildi!`);
+                renderContacts();
+                openChat(contactObj);
+                showToast(`${contactObj.username} (${targetId}) tapıldı və əlavə edildi!`);
+            } catch (err) {
+                console.error("Axtarış xətası:", err);
+                showToast('İstifadəçi axtarışı zamanı xəta baş verdi.', 'error');
+            }
         }
 
         // ===================================================================
-        // 9. KONTAKTLAR SİYAHISI VƏ SÖHBƏT OTAĞI
+        // 10. KONTAKTLAR SİYAHISI VƏ REAL-TIME SÖHBƏT OTAĞI (onSnapshot)
         // ===================================================================
+        function getChatRoomId(idA, idB) {
+            const cleanA = idA.replace('#', '');
+            const cleanB = idB.replace('#', '');
+            return [cleanA, cleanB].sort().join('_');
+        }
+
         function renderContacts() {
             const list = document.getElementById('contacts-list');
             const countBadge = document.getElementById('contacts-count');
@@ -739,19 +815,15 @@
             countBadge.textContent = userContacts.length;
 
             if (userContacts.length === 0) {
-                list.innerHTML = `<div class="text-center text-xs text-slate-500 py-10">Hələ heç bir söhbət yoxdur.</div>`;
+                list.innerHTML = `<div class="text-center text-xs text-slate-500 py-10 px-4 leading-relaxed">Hələ heç bir söhbət yoxdur.<br>Yuxarıdakı xanaya qarşı tərəfin <span class="font-mono text-indigo-400">#ID</span> kodunu yazaraq başlayın.</div>`;
                 return;
             }
 
             userContacts.forEach(contact => {
-                const msgs = chatHistory[contact.customId] || [];
-                const lastMsgObj = msgs.length > 0 ? msgs[msgs.length - 1] : null;
-                const previewText = lastMsgObj ? lastMsgObj.text : 'Söhbətə başlamaq üçün klikləyin...';
-                const previewTime = lastMsgObj ? lastMsgObj.time : '';
-                const isSelected = activePartnerId === contact.customId;
+                const isSelected = activePartner && activePartner.customId === contact.customId;
 
                 const card = document.createElement('div');
-                card.onclick = () => openChat(contact.customId);
+                card.onclick = () => openChat(contact);
                 card.className = `flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition-all ${
                     isSelected 
                         ? 'bg-indigo-600/15 border border-indigo-500/40 shadow-sm' 
@@ -760,32 +832,26 @@
 
                 card.innerHTML = `
                     <div class="relative shrink-0">
-                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr ${contact.gradient || 'from-indigo-500 to-purple-500'} flex items-center justify-center font-bold text-white text-base shadow">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr ${contact.gradient} flex items-center justify-center font-bold text-white text-base shadow">
                             ${contact.username.charAt(0).toUpperCase()}
                         </div>
                         <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 ${contact.online ? 'bg-emerald-500' : 'bg-slate-600'} border-2 border-panel rounded-full"></span>
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-1">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <h4 class="font-semibold text-sm text-white truncate">${escapeHTML(contact.username)}</h4>
-                                <span class="text-[10px] font-mono text-indigo-400 bg-darkbg px-1.5 py-0.5 rounded border border-slate-800 shrink-0">${contact.customId}</span>
-                            </div>
-                            <span class="text-[10px] text-slate-500 shrink-0">${previewTime}</span>
+                            <h4 class="font-semibold text-sm text-white truncate">${escapeHTML(contact.username)}</h4>
+                            <span class="text-[10px] font-mono text-indigo-400 bg-darkbg px-1.5 py-0.5 rounded border border-slate-800 shrink-0">${contact.customId}</span>
                         </div>
-                        <p class="text-xs text-slate-400 truncate mt-1">${escapeHTML(previewText)}</p>
+                        <p class="text-xs text-slate-400 truncate mt-1">Söhbəti açmaq üçün klikləyin</p>
                     </div>
                 `;
                 list.appendChild(card);
             });
         }
 
-        function openChat(partnerId) {
-            activePartnerId = partnerId;
-            const partner = userContacts.find(c => c.customId === partnerId);
-            if (!partner) return;
+        function openChat(partner) {
+            activePartner = partner;
 
-            // Mobil cihazlarda sol paneli gizlət, sağ paneli aç
             if (window.innerWidth < 768) {
                 document.getElementById('sidebar').classList.add('hidden');
                 const chatArea = document.getElementById('chat-area');
@@ -796,12 +862,11 @@
             document.getElementById('empty-chat-state').classList.add('hidden');
             document.getElementById('active-chat-window').classList.remove('hidden');
 
-            // Header məlumatlarını yenilə
             document.getElementById('chat-partner-name').textContent = partner.username;
             document.getElementById('chat-partner-id').textContent = partner.customId;
             const avatarEl = document.getElementById('chat-partner-avatar');
             avatarEl.textContent = partner.username.charAt(0).toUpperCase();
-            avatarEl.className = `w-10 h-10 rounded-2xl bg-gradient-to-tr ${partner.gradient || 'from-indigo-500 to-purple-500'} flex items-center justify-center font-bold text-white shadow`;
+            avatarEl.className = `w-10 h-10 rounded-2xl bg-gradient-to-tr ${partner.gradient} flex items-center justify-center font-bold text-white shadow`;
 
             const dot = document.getElementById('chat-partner-status-dot');
             const statusText = document.getElementById('chat-partner-status-text');
@@ -816,35 +881,57 @@
             }
 
             renderContacts();
-            renderMessages();
+            listenToRoomMessages();
             document.getElementById('message-input').focus();
         }
 
-        function closeMobileChat() {
-            activePartnerId = null;
-            document.getElementById('sidebar').classList.remove('hidden');
-            const chatArea = document.getElementById('chat-area');
-            chatArea.classList.add('hidden');
-            chatArea.classList.remove('flex');
-            renderContacts();
-        }
-
-        function clearCurrentChat() {
-            if (!activePartnerId) return;
-            chatHistory[activePartnerId] = [];
-            saveUserStorage();
-            renderMessages();
-            renderContacts();
-            showToast('Söhbət tarixçəsi təmizləndi.');
-        }
-
-        // ===================================================================
-        // 10. MESAJLAŞMA VƏ EMOJİ FUNKSİYALARI
-        // ===================================================================
-        function renderMessages() {
+        function listenToRoomMessages() {
             const container = document.getElementById('messages-container');
             container.innerHTML = '';
-            const msgs = chatHistory[activePartnerId] || [];
+
+            if (unsubscribeMessages) {
+                unsubscribeMessages();
+                unsubscribeMessages = null;
+            }
+
+            if (isDemoMode) {
+                renderMessagesList([
+                    { senderId: '#b91K22', text: 'Salam! Real onlayn söhbət üçün qeydiyyatdan keçin 👋', timeStr: '21:15' }
+                ]);
+                return;
+            }
+
+            const roomId = getChatRoomId(currentUser.customId, activePartner.customId);
+            const msgsRef = collection(db, "chats", roomId, "messages");
+            const q = query(msgsRef, orderBy("createdAt", "asc"));
+
+            unsubscribeMessages = onSnapshot(q, (snapshot) => {
+                const msgs = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    let timeStr = '';
+                    if (data.createdAt && data.createdAt.toDate) {
+                        const d = data.createdAt.toDate();
+                        timeStr = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+                    } else {
+                        timeStr = data.localTime || '';
+                    }
+                    msgs.push({
+                        senderId: data.senderId,
+                        text: data.text,
+                        timeStr: timeStr
+                    });
+                });
+                renderMessagesList(msgs);
+            }, (error) => {
+                console.error("Mesaj dinləmə xətası:", error);
+                showToast("Mesajlar yüklənmədi. Firestore qaydalarını yoxlayın.", "error");
+            });
+        }
+
+        function renderMessagesList(msgs) {
+            const container = document.getElementById('messages-container');
+            container.innerHTML = '';
 
             if (msgs.length === 0) {
                 container.innerHTML = `
@@ -858,7 +945,7 @@
             }
 
             msgs.forEach(msg => {
-                const isMe = msg.sender === 'me';
+                const isMe = msg.senderId === currentUser.customId;
                 const row = document.createElement('div');
                 row.className = `flex flex-col max-w-[82%] sm:max-w-[68%] animate-msg ${isMe ? 'ml-auto items-end' : 'mr-auto items-start'}`;
 
@@ -870,7 +957,7 @@
                     }">
                         ${escapeHTML(msg.text)}
                     </div>
-                    <span class="text-[10px] text-slate-500 mt-1 px-1 font-mono">${msg.time}</span>
+                    <span class="text-[10px] text-slate-500 mt-1 px-1 font-mono">${msg.timeStr}</span>
                 `;
                 container.appendChild(row);
             });
@@ -878,76 +965,74 @@
             container.scrollTop = container.scrollHeight;
         }
 
-        function getCurrentTimeStr() {
-            const now = new Date();
-            return now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
-        }
+        window.closeMobileChat = function() {
+            activePartner = null;
+            if (unsubscribeMessages) {
+                unsubscribeMessages();
+                unsubscribeMessages = null;
+            }
+            document.getElementById('sidebar').classList.remove('hidden');
+            const chatArea = document.getElementById('chat-area');
+            chatArea.classList.add('hidden');
+            chatArea.classList.remove('flex');
+            renderContacts();
+        };
 
-        function handleSendMessage(e) {
+        window.clearCurrentChat = function() {
+            const container = document.getElementById('messages-container');
+            container.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center text-center opacity-60">
+                    <span class="text-xs font-mono px-3 py-1 rounded-full bg-panel border border-slate-800 text-slate-400">
+                        Ekran təmizləndi ✨
+                    </span>
+                </div>
+            `;
+        };
+
+        // ===================================================================
+        // 11. MESAJ GÖNDƏRMƏ VƏ EMOJİ FUNKSİYALARI
+        // ===================================================================
+        window.handleSendMessage = async function(e) {
             e.preventDefault();
             const input = document.getElementById('message-input');
             const text = input.value.trim();
-            if (!text || !activePartnerId) return;
-
-            // --- FIREBASE INTEGRATION POINT ---
-            // Burada Firestore 'chats/{chatId}/messages' kolleksiyasına addDoc() ilə mesaj yazılacaq.
-            if (!chatHistory[activePartnerId]) chatHistory[activePartnerId] = [];
-            chatHistory[activePartnerId].push({
-                sender: 'me',
-                text: text,
-                time: getCurrentTimeStr()
-            });
-
-            // Aktiv kontaktı siyahıda ən yuxarı qaldır
-            const idx = userContacts.findIndex(c => c.customId === activePartnerId);
-            if (idx > 0) {
-                const [moved] = userContacts.splice(idx, 1);
-                userContacts.unshift(moved);
-            }
+            if (!text || !activePartner || !currentUser) return;
 
             input.value = '';
-            saveUserStorage();
-            renderMessages();
-            renderContacts();
 
-            // Demo cavab simulyasiyası (~1 saniyə sonra)
-            const replyTargetId = activePartnerId;
-            setTimeout(() => {
-                const smartReplies = [
-                    'Mesajını aldım! 👍',
-                    'Çox maraqlıdır, davam elə 😄',
-                    `HexaChat-da #ID (${replyTargetId}) ilə danışmaq çox rahatdır!`,
-                    'Tamamilə razıyam 🔥',
-                    'Bir azdan yenə yazaram ✨'
-                ];
-                const chosenReply = smartReplies[Math.floor(Math.random() * smartReplies.length)];
+            if (isDemoMode) {
+                showToast('Real mesaj göndərmək üçün hesab yaradın.', 'error');
+                return;
+            }
 
-                if (!chatHistory[replyTargetId]) chatHistory[replyTargetId] = [];
-                chatHistory[replyTargetId].push({
-                    sender: 'partner',
-                    text: chosenReply,
-                    time: getCurrentTimeStr()
+            try {
+                const now = new Date();
+                const localTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+                const roomId = getChatRoomId(currentUser.customId, activePartner.customId);
+
+                await addDoc(collection(db, "chats", roomId, "messages"), {
+                    senderId: currentUser.customId,
+                    senderName: currentUser.username,
+                    text: text,
+                    localTime: localTime,
+                    createdAt: serverTimestamp()
                 });
+            } catch (err) {
+                console.error("Mesaj göndərilmə xətası:", err);
+                showToast('Mesaj göndərilə bilmədi!', 'error');
+            }
+        };
 
-                saveUserStorage();
-                if (activePartnerId === replyTargetId) {
-                    renderMessages();
-                }
-                renderContacts();
-            }, 1000);
-        }
-
-        function toggleEmojiBar() {
+        window.toggleEmojiBar = function() {
             document.getElementById('emoji-bar').classList.toggle('hidden');
-        }
+        };
 
-        function insertEmoji(emoji) {
+        window.insertEmoji = function(emoji) {
             const input = document.getElementById('message-input');
             input.value += emoji;
             input.focus();
-        }
+        };
 
-        // XSS təhlükəsizliyi üçün HTML təmizləmə
         function escapeHTML(str) {
             return str.replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;',
