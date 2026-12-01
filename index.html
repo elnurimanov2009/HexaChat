@@ -1,1047 +1,1018 @@
 <!DOCTYPE html>
-<html lang="az" class="dark">
+<html lang="az" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HexaChat</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        darkbg: '#090d16',
-                        panel: '#111827',
-                        panelLight: '#1f2937',
-                        accent: '#6366f1',
-                        accentHover: '#4f46e5',
-                        emeraldAccent: '#10b981'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Xüsusi Scrollbar */
-        ::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1f2937;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #374151;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HexaChat — #ID ilə Real Vaxtda Söhbət</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg-main: #0b0f19;
+      --bg-sidebar: #111827;
+      --bg-card: #161f33;
+      --bg-input: #0b0f19;
+      --bg-elevated: #1e293b;
+      --border-color: rgba(148, 163, 184, 0.14);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --msg-me: linear-gradient(135deg, #6366f1, #4f46e5);
+      --msg-other: #1e293b;
+    }
 
-        /* Mesaj və açılış animasiyaları */
-        @keyframes msgPop {
-            0% { opacity: 0; transform: translateY(10px) scale(0.98); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .animate-msg {
-            animation: msgPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+    [data-theme="light"] {
+      --bg-main: #f1f5f9;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --bg-elevated: #e2e8f0;
+      --border-color: rgba(15, 23, 42, 0.12);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --msg-me: linear-gradient(135deg, #4f46e5, #4338ca);
+      --msg-other: #ffffff;
+    }
 
-        /* Altıbucaqlı (Hexagon) loqo effekti */
-        .hex-badge {
-            clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
-        }
-    </style>
+    [data-theme="cyberpunk"] {
+      --bg-main: #070410;
+      --bg-sidebar: #0e0720;
+      --bg-card: #150b30;
+      --bg-input: #070410;
+      --bg-elevated: #22124d;
+      --border-color: rgba(236, 72, 153, 0.25);
+      --text-main: #fdf4ff;
+      --text-muted: #c084fc;
+      --accent: #ec4899;
+      --accent-hover: #db2777;
+      --accent-soft: rgba(236, 72, 153, 0.16);
+      --msg-me: linear-gradient(135deg, #ec4899, #9333ea);
+      --msg-other: #1a0f3c;
+    }
+
+    [data-theme="emerald"] {
+      --bg-main: #05130f;
+      --bg-sidebar: #092019;
+      --bg-card: #0e2c23;
+      --bg-input: #05130f;
+      --bg-elevated: #143d31;
+      --border-color: rgba(16, 185, 129, 0.22);
+      --text-main: #ecfdf5;
+      --text-muted: #6ee7b7;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --msg-me: linear-gradient(135deg, #10b981, #059669);
+      --msg-other: #103329;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      height: 100dvh;
+      overflow: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .bg-app-main { background-color: var(--bg-main); }
+    .bg-app-sidebar { background-color: var(--bg-sidebar); }
+    .bg-app-card { background-color: var(--bg-card); }
+    .bg-app-input { background-color: var(--bg-input); }
+    .bg-app-elevated { background-color: var(--bg-elevated); }
+    .border-app { border-color: var(--border-color); }
+    .text-app-main { color: var(--text-main); }
+    .text-app-muted { color: var(--text-muted); }
+    .bg-app-accent { background-color: var(--accent); }
+    .bg-app-accent:hover { background-color: var(--accent-hover); }
+    .text-app-accent { color: var(--accent); }
+    .bg-app-accent-soft { background-color: var(--accent-soft); }
+
+    .bubble-me {
+      background: var(--msg-me);
+      color: #ffffff;
+    }
+
+    .bubble-other {
+      background-color: var(--msg-other);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 9999px;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-animate {
+      animation: fadeSlideUp 0.18s ease-out;
+    }
+  </style>
 </head>
-<body class="bg-darkbg text-slate-100 font-sans antialiased h-screen overflow-hidden select-none">
+<body class="flex flex-col select-none sm:select-auto">
 
-    <!-- Bildiriş Qutusu (Toast Notification Container) -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- TOAST BİLDİRİŞİ -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-app-card border border-app shadow-2xl text-xs font-medium text-app-main backdrop-blur-md">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+    <span id="toast-text">Bildiriş</span>
+  </div>
 
-    <!-- =====================================================================
-         1. GİRİŞ VƏ QEYDİYYAT EKRANI (AUTHENTICATION SCREEN)
-    ====================================================================== -->
-    <div id="auth-screen" class="h-full w-full flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/50 via-darkbg to-darkbg overflow-y-auto">
-        <div class="w-full max-w-md bg-panel/90 backdrop-blur-xl border border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8 my-auto">
-            
-            <!-- HexaChat Brend Başlığı -->
-            <div class="text-center mb-7">
-                <div class="inline-flex items-center justify-center w-16 h-16 hex-badge bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 p-[2px] mb-3 shadow-lg shadow-indigo-500/20">
-                    <div class="w-full h-full hex-badge bg-panel flex items-center justify-center">
-                        <span class="font-mono font-bold text-2xl bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">#</span>
-                    </div>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                    Hexa<span class="text-indigo-400">Chat</span>
-                </h1>
-                <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
-                    6 simvollu unikal <span class="font-mono text-indigo-400">#ID</span> kodu ilə anonim və sürətli söhbət
-                </p>
-            </div>
-
-            <!-- Tab Düymələri (Daxil ol / Qeydiyyat) -->
-            <div class="grid grid-cols-2 gap-1.5 p-1 bg-darkbg/90 rounded-2xl mb-6 border border-slate-800/80">
-                <button id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 text-sm font-semibold rounded-xl bg-accent text-white shadow-md transition-all">
-                    Daxil ol
-                </button>
-                <button id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 text-sm font-semibold rounded-xl text-slate-400 hover:text-white transition-all">
-                    Qeydiyyat
-                </button>
-            </div>
-
-            <!-- Daxil Ol Formu (Sign In) -->
-            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">E-poçt</label>
-                    <div class="relative">
-                        <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
-                        <input type="email" id="login-email" required placeholder="adiniz@mail.com" 
-                            class="w-full bg-darkbg border border-slate-800 text-white text-sm rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">Şifrə</label>
-                    <div class="relative">
-                        <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
-                        <input type="password" id="login-password" required placeholder="••••••••" 
-                            class="w-full bg-darkbg border border-slate-800 text-white text-sm rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all">
-                    </div>
-                </div>
-                <button type="submit" class="w-full bg-accent hover:bg-accentHover text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-accent/25 transition-all flex items-center justify-center gap-2 mt-2">
-                    <span>Daxil ol</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
-            </form>
-
-            <!-- Qeydiyyat Formu (Sign Up) -->
-            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">İstifadəçi adı</label>
-                    <div class="relative">
-                        <i data-lucide="user" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
-                        <input type="text" id="reg-username" required minlength="2" maxlength="24" placeholder="Məs: Kamran Əliyev" 
-                            class="w-full bg-darkbg border border-slate-800 text-white text-sm rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">E-poçt</label>
-                    <div class="relative">
-                        <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
-                        <input type="email" id="reg-email" required placeholder="adiniz@mail.com" 
-                            class="w-full bg-darkbg border border-slate-800 text-white text-sm rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">Şifrə</label>
-                    <div class="relative">
-                        <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
-                        <input type="password" id="reg-password" required minlength="6" placeholder="Ən azı 6 simvol" 
-                            class="w-full bg-darkbg border border-slate-800 text-white text-sm rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all">
-                    </div>
-                </div>
-                <div class="p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-xs text-indigo-300 flex items-start gap-2.5">
-                    <i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5 text-indigo-400"></i>
-                    <span>Hesab yaradıldıqda sizə avtomatik <strong class="font-mono text-white">#a78G09</strong> tipli unikal 6 simvollu ID təyin olunacaq.</span>
-                </div>
-                <button type="submit" class="w-full bg-accent hover:bg-accentHover text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-accent/25 transition-all flex items-center justify-center gap-2">
-                    <span>Qeydiyyatdan keç</span>
-                    <i data-lucide="user-plus" class="w-4 h-4"></i>
-                </button>
-            </form>
-
-            <!-- Bir kliklə Demo Giriş -->
-            <div class="mt-6 pt-5 border-t border-slate-800/80 text-center">
-                <button onclick="quickDemoLogin()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 text-xs font-medium text-slate-300 hover:text-white transition-all flex items-center justify-center gap-2">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
-                    <span>Demo Hesabla Yoxla</span>
-                </button>
-            </div>
+  <!-- ================= AUTH (GİRİŞ / QEYDİYYAT) EKRANI ================= -->
+  <div id="auth-screen" class="flex-1 flex items-center justify-center p-4 overflow-y-auto bg-app-main">
+    <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 sm:p-8 shadow-2xl">
+      <!-- Brend Loqosu -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-app-accent flex items-center justify-center text-white shadow-lg mb-3">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9l-1 6M15 9l-1 6M8.5 11h7M8 14h7"/>
+          </svg>
         </div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl font-bold tracking-tight">HexaChat</h1>
+          <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Online
+          </span>
+        </div>
+        <p class="text-xs text-app-muted mt-1.5 max-w-xs">
+          Nömrə paylaşmadan, 6 simvollu unikal <span class="font-mono text-app-accent font-semibold">#ID</span> kodunuzla real vaxtda mesajlaşın
+        </p>
+      </div>
+
+      <!-- Tab Keçidi -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-app-input border border-app mb-5">
+        <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition">
+          Daxil ol
+        </button>
+        <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition">
+          Qeydiyyatdan keç
+        </button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="username-wrapper" class="hidden">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">Görünən Adınız</label>
+          <div class="relative">
+            <input type="text" id="auth-username" placeholder="Məs: Elnur İmanov" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
+            <svg class="w-4 h-4 text-app-muted absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">E-poçt ünvanı</label>
+          <div class="relative">
+            <input type="email" id="auth-email" required placeholder="ad@numune.com" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
+            <svg class="w-4 h-4 text-app-muted absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">Şifrə</label>
+          <div class="relative">
+            <input type="password" id="auth-password" required minlength="6" placeholder="Ən azı 6 simvol" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
+            <svg class="w-4 h-4 text-app-muted absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400"></div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-app-accent text-white font-semibold text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <span>Daxil ol</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+          </svg>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-app flex items-center justify-between text-[11px] text-app-muted">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          Nömrəsiz & Məxfi
+        </span>
+        <span class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          Avtomatik #ID Kodu
+        </span>
+      </div>
     </div>
+  </div>
 
-    <!-- =====================================================================
-         2. ƏSAS SÖHBƏT PANELİ (MAIN CHAT DASHBOARD)
-    ====================================================================== -->
-    <div id="chat-dashboard" class="h-full w-full hidden flex overflow-hidden">
-        
-        <!-- SOL PANEL (SIDEBAR) -->
-        <aside id="sidebar" class="w-full md:w-80 lg:w-96 bg-panel border-r border-slate-800/90 flex flex-col h-full shrink-0 transition-all z-20">
-            
-            <!-- Üst Brend Zolağı -->
-            <div class="px-4 py-3.5 border-b border-slate-800/80 flex items-center justify-between bg-darkbg/40">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 hex-badge bg-gradient-to-tr from-indigo-500 to-emerald-500 flex items-center justify-center shadow">
-                        <span class="font-mono font-bold text-sm text-white">#</span>
-                    </div>
-                    <span class="font-bold text-lg tracking-tight text-white">Hexa<span class="text-indigo-400">Chat</span></span>
-                </div>
-                <span id="connection-badge" class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Firebase Online
-                </span>
+  <!-- ================= ƏSAS TƏTBİQ İNTERFEYSİ ================= -->
+  <div id="chat-screen" class="hidden flex-1 flex h-full overflow-hidden">
+
+    <!-- SOL PANEL (SIDEBAR) -->
+    <aside id="sidebar-panel" class="w-full md:w-[350px] lg:w-[380px] bg-app-sidebar border-r border-app flex flex-col h-full shrink-0">
+
+      <!-- 1. Üst Brend & Status Başlığı (1-ci şəkildəki dolğun header) -->
+      <div class="px-4 py-3.5 border-b border-app flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-app-accent flex items-center justify-center text-white shadow">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 9l-1 6M15 9l-1 6M8.5 11h7M8 14h7"/>
+            </svg>
+          </div>
+          <span class="font-bold text-base tracking-tight">HexaChat</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-[10px] font-mono font-semibold tracking-wider text-emerald-400 uppercase">Firebase Online</span>
+        </div>
+      </div>
+
+      <!-- 2. İstifadəçi Profil Kartı & Kopyala / Dəvət / Ayarlar -->
+      <div class="p-4 border-b border-app flex items-center justify-between gap-2">
+        <div onclick="openSettings()" class="flex items-center gap-3 min-w-0 cursor-pointer group">
+          <div class="relative shrink-0">
+            <img id="my-avatar-img" class="w-11 h-11 rounded-full object-cover border border-app hidden" alt="Profil" />
+            <div id="my-avatar-fallback" class="w-11 h-11 rounded-full bg-app-accent text-white font-bold text-base flex items-center justify-center shadow">
+              ?
+            </div>
+            <span class="w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#111827] absolute bottom-0 right-0"></span>
+          </div>
+
+          <div class="min-w-0">
+            <div id="my-username" class="font-semibold text-sm truncate group-hover:text-app-accent transition">
+              Yüklənir...
+            </div>
+            <button type="button" onclick="event.stopPropagation(); copyMyID()" title="ID kodunu kopyala" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-app-input border border-app text-xs font-mono text-app-accent hover:border-indigo-500/50 transition">
+              <span id="my-custom-id">#------</span>
+              <svg class="w-3 h-3 text-app-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sağ Əməliyyat Düymələri -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="copyInviteLink()" title="Birbaşa dəvət linkini kopyala" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main hover:border-indigo-500/40 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+            </svg>
+          </button>
+          <button type="button" onclick="openSettings()" title="Ayarlar (Ad, Şəkil, Tema)" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main hover:border-indigo-500/40 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Dost Axtarış Bölməsi -->
+      <div class="p-4 border-b border-app">
+        <form onsubmit="searchUserByID(event)" class="flex gap-2">
+          <div class="relative flex-1">
+            <span class="absolute left-3.5 top-2.5 text-sm font-mono text-app-muted">#</span>
+            <input type="text" id="search-id-input" maxlength="7" placeholder="Dost axtar (məs: b91K22)" class="w-full pl-8 pr-3 py-2 rounded-xl bg-app-input border border-app text-xs sm:text-sm font-mono focus:outline-none focus:border-indigo-500 transition" />
+          </div>
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-app-accent text-white text-xs sm:text-sm font-semibold shadow flex items-center gap-1 shrink-0 transition">
+            <span>+ Axtar</span>
+          </button>
+        </form>
+        <div class="flex items-center justify-between mt-2 px-1 text-[11px] text-app-muted">
+          <span>Başqa hesabın #ID kodunu yaz</span>
+          <span class="font-mono text-app-accent">#a78G09</span>
+        </div>
+      </div>
+
+      <!-- 4. Söhbətlər Başlığı & Sayğacı -->
+      <div class="px-4 pt-3 pb-2 flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-app-muted">Söhbətlər</span>
+        <span id="contacts-count" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-app-input border border-app text-app-muted">0</span>
+      </div>
+
+      <!-- 5. Kontaktlar Siyahısı -->
+      <div id="contacts-list" class="flex-1 overflow-y-auto custom-scroll px-2 pb-3 space-y-1">
+        <div class="h-full flex flex-col items-center justify-center text-center p-6">
+          <p class="text-xs text-app-muted leading-relaxed max-w-[230px]">
+            Hələ heç bir söhbət yoxdur.<br/>
+            Yuxarıdakı xanaya qarşı tərəfin <span class="font-mono text-app-accent">#ID</span> kodunu yazaraq başlayın.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- SAĞ PANEL (MESAJLAŞMA SAHƏSİ) -->
+    <main id="chat-panel" class="hidden md:flex flex-1 flex-col h-full bg-app-main relative">
+
+      <!-- Boş Qarşılama Ekranı (1-ci şəkildəki dolğun mərkəz) -->
+      <div id="empty-chat-state" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-app-card border border-app flex items-center justify-center text-app-accent shadow-xl mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+          </svg>
+        </div>
+
+        <h2 class="text-xl font-bold tracking-tight">HexaChat-a xoş gəlmisiniz!</h2>
+        <p class="text-xs sm:text-sm text-app-muted max-w-md mt-2 leading-relaxed">
+          Söhbətə başlamaq üçün sol paneldən dost seçin və ya qarşı tərəfin 6 simvollu <span class="font-mono text-app-accent font-semibold">#ID</span> kodunu daxil edin.
+        </p>
+
+        <!-- Xüsusiyyət Etiketləri -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-app-card border border-app text-xs text-app-muted">
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+            Nömrəsiz əlaqə
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-app-card border border-app text-xs text-app-muted">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            Real vaxtda mesajlaşma
+          </span>
+        </div>
+      </div>
+
+      <!-- AKTİV SÖHBƏT PƏNCƏRƏSİ -->
+      <div id="active-chat-container" class="hidden flex-1 flex flex-col h-full">
+        <!-- Söhbət Başlığı -->
+        <header class="px-4 py-3 bg-app-sidebar border-b border-app flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="closeMobileChat()" class="md:hidden p-2 -ml-1.5 rounded-xl bg-app-input border border-app text-app-main">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+
+            <div class="relative shrink-0">
+              <img id="peer-avatar-img" class="w-10 h-10 rounded-full object-cover border border-app hidden" alt="Peer" />
+              <div id="peer-avatar-fallback" class="w-10 h-10 rounded-full bg-app-accent text-white font-bold flex items-center justify-center">
+                ?
+              </div>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#111827] absolute bottom-0 right-0"></span>
             </div>
 
-            <!-- İstifadəçi Profil Kartı və Unikal ID -->
-            <div class="p-4 bg-slate-900/50 border-b border-slate-800/80">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="relative shrink-0">
-                            <div id="user-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center font-bold text-white text-lg shadow-md">
-                                K
-                            </div>
-                            <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 border-2 border-panel rounded-full"></span>
-                        </div>
-                        <div class="min-w-0">
-                            <h2 id="display-username" class="font-semibold text-white text-sm truncate">İstifadəçi</h2>
-                            <!-- Tək kliklə Kopyalanan #ID Düyməsi -->
-                            <button onclick="copyMyID()" title="ID kodunu kopyala" 
-                                class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-darkbg hover:bg-slate-800 border border-slate-700/80 text-xs font-mono text-indigo-400 transition-all group">
-                                <span id="display-custom-id">#a78G09</span>
-                                <i data-lucide="copy" class="w-3 h-3 text-slate-400 group-hover:text-emerald-400 transition-colors"></i>
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <!-- Çıxış (Logout) Düyməsi -->
-                    <button onclick="handleLogout()" title="Çıxış" class="p-2.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-all shrink-0 flex items-center gap-1.5 text-xs font-medium">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Çıxış</span>
-                    </button>
-                </div>
+            <div class="min-w-0">
+              <h3 id="peer-username" class="font-semibold text-sm truncate">İstifadəçi</h3>
+              <div class="flex items-center gap-2">
+                <span id="peer-custom-id" class="text-xs font-mono text-app-accent">#000000</span>
+                <span class="text-[10px] text-emerald-400">• Aktiv</span>
+              </div>
             </div>
+          </div>
 
-            <!-- Dost Axtar / #ID ilə Söhbət Başlat -->
-            <div class="p-3 border-b border-slate-800/80 bg-panel">
-                <form onsubmit="handleAddFriendById(event)" class="flex items-center gap-2">
-                    <div class="relative flex-1">
-                        <i data-lucide="hash" class="w-4 h-4 text-slate-500 absolute left-3 top-3"></i>
-                        <input type="text" id="search-id-input" placeholder="Dost axtar (məs: #b91K22)" maxlength="7"
-                            class="w-full bg-darkbg border border-slate-800 text-white text-sm rounded-xl pl-9 pr-3 py-2.5 font-mono placeholder:font-sans placeholder:text-slate-500 focus:outline-none focus:border-accent transition-all">
-                    </div>
-                    <button type="submit" title="Axtar və əlavə et" class="px-3.5 py-2.5 bg-accent hover:bg-accentHover text-white rounded-xl shadow-md shadow-accent/20 transition-all flex items-center gap-1 text-sm font-medium shrink-0">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Axtar</span>
-                    </button>
-                </form>
-                <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2 px-1">
-                    <span>Başqa hesabın #ID kodunu yaz</span>
-                    <span class="font-mono text-indigo-400">#a78G09</span>
-                </div>
-            </div>
+          <button type="button" onclick="copyPeerID()" title="Qarşı tərəfin ID-sini kopyala" class="px-2.5 py-1.5 rounded-xl bg-app-input border border-app text-xs font-mono text-app-muted hover:text-app-main transition shrink-0">
+            ID Kopyala
+          </button>
+        </header>
 
-            <!-- Aktiv Söhbətlər / Kontaktlar Siyahısı -->
-            <div class="px-3 pt-3 pb-1 flex items-center justify-between">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Söhbətlər</span>
-                <span id="contacts-count" class="text-[11px] font-mono text-slate-500">0</span>
-            </div>
-            <div class="flex-1 overflow-y-auto p-2 space-y-1" id="contacts-list">
-                <!-- Kontaktlar JavaScript ilə render olunur -->
-            </div>
-        </aside>
+        <!-- Mesajlar Axını -->
+        <div id="messages-box" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3"></div>
 
-        <!-- SAĞ PANEL (MAIN CHAT AREA) -->
-        <main id="chat-area" class="flex-1 flex flex-col bg-darkbg h-full relative hidden md:flex">
-            
-            <!-- Boş Ekran (Söhbət seçilmədikdə) -->
-            <div id="empty-chat-state" class="flex-1 flex flex-col items-center justify-center p-6 text-center bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-950/20 via-darkbg to-darkbg">
-                <div class="w-20 h-20 hex-badge bg-slate-800/80 border border-slate-700 flex items-center justify-center mb-5 shadow-xl">
-                    <i data-lucide="message-square" class="w-9 h-9 text-indigo-400"></i>
-                </div>
-                <h3 class="text-xl font-bold text-white">HexaChat-a xoş gəlmisiniz!</h3>
-                <p class="text-sm text-slate-400 max-w-md mt-2 leading-relaxed">
-                    Söhbətə başlamaq üçün sol paneldən dost seçin və ya qarşı tərəfin 6 simvollu <span class="font-mono text-indigo-400 bg-slate-900 px-1.5 py-0.5 rounded">#ID</span> kodunu daxil edin.
-                </p>
-                <div class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
-                    <span class="px-3 py-1.5 rounded-full bg-panel border border-slate-800 flex items-center gap-1.5">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> Nömrəsiz əlaqə
-                    </span>
-                    <span class="px-3 py-1.5 rounded-full bg-panel border border-slate-800 flex items-center gap-1.5">
-                        <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i> Real vaxtda mesajlaşma
-                    </span>
-                </div>
-            </div>
+        <!-- Sürətli Emoji Paneli -->
+        <div id="emoji-bar" class="hidden px-4 py-2 bg-app-sidebar border-t border-app flex items-center gap-2 overflow-x-auto custom-scroll">
+          <button type="button" onclick="insertEmoji('👋')" class="text-lg hover:scale-125 transition">👋</button>
+          <button type="button" onclick="insertEmoji('😂')" class="text-lg hover:scale-125 transition">😂</button>
+          <button type="button" onclick="insertEmoji('❤️')" class="text-lg hover:scale-125 transition">❤️</button>
+          <button type="button" onclick="insertEmoji('🔥')" class="text-lg hover:scale-125 transition">🔥</button>
+          <button type="button" onclick="insertEmoji('👍')" class="text-lg hover:scale-125 transition">👍</button>
+          <button type="button" onclick="insertEmoji('😎')" class="text-lg hover:scale-125 transition">😎</button>
+          <button type="button" onclick="insertEmoji('🎉')" class="text-lg hover:scale-125 transition">🎉</button>
+          <button type="button" onclick="insertEmoji('🤔')" class="text-lg hover:scale-125 transition">🤔</button>
+          <button type="button" onclick="insertEmoji('🙏')" class="text-lg hover:scale-125 transition">🙏</button>
+          <button type="button" onclick="insertEmoji('✨')" class="text-lg hover:scale-125 transition">✨</button>
+        </div>
 
-            <!-- Aktiv Söhbət Pəncərəsi -->
-            <div id="active-chat-window" class="flex-1 flex flex-col h-full hidden">
-                
-                <!-- Söhbət Başlığı (Header) -->
-                <header class="h-16 px-4 bg-panel/90 backdrop-blur-md border-b border-slate-800/90 flex items-center justify-between shrink-0">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <!-- Mobil üçün Geri Düyməsi -->
-                        <button onclick="closeMobileChat()" class="md:hidden p-2 -ml-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-all">
-                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
-                        </button>
-                        
-                        <div class="relative shrink-0">
-                            <div id="chat-partner-avatar" class="w-10 h-10 rounded-2xl bg-slate-700 flex items-center justify-center font-bold text-white shadow">
-                                L
-                            </div>
-                            <span id="chat-partner-status-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-panel rounded-full"></span>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <h3 id="chat-partner-name" class="font-semibold text-white text-sm truncate">Leyla</h3>
-                                <span id="chat-partner-id" onclick="copyPartnerID()" title="ID-ni kopyala" class="cursor-pointer text-xs font-mono px-2 py-0.5 rounded-md bg-darkbg hover:bg-slate-800 text-indigo-400 border border-slate-700/80 transition-colors">
-                                    #b91K22
-                                </span>
-                            </div>
-                            <p id="chat-partner-status-text" class="text-xs text-emerald-400 flex items-center gap-1 mt-0.5">
-                                Onlayn
-                            </p>
-                        </div>
-                    </div>
+        <!-- Mesaj Yazma Paneli -->
+        <form onsubmit="sendMessage(event)" class="p-3 bg-app-sidebar border-t border-app flex items-center gap-2">
+          <button type="button" onclick="toggleEmojiBar()" title="Emojilər" class="p-2.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"/>
+              <path stroke-linecap="round" d="M8 14s1.5 2 4 2 4-2 4-2"/>
+              <line x1="9" y1="9" x2="9.01" y2="9"/>
+              <line x1="15" y1="9" x2="15.01" y2="9"/>
+            </svg>
+          </button>
 
-                    <!-- Sağ Header Düymələri -->
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="copyInviteLink()" title="Dəvət linkini kopyala" class="px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-darkbg hover:bg-slate-800 border border-slate-800 rounded-xl transition-all flex items-center gap-1.5">
-                            <i data-lucide="link" class="w-3.5 h-3.5 text-indigo-400"></i>
-                            <span class="hidden sm:inline">Dəvət linkini kopyala</span>
-                        </button>
-                        <button onclick="clearCurrentChat()" title="Söhbəti təmizlə" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-all">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </header>
+          <input type="text" id="message-input" autocomplete="off" placeholder="Mesajınızı yazın..." class="flex-1 px-4 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
 
-                <!-- Mesajların Axını (Message Feed) -->
-                <div id="messages-container" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3.5 select-text">
-                    <!-- Mesaj baloncukları JS ilə əlavə olunur -->
-                </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow flex items-center gap-1.5 shrink-0 transition">
+            <span class="hidden sm:inline">Göndər</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
 
-                <!-- Sürətli Emoji Paneli (Açılıb-bağlanan) -->
-                <div id="emoji-bar" class="hidden px-4 py-2 bg-panel border-t border-slate-800/80 flex items-center gap-2 overflow-x-auto">
-                    <span class="text-[11px] text-slate-500 mr-1">Sürətli:</span>
-                    <button type="button" onclick="insertEmoji('👋')" class="hover:scale-125 transition-transform text-lg">👋</button>
-                    <button type="button" onclick="insertEmoji('😂')" class="hover:scale-125 transition-transform text-lg">😂</button>
-                    <button type="button" onclick="insertEmoji('🔥')" class="hover:scale-125 transition-transform text-lg">🔥</button>
-                    <button type="button" onclick="insertEmoji('❤️')" class="hover:scale-125 transition-transform text-lg">❤️</button>
-                    <button type="button" onclick="insertEmoji('👍')" class="hover:scale-125 transition-transform text-lg">👍</button>
-                    <button type="button" onclick="insertEmoji('🚀')" class="hover:scale-125 transition-transform text-lg">🚀</button>
-                    <button type="button" onclick="insertEmoji('😎')" class="hover:scale-125 transition-transform text-lg">😎</button>
-                    <button type="button" onclick="insertEmoji('✨')" class="hover:scale-125 transition-transform text-lg">✨</button>
-                </div>
+  <!-- ================= AYARLAR (SETTINGS) MODALI ================= -->
+  <div id="settings-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 shadow-2xl max-h-[90dvh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-3.5 border-b border-app mb-5">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-app-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <h2 class="text-base font-bold">Profil və Sayt Ayarları</h2>
+        </div>
+        <button type="button" onclick="closeSettings()" class="p-1.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
 
-                <!-- Mesaj Yazma Qutusu (Message Input Bar) -->
-                <footer class="p-3 sm:p-4 bg-panel/80 border-t border-slate-800/90 shrink-0">
-                    <form onsubmit="handleSendMessage(event)" class="flex items-center gap-2 max-w-4xl mx-auto">
-                        <button type="button" onclick="toggleEmojiBar()" title="Emoji əlavə et" class="p-3 text-slate-400 hover:text-amber-400 bg-darkbg hover:bg-slate-800 border border-slate-800 rounded-xl transition-all shrink-0">
-                            <i data-lucide="smile" class="w-5 h-5"></i>
-                        </button>
-                        <input type="text" id="message-input" autocomplete="off" placeholder="Mesaj yaz..." 
-                            class="flex-1 bg-darkbg border border-slate-800 text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-accent transition-all">
-                        <button type="submit" class="px-5 py-3 bg-accent hover:bg-accentHover text-white font-semibold rounded-xl shadow-lg shadow-accent/20 transition-all flex items-center gap-2 shrink-0">
-                            <span class="hidden sm:inline">Göndər</span>
-                            <i data-lucide="send" class="w-4 h-4"></i>
-                        </button>
-                    </form>
-                </footer>
-            </div>
-        </main>
+      <!-- Profil Şəkli Yükləmə -->
+      <div class="flex flex-col items-center mb-5">
+        <img id="settings-avatar-img" class="w-20 h-20 rounded-full object-cover border-2 border-app shadow-lg hidden" alt="Avatar Preview" />
+        <div id="settings-avatar-fallback" class="w-20 h-20 rounded-full bg-app-accent text-white text-2xl font-bold flex items-center justify-center shadow-lg">
+          ?
+        </div>
+
+        <div class="flex items-center gap-2 mt-3">
+          <label class="px-3.5 py-1.5 rounded-xl bg-app-input border border-app text-xs font-medium cursor-pointer hover:border-indigo-500/50 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-app-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>Şəkil Seç</span>
+            <input type="file" id="avatar-file-input" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="removeAvatar()" class="px-3 py-1.5 rounded-xl bg-app-input border border-app text-xs text-rose-400 hover:bg-rose-500/10 transition">
+            Şəkli Sil
+          </button>
+        </div>
+      </div>
+
+      <!-- Ad Dəyişmə -->
+      <div class="mb-5">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">Görünən Ad</label>
+        <input type="text" id="settings-username-input" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
+      </div>
+
+      <!-- Sayt Teması -->
+      <div class="mb-6">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-2">Sayt Teması</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="setTheme('dark')" class="p-2.5 rounded-xl border border-app bg-[#0b0f19] text-slate-100 text-xs font-medium flex items-center gap-2.5 hover:border-indigo-500 transition">
+            <span class="w-3.5 h-3.5 rounded-full bg-indigo-500 shrink-0"></span>
+            <span>Tünd (Dark)</span>
+          </button>
+          <button type="button" onclick="setTheme('light')" class="p-2.5 rounded-xl border border-app bg-slate-100 text-slate-900 text-xs font-medium flex items-center gap-2.5 hover:border-indigo-500 transition">
+            <span class="w-3.5 h-3.5 rounded-full bg-indigo-600 shrink-0"></span>
+            <span>İşıqlı (Light)</span>
+          </button>
+          <button type="button" onclick="setTheme('cyberpunk')" class="p-2.5 rounded-xl border border-app bg-[#150b30] text-pink-200 text-xs font-medium flex items-center gap-2.5 hover:border-pink-500 transition">
+            <span class="w-3.5 h-3.5 rounded-full bg-pink-500 shrink-0"></span>
+            <span>Neon Cyber</span>
+          </button>
+          <button type="button" onclick="setTheme('emerald')" class="p-2.5 rounded-xl border border-app bg-[#0e2c23] text-emerald-100 text-xs font-medium flex items-center gap-2.5 hover:border-emerald-500 transition">
+            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span>
+            <span>Zümrüd</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Yadda Saxla & Çıxış -->
+      <div class="space-y-2.5">
+        <button type="button" onclick="saveProfileSettings()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow-lg transition">
+          Dəyişiklikləri Yadda Saxla
+        </button>
+        <button type="button" onclick="logoutUser()" class="w-full py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-rose-500/20 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          <span>Hesabdan Çıx</span>
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- =====================================================================
-         JAVASCRIPT MƏNTİQİ (Firebase v10 Modular SDK - Tam Onlayn Rejim)
-    ====================================================================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import {
-            getAuth,
-            createUserWithEmailAndPassword,
-            signInWithEmailAndPassword,
-            onAuthStateChanged,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            setDoc,
-            getDoc,
-            collection,
-            query,
-            where,
-            getDocs,
-            addDoc,
-            orderBy,
-            onSnapshot,
-            serverTimestamp,
-            arrayUnion,
-            updateDoc
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <!-- ================= FIREBASE SDK & TƏTBİQ MƏNTİQİ ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      addDoc,
+      orderBy,
+      onSnapshot,
+      serverTimestamp,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // Lucide ikonlarını başlat
-        lucide.createIcons();
+    const firebaseConfig = {
+      apiKey: "AIzaSyBfqw5Z9394hyYwP4vHXuimhrvmtYu4WYc",
+      authDomain: "hexachat-aad3b.firebaseapp.com",
+      projectId: "hexachat-aad3b",
+      storageBucket: "hexachat-aad3b.firebasestorage.app",
+      messagingSenderId: "683207964836",
+      appId: "1:683207964836:web:a5e7b4cbfc82744e764e31",
+      measurementId: "G-VT5H8N9L9Q"
+    };
 
-        // ===================================================================
-        // 1. FIREBASE KONFİQURASİYASI (Sənin HexaChat Layihən)
-        // ===================================================================
-        const FIREBASE_CONFIG = {
-            apiKey: "AIzaSyBfqw5Z9394hyYwP4vHXuimhrvmtYu4WYc",
-            authDomain: "hexachat-aad3b.firebaseapp.com",
-            projectId: "hexachat-aad3b",
-            storageBucket: "hexachat-aad3b.firebasestorage.app",
-            messagingSenderId: "683207964836",
-            appId: "1:683207964836:web:a5e7b4cbfc82744e764e31",
-            measurementId: "G-VT5H8N9L9Q"
-        };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-        const app = initializeApp(FIREBASE_CONFIG);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+    let authMode = "login";
+    let currentUserData = null;
+    let activePeer = null;
+    let unsubscribeMessages = null;
+    let pendingAvatarBase64 = "";
 
-        // ===================================================================
-        // 2. TƏTBİQİN VƏZİYYƏTİ (APP STATE)
-        // ===================================================================
-        let currentUser = null;
-        let activePartner = null;
-        let userContacts = [];
-        let unsubscribeMessages = null;
-        let isDemoMode = false;
+    // Yaddaşdakı temanı tətbiq et
+    const savedTheme = localStorage.getItem("hexachat_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
 
-        const GRADIENTS = [
-            'from-indigo-500 to-purple-600',
-            'from-pink-500 to-rose-500',
-            'from-emerald-500 to-teal-500',
-            'from-cyan-500 to-blue-600',
-            'from-amber-500 to-orange-500'
-        ];
+    window.setTheme = (theme) => {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("hexachat_theme", theme);
+      showToast("Tema dəyişdirildi");
+    };
 
-        function pickGradient(seedStr) {
-            let hash = 0;
-            for (let i = 0; i < seedStr.length; i++) {
-                hash = seedStr.charCodeAt(i) + ((hash << 5) - hash);
-            }
-            return GRADIENTS[Math.abs(hash) % GRADIENTS.length];
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2600);
+    }
+
+    function generateCustomID() {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      let result = "#";
+      for (let i = 0; i < 6; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return result;
+    }
+
+    window.switchAuthTab = (mode) => {
+      authMode = mode;
+      const loginBtn = document.getElementById("tab-login");
+      const signupBtn = document.getElementById("tab-signup");
+      const userWrap = document.getElementById("username-wrapper");
+      const submitBtn = document.getElementById("auth-submit-btn").querySelector("span");
+
+      if (mode === "login") {
+        loginBtn.className = "py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition";
+        signupBtn.className = "py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition";
+        userWrap.classList.add("hidden");
+        submitBtn.textContent = "Daxil ol";
+      } else {
+        signupBtn.className = "py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition";
+        loginBtn.className = "py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition";
+        userWrap.classList.remove("hidden");
+        submitBtn.textContent = "Hesab Yarat";
+      }
+    };
+
+    window.handleAuthSubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const username = document.getElementById("auth-username").value.trim() || email.split("@")[0];
+      const errBox = document.getElementById("auth-error");
+      errBox.classList.add("hidden");
+
+      try {
+        if (authMode === "signup") {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const customId = generateCustomID();
+          await setDoc(doc(db, "users", cred.user.uid), {
+            uid: cred.user.uid,
+            email,
+            username,
+            customId,
+            avatar: "",
+            contacts: []
+          });
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const userRef = doc(db, "users", user.uid);
+        const snap = await getDoc(userRef);
+
+        if (snap.exists()) {
+          currentUserData = snap.data();
+        } else {
+          currentUserData = {
+            uid: user.uid,
+            email: user.email,
+            username: user.email.split("@")[0],
+            customId: generateCustomID(),
+            avatar: "",
+            contacts: []
+          };
+          await setDoc(userRef, currentUserData);
         }
 
-        // ===================================================================
-        // 3. AUTH VƏZİYYƏTİNİN İZLƏNMƏSİ (ON AUTH STATE CHANGED)
-        // ===================================================================
-        onAuthStateChanged(auth, async (fbUser) => {
-            if (isDemoMode) return;
+        renderMyProfile();
+        await loadContacts();
 
-            if (fbUser) {
-                try {
-                    const userRef = doc(db, "users", fbUser.uid);
-                    const userSnap = await getDoc(userRef);
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("chat-screen").classList.remove("hidden");
 
-                    if (userSnap.exists()) {
-                        const data = userSnap.data();
-                        currentUser = {
-                            uid: fbUser.uid,
-                            email: fbUser.email,
-                            username: data.username,
-                            customId: data.customId
-                        };
-                        await updateDoc(userRef, { online: true }).catch(() => {});
-                        await loadContactsFromFirestore(data.contacts || []);
-                        enterDashboard(true);
-                        checkInviteUrlParam();
-                    }
-                } catch (err) {
-                    console.error("Profil yüklənmə xətası:", err);
-                    showToast("Profil məlumatları yüklənərkən xəta baş verdi.", "error");
-                }
-            } else {
-                currentUser = null;
-                activePartner = null;
-                if (unsubscribeMessages) {
-                    unsubscribeMessages();
-                    unsubscribeMessages = null;
-                }
-                document.getElementById('chat-dashboard').classList.add('hidden');
-                document.getElementById('auth-screen').classList.remove('hidden');
-            }
+        // Dəvət linki ilə gəlibsə (?chat=ID)
+        const params = new URLSearchParams(window.location.search);
+        const inviteId = params.get("chat");
+        if (inviteId) {
+          document.getElementById("search-id-input").value = inviteId.replace("#", "");
+          searchUserByID(new Event("submit"));
+        }
+      } else {
+        currentUserData = null;
+        document.getElementById("chat-screen").classList.add("hidden");
+        document.getElementById("auth-screen").classList.remove("hidden");
+      }
+    });
+
+    function renderMyProfile() {
+      document.getElementById("my-username").textContent = currentUserData.username;
+      document.getElementById("my-custom-id").textContent = currentUserData.customId;
+
+      const img = document.getElementById("my-avatar-img");
+      const fb = document.getElementById("my-avatar-fallback");
+      if (currentUserData.avatar) {
+        img.src = currentUserData.avatar;
+        img.classList.remove("hidden");
+        fb.classList.add("hidden");
+      } else {
+        img.classList.add("hidden");
+        fb.classList.remove("hidden");
+        fb.textContent = currentUserData.username.charAt(0).toUpperCase();
+      }
+    }
+
+    window.copyMyID = () => {
+      if (!currentUserData) return;
+      navigator.clipboard.writeText(currentUserData.customId);
+      showToast("ID kopyalandı: " + currentUserData.customId);
+    };
+
+    window.copyPeerID = () => {
+      if (!activePeer) return;
+      navigator.clipboard.writeText(activePeer.customId);
+      showToast("Dostun ID-si kopyalandı: " + activePeer.customId);
+    };
+
+    window.copyInviteLink = () => {
+      if (!currentUserData) return;
+      const cleanId = currentUserData.customId.replace("#", "");
+      const link = `${window.location.origin}${window.location.pathname}?chat=${cleanId}`;
+      navigator.clipboard.writeText(link);
+      showToast("Dəvət linki buferə kopyalandı!");
+    };
+
+    async function loadContacts() {
+      const listEl = document.getElementById("contacts-list");
+      const countEl = document.getElementById("contacts-count");
+      const contactUids = currentUserData.contacts || [];
+      countEl.textContent = contactUids.length;
+
+      if (contactUids.length === 0) {
+        listEl.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-6">
+            <p class="text-xs text-app-muted leading-relaxed max-w-[230px]">
+              Hələ heç bir söhbət yoxdur.<br/>
+              Yuxarıdakı xanaya qarşı tərəfin <span class="font-mono text-app-accent">#ID</span> kodunu yazaraq başlayın.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      for (const uid of contactUids) {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (!snap.exists()) continue;
+        const peer = snap.data();
+
+        const isSelected = activePeer && activePeer.uid === peer.uid;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `w-full p-3 rounded-2xl flex items-center gap-3 text-left transition ${
+          isSelected ? "bg-app-accent-soft border border-indigo-500/30" : "hover:bg-app-elevated/60"
+        }`;
+        btn.onclick = () => openChatWithPeer(peer);
+
+        const avatarHtml = peer.avatar
+          ? `<img src="${peer.avatar}" class="w-11 h-11 rounded-full object-cover border border-app shrink-0" />`
+          : `<div class="w-11 h-11 rounded-full bg-app-accent text-white font-bold flex items-center justify-center shrink-0">${peer.username.charAt(0).toUpperCase()}</div>`;
+
+        btn.innerHTML = `
+          <div class="relative shrink-0">
+            ${avatarHtml}
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#111827] absolute bottom-0 right-0"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm truncate">${peer.username}</span>
+              <span class="text-[11px] font-mono text-app-accent shrink-0">${peer.customId}</span>
+            </div>
+            <p class="text-xs text-app-muted truncate mt-0.5">Söhbəti açmaq üçün klikləyin</p>
+          </div>
+        `;
+        listEl.appendChild(btn);
+      }
+    }
+
+    window.searchUserByID = async (e) => {
+      e.preventDefault();
+      let raw = document.getElementById("search-id-input").value.trim();
+      if (!raw) return;
+      const code = raw.startsWith("#") ? raw : "#" + raw;
+
+      if (code === currentUserData.customId) {
+        showToast("Öz ID kodunuzu axtara bilməzsiniz!");
+        return;
+      }
+
+      const q = query(collection(db, "users"), where("customId", "==", code));
+      const snap = await getDocs(q);
+
+      if (snap.empty) {
+        showToast("Bu #ID ilə istifadəçi tapılmadı.");
+        return;
+      }
+
+      const peer = snap.docs[0].data();
+      await updateDoc(doc(db, "users", currentUserData.uid), {
+        contacts: arrayUnion(peer.uid)
+      });
+
+      if (!currentUserData.contacts.includes(peer.uid)) {
+        currentUserData.contacts.push(peer.uid);
+      }
+
+      document.getElementById("search-id-input").value = "";
+      await loadContacts();
+      openChatWithPeer(peer);
+    };
+
+    function getChatId(id1, id2) {
+      return [id1, id2].sort().join("_");
+    }
+
+    function openChatWithPeer(peer) {
+      activePeer = peer;
+      loadContacts();
+
+      // Telefon ekranında panel keçidi
+      document.getElementById("sidebar-panel").classList.add("hidden", "md:flex");
+      document.getElementById("chat-panel").classList.remove("hidden");
+      document.getElementById("chat-panel").classList.add("flex");
+
+      document.getElementById("empty-chat-state").classList.add("hidden");
+      document.getElementById("active-chat-container").classList.remove("hidden");
+
+      document.getElementById("peer-username").textContent = peer.username;
+      document.getElementById("peer-custom-id").textContent = peer.customId;
+
+      const img = document.getElementById("peer-avatar-img");
+      const fb = document.getElementById("peer-avatar-fallback");
+      if (peer.avatar) {
+        img.src = peer.avatar;
+        img.classList.remove("hidden");
+        fb.classList.add("hidden");
+      } else {
+        img.classList.add("hidden");
+        fb.classList.remove("hidden");
+        fb.textContent = peer.username.charAt(0).toUpperCase();
+      }
+
+      if (unsubscribeMessages) unsubscribeMessages();
+
+      const chatId = getChatId(currentUserData.customId, peer.customId);
+      const msgsQuery = query(
+        collection(db, "chats", chatId, "messages"),
+        orderBy("createdAt", "asc")
+      );
+
+      unsubscribeMessages = onSnapshot(msgsQuery, (snapshot) => {
+        const box = document.getElementById("messages-box");
+        box.innerHTML = "";
+
+        if (snapshot.empty) {
+          box.innerHTML = `
+            <div class="h-full flex items-center justify-center text-center">
+              <div class="px-4 py-2 rounded-xl bg-app-card border border-app text-xs text-app-muted">
+                İlk mesajı göndərərək söhbətə başlayın 👋
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        snapshot.forEach((docSnap) => {
+          const m = docSnap.data();
+          const isMe = m.senderId === currentUserData.uid;
+          const timeStr = m.createdAt?.toDate
+            ? m.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            : "";
+
+          const row = document.createElement("div");
+          row.className = `flex flex-col ${isMe ? "items-end" : "items-start"} msg-animate`;
+
+          const bubble = document.createElement("div");
+          bubble.className = `max-w-[80%] sm:max-w-[68%] px-4 py-2.5 rounded-2xl text-sm break-words shadow-sm ${
+            isMe ? "bubble-me rounded-br-sm" : "bubble-other rounded-bl-sm"
+          }`;
+          bubble.textContent = m.text;
+
+          row.appendChild(bubble);
+
+          if (timeStr) {
+            const meta = document.createElement("span");
+            meta.className = "text-[10px] text-app-muted mt-1 px-1";
+            meta.textContent = timeStr;
+            row.appendChild(meta);
+          }
+
+          box.appendChild(row);
         });
 
-        // URL-də ?chat=a78G09 dəvət parametri varsa birbaşa aç
-        function checkInviteUrlParam() {
-            const params = new URLSearchParams(window.location.search);
-            const inviteId = params.get('chat');
-            if (inviteId && currentUser) {
-                const formattedId = inviteId.startsWith('#') ? inviteId : `#${inviteId}`;
-                if (/^#[A-Za-z0-9]{6}$/.test(formattedId) && formattedId !== currentUser.customId) {
-                    addOrOpenContact(formattedId);
-                }
-            }
-        }
+        box.scrollTop = box.scrollHeight;
+      });
+    }
 
-        // ===================================================================
-        // 4. 6 SİMVOLLU UNİKAL #ID GENERASİYASI (#a78G09)
-        // ===================================================================
-        async function generateUniqueHexaID() {
-            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-            let isUnique = false;
-            let result = '#a78G09';
+    window.closeMobileChat = () => {
+      activePeer = null;
+      document.getElementById("chat-panel").classList.add("hidden");
+      document.getElementById("chat-panel").classList.remove("flex");
+      document.getElementById("sidebar-panel").classList.remove("hidden");
+    };
 
-            while (!isUnique) {
-                result = '#';
-                for (let i = 0; i < 6; i++) {
-                    result += chars.charAt(Math.floor(Math.random() * chars.length));
-                }
-                const q = query(collection(db, "users"), where("customId", "==", result));
-                const snap = await getDocs(q);
-                if (snap.empty) {
-                    isUnique = true;
-                }
-            }
-            return result;
-        }
+    window.toggleEmojiBar = () => {
+      document.getElementById("emoji-bar").classList.toggle("hidden");
+    };
 
-        // ===================================================================
-        // 5. BİLDİRİŞ SİSTEMİ (TOAST NOTIFICATIONS)
-        // ===================================================================
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
+    window.insertEmoji = (emoji) => {
+      const input = document.getElementById("message-input");
+      input.value += emoji;
+      input.focus();
+    };
 
-            const styles = type === 'error'
-                ? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
-                : 'bg-panel/95 border-indigo-500/40 text-white';
-            const icon = type === 'error' ? 'alert-circle' : 'check-circle-2';
-            const iconColor = type === 'error' ? 'text-rose-400' : 'text-emerald-400';
+    window.sendMessage = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("message-input");
+      const text = input.value.trim();
+      if (!text || !activePeer) return;
 
-            toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md text-xs sm:text-sm font-medium transition-all duration-300 transform translate-x-full ${styles}`;
-            toast.innerHTML = `
-                <i data-lucide="${icon}" class="w-4 h-4 ${iconColor} shrink-0"></i>
-                <span>${message}</span>
-            `;
+      input.value = "";
+      document.getElementById("emoji-bar").classList.add("hidden");
 
-            container.appendChild(toast);
-            lucide.createIcons();
+      const chatId = getChatId(currentUserData.customId, activePeer.customId);
 
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-x-full');
-            });
+      await updateDoc(doc(db, "users", activePeer.uid), {
+        contacts: arrayUnion(currentUserData.uid)
+      }).catch(() => {});
 
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-x-full');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
-        }
+      await addDoc(collection(db, "chats", chatId, "messages"), {
+        senderId: currentUserData.uid,
+        text,
+        createdAt: serverTimestamp()
+      });
+    };
 
-        // ===================================================================
-        // 6. QEYDİYYAT VƏ GİRİŞ (FIREBASE AUTHENTICATION)
-        // ===================================================================
-        window.switchAuthTab = function(tab) {
-            const loginForm = document.getElementById('login-form');
-            const regForm = document.getElementById('register-form');
-            const tabLogin = document.getElementById('tab-login');
-            const tabReg = document.getElementById('tab-register');
+    // ================= AYARLAR MODALI =================
+    window.openSettings = () => {
+      pendingAvatarBase64 = currentUserData.avatar || "";
+      document.getElementById("settings-username-input").value = currentUserData.username;
+      updateSettingsAvatarPreview();
+      document.getElementById("settings-modal").classList.remove("hidden");
+    };
 
-            if (tab === 'login') {
-                loginForm.classList.remove('hidden');
-                regForm.classList.add('hidden');
-                tabLogin.className = 'py-2.5 text-sm font-semibold rounded-xl bg-accent text-white shadow-md transition-all';
-                tabReg.className = 'py-2.5 text-sm font-semibold rounded-xl text-slate-400 hover:text-white transition-all';
-            } else {
-                loginForm.classList.add('hidden');
-                regForm.classList.remove('hidden');
-                tabReg.className = 'py-2.5 text-sm font-semibold rounded-xl bg-accent text-white shadow-md transition-all';
-                tabLogin.className = 'py-2.5 text-sm font-semibold rounded-xl text-slate-400 hover:text-white transition-all';
-            }
+    window.closeSettings = () => {
+      document.getElementById("settings-modal").classList.add("hidden");
+    };
+
+    function updateSettingsAvatarPreview() {
+      const img = document.getElementById("settings-avatar-img");
+      const fb = document.getElementById("settings-avatar-fallback");
+      if (pendingAvatarBase64) {
+        img.src = pendingAvatarBase64;
+        img.classList.remove("hidden");
+        fb.classList.add("hidden");
+      } else {
+        img.classList.add("hidden");
+        fb.classList.remove("hidden");
+        fb.textContent = currentUserData.username.charAt(0).toUpperCase();
+      }
+    }
+
+    window.handleAvatarUpload = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 180;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          pendingAvatarBase64 = canvas.toDataURL("image/jpeg", 0.78);
+          updateSettingsAvatarPreview();
         };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
 
-        window.handleRegister = async function(e) {
-            e.preventDefault();
-            const username = document.getElementById('reg-username').value.trim();
-            const email = document.getElementById('reg-email').value.trim().toLowerCase();
-            const password = document.getElementById('reg-password').value;
+    window.removeAvatar = () => {
+      pendingAvatarBase64 = "";
+      updateSettingsAvatarPreview();
+    };
 
-            try {
-                isDemoMode = false;
-                showToast('Hesab yaradılır...');
-                const cred = await createUserWithEmailAndPassword(auth, email, password);
-                const customId = await generateUniqueHexaID();
+    window.saveProfileSettings = async () => {
+      const newName = document.getElementById("settings-username-input").value.trim();
+      if (!newName) {
+        showToast("Ad boş ola bilməz.");
+        return;
+      }
 
-                await setDoc(doc(db, "users", cred.user.uid), {
-                    uid: cred.user.uid,
-                    username: username,
-                    email: email,
-                    customId: customId,
-                    online: true,
-                    contacts: [],
-                    createdAt: serverTimestamp()
-                });
+      await updateDoc(doc(db, "users", currentUserData.uid), {
+        username: newName,
+        avatar: pendingAvatarBase64
+      });
 
-                currentUser = {
-                    uid: cred.user.uid,
-                    email: email,
-                    username: username,
-                    customId: customId
-                };
+      currentUserData.username = newName;
+      currentUserData.avatar = pendingAvatarBase64;
+      renderMyProfile();
+      closeSettings();
+      showToast("Profil ayarları yadda saxlanıldı!");
+    };
 
-                userContacts = [];
-                enterDashboard(true);
-                showToast(`Qeydiyyat tamamlandı! Sənin ID-n: ${customId}`);
-            } catch (error) {
-                console.error(error);
-                if (error.code === 'auth/email-already-in-use') {
-                    showToast('Bu e-poçt ünvanı artıq istifadə olunub!', 'error');
-                } else if (error.code === 'auth/weak-password') {
-                    showToast('Şifrə ən azı 6 simvol olmalıdır!', 'error');
-                } else {
-                    showToast(`Qeydiyyat xətası: ${error.message}`, 'error');
-                }
-            }
-        };
-
-        window.handleLogin = async function(e) {
-            e.preventDefault();
-            const email = document.getElementById('login-email').value.trim().toLowerCase();
-            const password = document.getElementById('login-password').value;
-
-            try {
-                isDemoMode = false;
-                await signInWithEmailAndPassword(auth, email, password);
-                showToast('Daxil oldunuz!');
-            } catch (error) {
-                console.error(error);
-                if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-                    showToast('E-poçt və ya şifrə yanlışdır!', 'error');
-                } else {
-                    showToast(`Giriş xətası: ${error.message}`, 'error');
-                }
-            }
-        };
-
-        window.quickDemoLogin = function() {
-            isDemoMode = true;
-            currentUser = {
-                uid: 'demo_user',
-                username: 'Demo İstifadəçi',
-                email: 'demo@hexachat.az',
-                customId: '#d3M099'
-            };
-            userContacts = [
-                {
-                    uid: 'demo_leyla',
-                    customId: '#b91K22',
-                    username: 'Leyla (Demo)',
-                    online: true,
-                    gradient: 'from-pink-500 to-rose-500'
-                }
-            ];
-            enterDashboard(false);
-            showToast('Demo rejim aktivdir (Oflayn önizləmə)');
-        };
-
-        window.handleLogout = async function() {
-            if (unsubscribeMessages) {
-                unsubscribeMessages();
-                unsubscribeMessages = null;
-            }
-            if (!isDemoMode && currentUser) {
-                await updateDoc(doc(db, "users", currentUser.uid), { online: false }).catch(() => {});
-                await signOut(auth);
-            }
-            isDemoMode = false;
-            currentUser = null;
-            activePartner = null;
-
-            document.getElementById('chat-dashboard').classList.add('hidden');
-            document.getElementById('auth-screen').classList.remove('hidden');
-            document.getElementById('active-chat-window').classList.add('hidden');
-            document.getElementById('empty-chat-state').classList.remove('hidden');
-            showToast('Hesabdan çıxış edildi.');
-        };
-
-        // ===================================================================
-        // 7. DASHBOARD VƏ KONTAKTLARIN FIRESTORE-DAN YÜKLƏNMƏSİ
-        // ===================================================================
-        function enterDashboard(isOnline) {
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('chat-dashboard').classList.remove('hidden');
-
-            document.getElementById('display-username').textContent = currentUser.username;
-            document.getElementById('display-custom-id').textContent = currentUser.customId;
-            document.getElementById('user-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
-
-            const badge = document.getElementById('connection-badge');
-            if (isOnline) {
-                badge.className = "text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5";
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Firebase Online`;
-            } else {
-                badge.className = "text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1.5";
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Demo Rejim`;
-            }
-
-            renderContacts();
-        }
-
-        async function loadContactsFromFirestore(contactIds) {
-            userContacts = [];
-            for (const cId of contactIds) {
-                const q = query(collection(db, "users"), where("customId", "==", cId));
-                const snap = await getDocs(q);
-                if (!snap.empty) {
-                    const uData = snap.docs[0].data();
-                    userContacts.push({
-                        uid: uData.uid,
-                        customId: uData.customId,
-                        username: uData.username,
-                        online: uData.online ?? true,
-                        gradient: pickGradient(uData.customId)
-                    });
-                }
-            }
-        }
-
-        // ===================================================================
-        // 8. KOPYALAMA FUNKSİYALARI (ID VƏ DƏVƏT LİNKİ)
-        // ===================================================================
-        function copyToClipboard(text, successMsg) {
-            const temp = document.createElement('input');
-            temp.value = text;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast(successMsg);
-        }
-
-        window.copyMyID = function() {
-            if (!currentUser) return;
-            copyToClipboard(currentUser.customId, `ID kopyalandı: ${currentUser.customId}`);
-        };
-
-        window.copyPartnerID = function() {
-            if (!activePartner) return;
-            copyToClipboard(activePartner.customId, `ID kopyalandı: ${activePartner.customId}`);
-        };
-
-        window.copyInviteLink = function() {
-            if (!currentUser) return;
-            const baseUrl = window.location.origin + window.location.pathname;
-            const cleanId = currentUser.customId.replace('#', '');
-            const inviteUrl = `${baseUrl}?chat=${cleanId}`;
-            copyToClipboard(inviteUrl, 'Dəvət linki kopyalandı!');
-        };
-
-        // ===================================================================
-        // 9. #ID İLƏ REAL FIRESTORE AXTARIŞI VƏ ƏLAVƏ ETMƏ
-        // ===================================================================
-        window.handleAddFriendById = async function(e) {
-            e.preventDefault();
-            const input = document.getElementById('search-id-input');
-            let rawId = input.value.trim();
-
-            if (!rawId) return;
-            if (!rawId.startsWith('#')) {
-                rawId = '#' + rawId;
-            }
-
-            if (rawId === currentUser.customId) {
-                showToast('Öz #ID kodunuzu axtara bilməzsiniz!', 'error');
-                return;
-            }
-
-            if (!/^#[A-Za-z0-9]{6}$/.test(rawId)) {
-                showToast('ID formatı yanlışdır! Məsələn: #a78G09', 'error');
-                return;
-            }
-
-            input.value = '';
-            await addOrOpenContact(rawId);
-        };
-
-        async function addOrOpenContact(targetId) {
-            const existing = userContacts.find(c => c.customId === targetId);
-            if (existing) {
-                openChat(existing);
-                return;
-            }
-
-            if (isDemoMode) {
-                showToast('Demo rejimdə real istifadəçi axtarışı işləmir. Qeydiyyatdan keçin!', 'error');
-                return;
-            }
-
-            try {
-                const q = query(collection(db, "users"), where("customId", "==", targetId));
-                const snap = await getDocs(q);
-
-                if (snap.empty) {
-                    showToast(`${targetId} kodlu istifadəçi tapılmadı!`, 'error');
-                    return;
-                }
-
-                const foundUser = snap.docs[0].data();
-                const contactObj = {
-                    uid: foundUser.uid,
-                    customId: foundUser.customId,
-                    username: foundUser.username,
-                    online: foundUser.online ?? true,
-                    gradient: pickGradient(foundUser.customId)
-                };
-
-                userContacts.unshift(contactObj);
-                await updateDoc(doc(db, "users", currentUser.uid), {
-                    contacts: arrayUnion(targetId)
-                });
-
-                renderContacts();
-                openChat(contactObj);
-                showToast(`${contactObj.username} (${targetId}) tapıldı və əlavə edildi!`);
-            } catch (err) {
-                console.error("Axtarış xətası:", err);
-                showToast('İstifadəçi axtarışı zamanı xəta baş verdi.', 'error');
-            }
-        }
-
-        // ===================================================================
-        // 10. KONTAKTLAR SİYAHISI VƏ REAL-TIME SÖHBƏT OTAĞI (onSnapshot)
-        // ===================================================================
-        function getChatRoomId(idA, idB) {
-            const cleanA = idA.replace('#', '');
-            const cleanB = idB.replace('#', '');
-            return [cleanA, cleanB].sort().join('_');
-        }
-
-        function renderContacts() {
-            const list = document.getElementById('contacts-list');
-            const countBadge = document.getElementById('contacts-count');
-            list.innerHTML = '';
-            countBadge.textContent = userContacts.length;
-
-            if (userContacts.length === 0) {
-                list.innerHTML = `<div class="text-center text-xs text-slate-500 py-10 px-4 leading-relaxed">Hələ heç bir söhbət yoxdur.<br>Yuxarıdakı xanaya qarşı tərəfin <span class="font-mono text-indigo-400">#ID</span> kodunu yazaraq başlayın.</div>`;
-                return;
-            }
-
-            userContacts.forEach(contact => {
-                const isSelected = activePartner && activePartner.customId === contact.customId;
-
-                const card = document.createElement('div');
-                card.onclick = () => openChat(contact);
-                card.className = `flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition-all ${
-                    isSelected 
-                        ? 'bg-indigo-600/15 border border-indigo-500/40 shadow-sm' 
-                        : 'hover:bg-slate-800/60 border border-transparent'
-                }`;
-
-                card.innerHTML = `
-                    <div class="relative shrink-0">
-                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr ${contact.gradient} flex items-center justify-center font-bold text-white text-base shadow">
-                            ${contact.username.charAt(0).toUpperCase()}
-                        </div>
-                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 ${contact.online ? 'bg-emerald-500' : 'bg-slate-600'} border-2 border-panel rounded-full"></span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-1">
-                            <h4 class="font-semibold text-sm text-white truncate">${escapeHTML(contact.username)}</h4>
-                            <span class="text-[10px] font-mono text-indigo-400 bg-darkbg px-1.5 py-0.5 rounded border border-slate-800 shrink-0">${contact.customId}</span>
-                        </div>
-                        <p class="text-xs text-slate-400 truncate mt-1">Söhbəti açmaq üçün klikləyin</p>
-                    </div>
-                `;
-                list.appendChild(card);
-            });
-        }
-
-        function openChat(partner) {
-            activePartner = partner;
-
-            if (window.innerWidth < 768) {
-                document.getElementById('sidebar').classList.add('hidden');
-                const chatArea = document.getElementById('chat-area');
-                chatArea.classList.remove('hidden');
-                chatArea.classList.add('flex');
-            }
-
-            document.getElementById('empty-chat-state').classList.add('hidden');
-            document.getElementById('active-chat-window').classList.remove('hidden');
-
-            document.getElementById('chat-partner-name').textContent = partner.username;
-            document.getElementById('chat-partner-id').textContent = partner.customId;
-            const avatarEl = document.getElementById('chat-partner-avatar');
-            avatarEl.textContent = partner.username.charAt(0).toUpperCase();
-            avatarEl.className = `w-10 h-10 rounded-2xl bg-gradient-to-tr ${partner.gradient} flex items-center justify-center font-bold text-white shadow`;
-
-            const dot = document.getElementById('chat-partner-status-dot');
-            const statusText = document.getElementById('chat-partner-status-text');
-            if (partner.online) {
-                dot.className = 'absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-panel rounded-full';
-                statusText.textContent = 'Onlayn';
-                statusText.className = 'text-xs text-emerald-400 mt-0.5';
-            } else {
-                dot.className = 'absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-slate-600 border-2 border-panel rounded-full';
-                statusText.textContent = 'Oflayn';
-                statusText.className = 'text-xs text-slate-500 mt-0.5';
-            }
-
-            renderContacts();
-            listenToRoomMessages();
-            document.getElementById('message-input').focus();
-        }
-
-        function listenToRoomMessages() {
-            const container = document.getElementById('messages-container');
-            container.innerHTML = '';
-
-            if (unsubscribeMessages) {
-                unsubscribeMessages();
-                unsubscribeMessages = null;
-            }
-
-            if (isDemoMode) {
-                renderMessagesList([
-                    { senderId: '#b91K22', text: 'Salam! Real onlayn söhbət üçün qeydiyyatdan keçin 👋', timeStr: '21:15' }
-                ]);
-                return;
-            }
-
-            const roomId = getChatRoomId(currentUser.customId, activePartner.customId);
-            const msgsRef = collection(db, "chats", roomId, "messages");
-            const q = query(msgsRef, orderBy("createdAt", "asc"));
-
-            unsubscribeMessages = onSnapshot(q, (snapshot) => {
-                const msgs = [];
-                snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    let timeStr = '';
-                    if (data.createdAt && data.createdAt.toDate) {
-                        const d = data.createdAt.toDate();
-                        timeStr = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
-                    } else {
-                        timeStr = data.localTime || '';
-                    }
-                    msgs.push({
-                        senderId: data.senderId,
-                        text: data.text,
-                        timeStr: timeStr
-                    });
-                });
-                renderMessagesList(msgs);
-            }, (error) => {
-                console.error("Mesaj dinləmə xətası:", error);
-                showToast("Mesajlar yüklənmədi. Firestore qaydalarını yoxlayın.", "error");
-            });
-        }
-
-        function renderMessagesList(msgs) {
-            const container = document.getElementById('messages-container');
-            container.innerHTML = '';
-
-            if (msgs.length === 0) {
-                container.innerHTML = `
-                    <div class="h-full flex flex-col items-center justify-center text-center opacity-60">
-                        <span class="text-xs font-mono px-3 py-1 rounded-full bg-panel border border-slate-800 text-slate-400">
-                            İlk mesajı göndərərək söhbəti başladın ✨
-                        </span>
-                    </div>
-                `;
-                return;
-            }
-
-            msgs.forEach(msg => {
-                const isMe = msg.senderId === currentUser.customId;
-                const row = document.createElement('div');
-                row.className = `flex flex-col max-w-[82%] sm:max-w-[68%] animate-msg ${isMe ? 'ml-auto items-end' : 'mr-auto items-start'}`;
-
-                row.innerHTML = `
-                    <div class="px-4 py-2.5 rounded-2xl text-sm leading-relaxed shadow-sm break-words ${
-                        isMe 
-                            ? 'bg-gradient-to-br from-indigo-600 to-indigo-500 text-white rounded-br-sm' 
-                            : 'bg-panel border border-slate-800 text-slate-100 rounded-bl-sm'
-                    }">
-                        ${escapeHTML(msg.text)}
-                    </div>
-                    <span class="text-[10px] text-slate-500 mt-1 px-1 font-mono">${msg.timeStr}</span>
-                `;
-                container.appendChild(row);
-            });
-
-            container.scrollTop = container.scrollHeight;
-        }
-
-        window.closeMobileChat = function() {
-            activePartner = null;
-            if (unsubscribeMessages) {
-                unsubscribeMessages();
-                unsubscribeMessages = null;
-            }
-            document.getElementById('sidebar').classList.remove('hidden');
-            const chatArea = document.getElementById('chat-area');
-            chatArea.classList.add('hidden');
-            chatArea.classList.remove('flex');
-            renderContacts();
-        };
-
-        window.clearCurrentChat = function() {
-            const container = document.getElementById('messages-container');
-            container.innerHTML = `
-                <div class="h-full flex flex-col items-center justify-center text-center opacity-60">
-                    <span class="text-xs font-mono px-3 py-1 rounded-full bg-panel border border-slate-800 text-slate-400">
-                        Ekran təmizləndi ✨
-                    </span>
-                </div>
-            `;
-        };
-
-        // ===================================================================
-        // 11. MESAJ GÖNDƏRMƏ VƏ EMOJİ FUNKSİYALARI
-        // ===================================================================
-        window.handleSendMessage = async function(e) {
-            e.preventDefault();
-            const input = document.getElementById('message-input');
-            const text = input.value.trim();
-            if (!text || !activePartner || !currentUser) return;
-
-            input.value = '';
-
-            if (isDemoMode) {
-                showToast('Real mesaj göndərmək üçün hesab yaradın.', 'error');
-                return;
-            }
-
-            try {
-                const now = new Date();
-                const localTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
-                const roomId = getChatRoomId(currentUser.customId, activePartner.customId);
-
-                await addDoc(collection(db, "chats", roomId, "messages"), {
-                    senderId: currentUser.customId,
-                    senderName: currentUser.username,
-                    text: text,
-                    localTime: localTime,
-                    createdAt: serverTimestamp()
-                });
-            } catch (err) {
-                console.error("Mesaj göndərilmə xətası:", err);
-                showToast('Mesaj göndərilə bilmədi!', 'error');
-            }
-        };
-
-        window.toggleEmojiBar = function() {
-            document.getElementById('emoji-bar').classList.toggle('hidden');
-        };
-
-        window.insertEmoji = function(emoji) {
-            const input = document.getElementById('message-input');
-            input.value += emoji;
-            input.focus();
-        };
-
-        function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[tag]));
-        }
-    </script>
+    window.logoutUser = async () => {
+      if (unsubscribeMessages) unsubscribeMessages();
+      await signOut(auth);
+      closeSettings();
+    };
+  </script>
 </body>
 </html>
