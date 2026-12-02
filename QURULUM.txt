@@ -2,7 +2,7 @@ HexaChat quraşdırılması
 
 1. Firebase Console-da layihənizin Web tətbiq konfiqurasiyasını açın.
 2. firebase-config.js faylındakı YOUR_ nümunə dəyərlərini həmin layihənin Web config məlumatları ilə əvəz edin.
-3. Video paylaşımı üçün Firebase Storage aktiv olmalı, Storage və Firestore qaydaları yalnız uyğun girişə icazə verməlidir.
+3. Uzun səs yazıları, video mesajları və video statusları üçün Firebase Storage aktiv olmalı; chat-audio, chat-videos və statuses yollarında Storage, həmçinin Firestore qaydaları girişə uyğun qurulmalıdır. Qısa səs yazıları (450 KB-a qədər) Storage mümkün olmayanda Firestore ehtiyatı ilə göndərilə bilər.
 4. Web API açarını domen/referrer məhdudiyyəti ilə qoruyun. Əvvəl paylaşılmış açarı Firebase/Google Cloud Console-da yeniləyin və köhnəsini ləğv edin.
 
 API açarı bu paketə daxil edilməyib. Konfiqurasiya doldurulmayana qədər giriş və fayl yükləmələri işləməyəcək.

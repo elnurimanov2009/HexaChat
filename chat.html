@@ -179,6 +179,8 @@
     .call-video-grid.hidden, .call-video-card.hidden { display:none !important; }
     .call-remote-audio { position:fixed; width:1px; height:1px; left:-10px; bottom:0; opacity:0; pointer-events:none; }
     .voice-note-audio { display:block; width:min(100%,320px); min-height:40px; }
+    @keyframes replyTargetFlash { 0%,100% { box-shadow:0 0 0 0 transparent; } 35% { box-shadow:0 0 0 3px rgba(129,140,248,.75); } }
+    .reply-target-flash { animation:replyTargetFlash 1.2s ease; }
     @media (max-width:767px) {
       #call-stage { max-height:min(58dvh,560px); padding-left:max(10px,env(safe-area-inset-left)); padding-right:max(10px,env(safe-area-inset-right)); }
       .call-stage-header { align-items:flex-start; gap:8px; flex-direction:column; }
@@ -637,7 +639,7 @@
 
         <div id="voice-recording-bar" role="status" aria-live="polite" class="hidden items-center gap-3 px-3 py-2.5 bg-rose-500/10 border-t border-rose-500/25">
           <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
-          <span class="text-xs font-semibold text-rose-300">Səs yazılır</span>
+          <span id="voice-rec-status" class="text-xs font-semibold text-rose-300">Səs yazılır</span>
           <span id="voice-rec-timer" class="text-xs font-mono text-app-main">00:00</span><span class="flex-1"></span>
           <button type="button" onclick="cancelVoiceRecording()" aria-label="Yazını ləğv et" title="Ləğv et" class="w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
           <button type="button" onclick="stopAndSendVoiceNote()" aria-label="Səsli mesajı göndər" title="Səsli mesajı göndər" class="w-10 h-10 rounded-xl bg-app-accent text-white flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></button>
@@ -1430,6 +1432,7 @@
     let voiceNoteStartedAt = 0;
     let voiceNoteRoomId = null;
     let discardVoiceNote = false;
+    let voiceNoteUploading = false;
 
     // Use authenticated, short-lived TURN entries in window.HEXACHAT_TURN_SERVERS for restrictive networks.
     const TURN_ICE_SERVERS = Array.isArray(window.HEXACHAT_TURN_SERVERS) ? window.HEXACHAT_TURN_SERVERS : [];
@@ -2058,7 +2061,7 @@
     }
 
     function ensureCallMediaSupport() {
-      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error("Zəng üçün saytı HTTPS üzərindən və ya localhost-da aç.");
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error("Səs yazısı və zəng üçün saytı HTTPS üzərindən və ya localhost-da açın.");
     }
 
     function getCallAudioConstraints() {
@@ -3262,6 +3265,7 @@
             : "";
 
           const row = document.createElement("div");
+          row.id = `message-${docSnap.id}`;
           row.className = `flex flex-col ${isMe ? "items-end" : "items-start"} msg-animate group`;
 
           if (!isMe && currentRoom.type !== "dm") {
@@ -3279,20 +3283,29 @@
           }`;
 
           if (m.replyTo) {
-            const rep = document.createElement("div");
-            rep.className = "text-[11px] px-2.5 py-1 mb-1.5 rounded-lg bg-black/20 border-l-2 border-white/60 opacity-90 truncate";
-            rep.textContent = `↪ ${m.replyTo}`;
+            const rep = document.createElement("button");
+            rep.type = "button";
+            rep.className = "block w-full text-left text-[11px] px-2.5 py-1 mb-1.5 rounded-lg bg-black/20 border-l-2 border-white/60 opacity-90 truncate hover:opacity-100";
+            rep.textContent = `↪ ${m.replyToSenderName ? `${m.replyToSenderName}: ` : ""}${m.replyToText || m.replyTo}`;
+            if (m.replyToMessageId) rep.onclick = () => {
+              const target = document.getElementById(`message-${m.replyToMessageId}`);
+              if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "center" });
+                target.classList.add("reply-target-flash");
+                setTimeout(() => target.classList.remove("reply-target-flash"), 1200);
+              }
+            };
             bubble.appendChild(rep);
           }
 
-          if (m.type === "audio" && m.audioDataUrl) {
+          if (m.type === "audio" && (m.audioUrl || m.audioDataUrl)) {
             const wrap = document.createElement("div");
             wrap.className = "flex flex-col gap-1.5 min-w-0 w-full max-w-full";
             const title = document.createElement("div");
             title.className = "flex items-center justify-between gap-2 text-[11px] font-semibold";
             title.innerHTML = `<span>🎙 Səsli mesaj</span><span class="font-mono opacity-85">${m.duration || ""}</span>`;
             const audio = document.createElement("audio");
-            audio.controls = true; audio.preload = "metadata"; audio.src = m.audioDataUrl; audio.className = "voice-note-audio";
+            audio.controls = true; audio.preload = "metadata"; audio.src = m.audioUrl || m.audioDataUrl; audio.className = "voice-note-audio";
             wrap.append(title, audio); bubble.appendChild(wrap);
           } else if (m.type === "image") {
             const pic = document.createElement("img");
@@ -3346,7 +3359,19 @@
 
           const footer = document.createElement("div");
           footer.className = "flex items-center gap-2 mt-1 px-1 text-[10px] text-app-muted";
-          footer.innerHTML = `<span>${timeStr}</span>`;
+          const time = document.createElement("span");
+          time.textContent = timeStr;
+          const replyButton = document.createElement("button");
+          replyButton.type = "button";
+          replyButton.className = "px-1.5 py-0.5 rounded-md text-app-muted hover:text-app-accent hover:bg-app-elevated transition sm:opacity-0 sm:group-hover:opacity-100";
+          replyButton.textContent = "↩ Cavabla";
+          replyButton.setAttribute("aria-label", "Bu mesaja cavab ver");
+          replyButton.title = "Bu mesaja cavab ver";
+          replyButton.onclick = () => {
+            const preview = m.type === "audio" ? "Səsli mesaj" : m.type === "image" ? "Şəkil" : m.type === "video" ? `Video: ${m.text || "Video"}` : m.type === "sticker" ? `Stiker: ${m.text || ""}` : String(m.text || "");
+            window.startReplyToMessage(docSnap.id, m.senderName || (isMe ? currentUserData.username : "İstifadəçi"), preview.slice(0, 120));
+          };
+          footer.append(time, replyButton);
           row.appendChild(footer);
 
           box.appendChild(row);
@@ -3362,7 +3387,19 @@
 
     window.clearReply = () => {
       replyToMessage = null;
-      document.getElementById("reply-preview-bar").classList.add("hidden");
+      const bar = document.getElementById("reply-preview-bar");
+      bar.classList.add("hidden");
+      bar.classList.remove("flex");
+      document.getElementById("reply-preview-text").textContent = "";
+    };
+
+    window.startReplyToMessage = (id, senderName, text) => {
+      replyToMessage = { id, senderName, text };
+      document.getElementById("reply-preview-text").textContent = `${senderName}: ${text || "Mesaj"}`;
+      const bar = document.getElementById("reply-preview-bar");
+      bar.classList.remove("hidden");
+      bar.classList.add("flex");
+      document.getElementById("message-input").focus();
     };
 
     window.toggleStickerPanel = () => document.getElementById("sticker-emoji-panel").classList.toggle("hidden");
@@ -3390,7 +3427,10 @@
       await addDoc(collection(db, "chats", currentRoom.id, "messages"), {
         senderId: currentUserData.uid,
         senderName: currentUserData.username,
-        replyTo: replyToMessage || "",
+        replyTo: replyToMessage?.text || "",
+        replyToMessageId: replyToMessage?.id || "",
+        replyToSenderName: replyToMessage?.senderName || "",
+        replyToText: replyToMessage?.text || "",
         createdAt: serverTimestamp(),
         ...payload
       });
@@ -3430,32 +3470,51 @@
     function setVoiceNoteRecordingUI(recording) {
       const bar = document.getElementById("voice-recording-bar");
       const button = document.getElementById("voice-rec-btn");
+      const status = document.getElementById("voice-rec-status");
       bar.classList.toggle("hidden", !recording); bar.classList.toggle("flex", recording);
       button.classList.toggle("bg-rose-600", recording); button.classList.toggle("text-white", recording);
       document.getElementById("voice-rec-mic-icon").classList.toggle("hidden", recording);
       document.getElementById("voice-rec-stop-icon").classList.toggle("hidden", !recording);
+      status.textContent = recording ? "Səs yazılır" : "Səs yazısı";
       button.setAttribute("aria-label", recording ? "Yazını bitir və göndər" : "Səsli mesaj yaz");
       button.title = recording ? "Yazını bitir və göndər" : "Səsli mesaj yaz";
+    }
+
+    function setVoiceNoteSendingUI(sending) {
+      const bar = document.getElementById("voice-recording-bar");
+      const recordButton = document.getElementById("voice-rec-btn");
+      voiceNoteUploading = sending;
+      bar.classList.toggle("hidden", !sending);
+      bar.classList.toggle("flex", sending);
+      document.getElementById("voice-rec-status").textContent = sending ? "Səs göndərilir…" : "Səs yazılır";
+      recordButton.disabled = sending;
+      recordButton.classList.toggle("opacity-50", sending);
+      recordButton.classList.toggle("cursor-not-allowed", sending);
+      document.querySelector('#voice-recording-bar button[onclick="cancelVoiceRecording()"]')?.toggleAttribute("disabled", sending);
+      document.querySelector('#voice-recording-bar button[onclick="stopAndSendVoiceNote()"]')?.toggleAttribute("disabled", sending);
     }
 
     function blobToDataUrl(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(reader.error || new Error("Səsli mesaj oxunmadı."));
+        reader.onerror = () => reject(reader.error || new Error("Səs faylı oxunmadı."));
         reader.readAsDataURL(blob);
       });
     }
 
     window.toggleVoiceNoteRecording = async () => {
       if (!currentRoom || !currentUserData) { showToast("Əvvəl söhbət seç."); return; }
+      if (voiceNoteUploading) { showToast("Əvvəlki səsli mesaj göndərilir. Bir az gözləyin."); return; }
       if (voiceNoteRecorder?.state === "recording") { window.stopAndSendVoiceNote(); return; }
       if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) { showToast("Bu brauzerdə səs yazısı dəstəklənmir."); return; }
       try {
         ensureCallMediaSupport();
         voiceNoteStream = await navigator.mediaDevices.getUserMedia({ audio: getCallAudioConstraints(), video: false });
         voiceNoteChunks = []; discardVoiceNote = false; voiceNoteRoomId = currentRoom.id; voiceNoteStartedAt = Date.now();
-        const mimeType = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type));
+        const mimeType = typeof MediaRecorder.isTypeSupported === "function"
+          ? ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type))
+          : "";
         const options = { audioBitsPerSecond: 32000 };
         if (mimeType) options.mimeType = mimeType;
         const recorder = new MediaRecorder(voiceNoteStream, options);
@@ -3472,12 +3531,35 @@
           if (discardVoiceNote || !chunks.length) { discardVoiceNote = false; return; }
           if (currentRoom?.id !== roomId) { showToast("Söhbət dəyişdiyi üçün səsli mesaj göndərilmədi."); return; }
           const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-          if (blob.size > 750000) { showToast("Səs yazısı çox böyükdür. Daha qısa yaz."); return; }
+          if (!blob.size) { showToast("Səs yazısı boş alındı. Yenidən yazın."); return; }
+          if (blob.size > 2 * 1024 * 1024) { showToast("Səs yazısı 2 MB həddini keçdi. Daha qısa yazın."); return; }
+          const senderUid = currentUserData.uid;
+          setVoiceNoteSendingUI(true);
           try {
-            const audioDataUrl = await blobToDataUrl(blob);
+            const extension = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+            const roomKey = String(roomId).replace(/[^a-z0-9_-]/gi, "_");
+            let audioPayload;
+            try {
+              const uploadRef = ref(storage, `chat-audio/${roomKey}/${senderUid}/${Date.now()}.${extension}`);
+              const uploaded = await uploadBytes(uploadRef, blob, { contentType: blob.type || "audio/webm" });
+              audioPayload = { audioUrl: await getDownloadURL(uploaded.ref) };
+            } catch (storageError) {
+              if (blob.size > 450000) throw storageError;
+              audioPayload = { audioDataUrl: await blobToDataUrl(blob) };
+            }
+            if (currentRoom?.id !== roomId || currentUserData?.uid !== senderUid) {
+              showToast("Söhbət dəyişdiyi üçün səsli mesaj göndərilmədi.");
+              return;
+            }
             const duration = formatDuration(seconds);
-            await dispatchPayload({ type: "audio", text: `Səsli mesaj (${duration})`, audioDataUrl, duration });
-          } catch (error) { showToast(error.message || "Səsli mesaj göndərilmədi."); }
+            await dispatchPayload({ type: "audio", text: `Səsli mesaj (${duration})`, ...audioPayload, duration, mimeType: blob.type || "audio/webm" });
+            showToast("Səsli mesaj göndərildi.");
+          } catch (error) {
+            console.error("Voice note upload failed", error);
+            showToast("Səs göndərilmədi. Firebase bağlantısını və Storage qaydalarını yoxlayın.");
+          } finally {
+            setVoiceNoteSendingUI(false);
+          }
         };
         recorder.start(250); setVoiceNoteRecordingUI(true);
         document.getElementById("voice-rec-timer").textContent = "00:00";
@@ -3488,7 +3570,12 @@
       } catch (error) {
         voiceNoteStream?.getTracks().forEach((track) => track.stop());
         voiceNoteStream = null; voiceNoteRecorder = null; setVoiceNoteRecordingUI(false);
-        showToast(error.message || "Mikrofon icazəsi alınmadı.");
+        const message = !window.isSecureContext
+          ? "Mikrofon üçün saytı HTTPS və ya localhost üzərindən açın."
+          : error.name === "NotAllowedError" ? "Mikrofon icazəsi verilmədi. Brauzer icazələrindən mikrofonu açın."
+            : error.name === "NotFoundError" ? "Mikrofon tapılmadı. Cihaza mikrofon qoşulduğunu yoxlayın."
+              : error.message || "Mikrofon açıla bilmədi.";
+        showToast(message);
       }
     };
 
