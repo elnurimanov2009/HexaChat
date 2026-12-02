@@ -6,3 +6,5 @@ HexaChat quraşdırılması
 4. Web API açarını domen/referrer məhdudiyyəti ilə qoruyun. Əvvəl paylaşılmış açarı Firebase/Google Cloud Console-da yeniləyin və köhnəsini ləğv edin.
 
 API açarı bu paketə daxil edilməyib. Konfiqurasiya doldurulmayana qədər giriş və fayl yükləmələri işləməyəcək.
+Səsli mesaj: telefonda mikrofonu basıb saxlayın; buraxanda dinləmə önizləməsi açılır. Sola sürüşdürmə ləğv edir, yuxarı sürüşdürmə yazını kilidləyir. Kilidlənmiş yazıda pauza, dinləmə, silmə və göndərmə düymələri görünür. Kompüterdə mikrofonu bir dəfə basıb yazını başladın, ikinci dəfə basıb önizləməni açın.
+Mikrofon üçün brauzerdə HTTPS və ya localhost bağlantısı və sayt icazəsi lazımdır.
