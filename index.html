@@ -453,41 +453,48 @@
     <!-- ================= SAĞ PANEL ================= -->
     <main id="chat-panel" class="bg-app-main relative flex flex-col">
 
-      <!-- DAXİLİ ZƏNG & EKRAN YAYIMI PANELİ -->
-      <div id="call-stage" class="hidden flex-col bg-[#060913] border-b border-app p-3 sm:p-4 shrink-0">
-        <div class="flex items-center justify-between mb-2.5">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
-            <span id="call-status-label" class="text-xs font-bold text-white">Canlı Zəng</span>
+      <!-- DAXİLİ ZƏNG & YALNIZ YAYIMDA GÖRÜNƏN EKRAN PANELİ -->
+      <div id="call-stage" class="hidden flex-col gap-2.5 bg-[#060913] border-b border-app p-3 sm:px-4 shrink-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center justify-between sm:justify-start gap-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="call-status-label" class="text-xs sm:text-sm font-bold text-white">Canlı Zəng</span>
+            </div>
             <span id="call-timer" class="text-xs font-mono text-app-muted">00:00</span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="toggle-mic-btn" onclick="toggleCallMic()" class="px-3 py-1.5 rounded-xl bg-app-card border border-app text-xs font-medium text-white flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
-              <span data-i18n="mic">Mikrofon</span>
+
+          <div class="grid grid-cols-3 sm:flex items-center gap-1.5">
+            <button type="button" id="toggle-mic-btn" onclick="toggleCallMic()" class="px-2.5 py-2 rounded-xl bg-app-card border border-app text-xs font-medium text-white flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+              <span id="mic-btn-label" data-i18n="mic">Mikrofon</span>
             </button>
-            <button type="button" id="toggle-cam-btn" onclick="toggleCallCamera()" class="px-3 py-1.5 rounded-xl bg-app-card border border-app text-xs font-medium text-white flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-              <span data-i18n="camera">Kamera</span>
+
+            <button type="button" id="toggle-screen-btn" onclick="toggleScreenShare()" class="px-2.5 py-2 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-semibold flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <span id="screen-btn-label" data-i18n="screenShare">Ekran</span>
             </button>
-            <button type="button" id="toggle-screen-btn" onclick="toggleScreenShare()" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-              <span data-i18n="screenShare">Ekran</span>
+
+            <button type="button" onclick="endActiveCall()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center justify-center gap-1">
+              <span data-i18n="hangup">Bitir</span>
             </button>
-            <button type="button" onclick="endActiveCall()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold" data-i18n="hangup">Bitir</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="relative rounded-2xl bg-app-card border border-app overflow-hidden h-44 sm:h-52 flex items-center justify-center">
+        <!-- YALNIZ EKRAN PAYLAŞIMI VƏ YA KAMERA AKTİV OLANDA GÖRÜNÜR -->
+        <div id="call-media-grid" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div id="remote-video-card" class="hidden relative rounded-2xl bg-app-card border border-app overflow-hidden h-44 sm:h-52 items-center justify-center">
             <video id="remote-video" autoplay playsinline class="w-full h-full object-contain bg-black"></video>
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/60 text-[10px] font-mono text-white" data-i18n="remoteStream">Qarşı Tərəf</span>
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/65 text-[10px] font-mono text-white" data-i18n="remoteStream">Qarşı Tərəf</span>
           </div>
-          <div class="relative rounded-2xl bg-app-card border border-app overflow-hidden h-44 sm:h-52 flex items-center justify-center">
+          <div id="local-video-card" class="hidden relative rounded-2xl bg-app-card border border-app overflow-hidden h-44 sm:h-52 items-center justify-center">
             <video id="local-video" autoplay playsinline muted class="w-full h-full object-contain bg-black"></video>
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/60 text-[10px] font-mono text-white" data-i18n="yourStream">Sənin Yayımın</span>
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/65 text-[10px] font-mono text-white" data-i18n="yourStream">Sənin Yayımın</span>
           </div>
         </div>
+
+        <!-- SƏS AXINI ÜÇÜN GİZLİ AUDIO ELEMENTİ -->
+        <audio id="remote-audio" autoplay playsinline class="hidden"></audio>
       </div>
 
       <!-- BOŞ EKRAN -->
@@ -538,14 +545,13 @@
           </div>
 
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            <!-- Daxili Zəng & Ekran Paylaşma Düymələri -->
             <button type="button" onclick="startRoomCall('voice')" title="Voice Call" class="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
             </button>
             <button type="button" onclick="startRoomCall('video')" title="Video Call" class="p-2 rounded-xl bg-app-input border border-app text-indigo-400 hover:border-indigo-500/50 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
-            <button type="button" onclick="startRoomCall('screen')" title="Screen Share" class="hidden sm:inline-flex p-2 rounded-xl bg-app-input border border-app text-purple-400 hover:border-purple-500/50 transition">
+            <button type="button" onclick="startRoomCall('screen')" title="Screen Share" class="p-2 rounded-xl bg-app-input border border-app text-purple-400 hover:border-purple-500/50 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
             </button>
             <button type="button" id="group-settings-btn" onclick="openDiscordHubModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-app-accent-soft text-app-accent text-xs font-semibold" data-i18n="groupSettings">
@@ -589,7 +595,7 @@
           <div id="emojis-grid" class="hidden flex flex-wrap gap-2.5 max-h-36 overflow-y-auto custom-scroll text-xl"></div>
         </div>
 
-        <!-- Mesaj Yazma Formu (Peşəkar SVG İkonlarla) -->
+        <!-- Mesaj Yazma Formu (Xüsusi SVG İkonlarla) -->
         <form onsubmit="sendMessage(event)" class="p-2.5 sm:p-3 bg-app-sidebar border-t border-app flex items-center gap-1.5 sm:gap-2 shrink-0">
           <label title="Image" class="w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted hover:text-indigo-400 hover:border-indigo-500/40 cursor-pointer transition flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -661,23 +667,21 @@
     </div>
   </div>
 
-  <!-- 2. DİSCORD İLHAMLI QRUP / SUNUCU / TOPLULUQ AYARLARI (35+ SUNUCU & 40 TOPLULUQ AYARI) -->
+  <!-- 2. DİSCORD İLHAMLI QRUP / SUNUCU / TOPLULUQ AYARLARI -->
   <div id="discord-hub-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-4xl h-[90dvh] bg-app-card border border-app rounded-3xl shadow-2xl flex flex-col md:flex-row overflow-hidden">
 
-      <!-- Sol Menyusu -->
       <div class="w-full md:w-60 bg-app-rail border-b md:border-b-0 md:border-r border-app p-3 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-y-auto shrink-0">
         <div id="dhub-sidebar-header" class="hidden md:block px-2 py-2 mb-1">
           <div id="dhub-badge" class="text-[10px] font-mono uppercase text-app-accent font-bold">HUB</div>
           <div id="dhub-title" class="font-bold text-sm truncate">...</div>
         </div>
         <button type="button" onclick="switchDHubTab('overview')" data-dhub-tab="overview" class="px-3 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold text-left whitespace-nowrap" data-i18n="dhubOverview">Ümumi & Kanallar</button>
-        <button type="button" onclick="switchDHubTab('moderation')" data-dhub-tab="moderation" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubModeration">Moderasiya & Təhlükəsizlik</button>
-        <button type="button" onclick="switchDHubTab('community40')" data-dhub-tab="community40" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubAdvanced">Topluluq & Sunucu (40)</button>
-        <button type="button" onclick="switchDHubTab('members')" data-dhub-tab="members" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubMembers">Üzvlər & Dəvət</button>
+        <button type="button" onclick="switchDHubTab('moderation')" data-dhub-tab="moderation" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubModeration">Moderasiya</button>
+        <button type="button" onclick="switchDHubTab('community40')" data-dhub-tab="community40" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubAdvanced">40 Topluluq Ayarı</button>
+        <button type="button" onclick="switchDHubTab('members')" data-dhub-tab="members" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubMembers">Üzvlər</button>
       </div>
 
-      <!-- Sağ Kontent -->
       <div class="flex-1 flex flex-col min-h-0">
         <div class="px-5 py-3.5 border-b border-app flex items-center justify-between shrink-0">
           <h2 id="dhub-active-heading" class="text-sm sm:text-base font-bold" data-i18n="dhubOverview">Ümumi & Kanallar</h2>
@@ -688,8 +692,6 @@
         </div>
 
         <div class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-5">
-
-          <!-- TAB 1: ÜMUMİ & KANALLAR -->
           <div id="dhub-tab-overview" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -711,12 +713,10 @@
             </div>
           </div>
 
-          <!-- TAB 2: MODERASİYA -->
           <div id="dhub-tab-moderation" class="hidden space-y-3">
             <div id="dhub-mod-switches" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
 
-          <!-- TAB 3: 40 TOPLULUQ / 35+ SUNUCU AYARI -->
           <div id="dhub-tab-community40" class="hidden space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-app-accent" id="dhub-40-counter">40 / 40</span>
@@ -724,7 +724,6 @@
             <div id="dhub-40-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
 
-          <!-- TAB 4: ÜZVLƏR & TƏRK ETMƏ -->
           <div id="dhub-tab-members" class="hidden space-y-4">
             <div id="dhub-add-member-wrap">
               <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1.5" data-i18n="addMemberById">#ID ilə Üzv Əlavə Et</label>
@@ -737,7 +736,6 @@
               <button type="button" onclick="leaveCurrentDHub()" class="w-full py-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-400 text-xs font-semibold" data-i18n="leaveHub">Tərk Et</button>
             </div>
           </div>
-
         </div>
       </div>
     </div>
@@ -871,13 +869,13 @@
     </div>
   </div>
 
-  <!-- 9. GENİŞ PROFİL & 45+ ÜMUMİ AYARLAR MODALI -->
+  <!-- 9. GENİŞ PROFİL & 46 ÜMUMİ AYARLAR MODALI -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-3xl h-[90dvh] bg-app-card border border-app rounded-3xl shadow-2xl flex flex-col md:flex-row overflow-hidden">
 
       <div class="w-full md:w-56 bg-app-rail border-b md:border-b-0 md:border-r border-app p-3 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-y-auto shrink-0">
         <button type="button" onclick="switchSettingsTab('profile')" data-stab="profile" class="px-3 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold text-left whitespace-nowrap" data-i18n="profileTab">Profil & Xitab</button>
-        <button type="button" onclick="switchSettingsTab('general45')" data-stab="general45" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="settings45Tab">45+ Ümumi Ayar</button>
+        <button type="button" onclick="switchSettingsTab('general45')" data-stab="general45" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="settings45Tab">46 Ümumi Ayar</button>
         <button type="button" onclick="switchSettingsTab('appearance')" data-stab="appearance" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="appearanceTab">Dil & Tema</button>
       </div>
 
@@ -892,7 +890,6 @@
 
         <div class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-4">
 
-          <!-- PROFİL TABI -->
           <div id="stab-profile" class="space-y-4">
             <div class="flex flex-col items-center">
               <img id="settings-avatar-img" class="w-20 h-20 rounded-full object-cover border-2 border-app shadow-lg hidden" alt="Avatar" />
@@ -938,13 +935,11 @@
             </div>
           </div>
 
-          <!-- 45+ ÜMUMİ AYAR -->
           <div id="stab-general45" class="hidden space-y-2.5">
             <div class="text-xs font-bold text-app-accent">46 / 46</div>
             <div id="general-45-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
 
-          <!-- DİL & TEMA -->
           <div id="stab-appearance" class="hidden space-y-4">
             <div>
               <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5" data-i18n="language">Dil</label>
@@ -1048,7 +1043,8 @@
         addMemberById: "#ID ilə Üzv Əlavə Et", add: "Əlavə et", leaveHub: "Tərk Et",
         communities: "Topluluqlar", video: "Video", groupSettings: "Ayarlar", addPhoto: "Şəkil Seç",
         acceptCall: "Cavabla", declineCall: "Rədd et", mic: "Mikrofon", camera: "Kamera",
-        screenShare: "Ekran", hangup: "Bitir", remoteStream: "Qarşı Tərəf", yourStream: "Sənin Yayımın",
+        screenShare: "Ekran", stopScreen: "Yayımı Saxla", hangup: "Bitir",
+        remoteStream: "Qarşı Tərəf", yourStream: "Sənin Yayımın",
         aboutMe: "Description", hobbies: "Hobbilər", messageUser: "Mesaj Yaz", callUser: "Zəng Et",
         profileTab: "Profil & Xitab", settings45Tab: "46 Ümumi Ayar", appearanceTab: "Dil & Tema",
         nicknameLabel: "Xitab (Nickname)", cityLabel: "Şəhər / Status Qeydi",
@@ -1077,7 +1073,8 @@
         addMemberById: "#ID ile Üye Ekle", add: "Ekle", leaveHub: "Ayrıl",
         communities: "Topluluklar", video: "Video", groupSettings: "Ayarlar", addPhoto: "Fotoğraf Seç",
         acceptCall: "Yanıtla", declineCall: "Reddet", mic: "Mikrofon", camera: "Kamera",
-        screenShare: "Ekran", hangup: "Kapat", remoteStream: "Karşı Taraf", yourStream: "Yayınınız",
+        screenShare: "Ekran", stopScreen: "Yayını Durdur", hangup: "Kapat",
+        remoteStream: "Karşı Taraf", yourStream: "Yayınınız",
         aboutMe: "Description", hobbies: "Hobiler", messageUser: "Mesaj Yaz", callUser: "Ara",
         profileTab: "Profil & Hitap", settings45Tab: "46 Genel Ayar", appearanceTab: "Dil & Tema",
         nicknameLabel: "Hitap (Nickname)", cityLabel: "Şehir / Not",
@@ -1106,7 +1103,8 @@
         addMemberById: "Add Member by #ID", add: "Add", leaveHub: "Leave",
         communities: "Communities", video: "Video", groupSettings: "Settings", addPhoto: "Choose Photo",
         acceptCall: "Accept", declineCall: "Decline", mic: "Mic", camera: "Camera",
-        screenShare: "Screen", hangup: "End", remoteStream: "Remote", yourStream: "You",
+        screenShare: "Screen", stopScreen: "Stop Share", hangup: "End",
+        remoteStream: "Remote", yourStream: "You",
         aboutMe: "Description", hobbies: "Hobbies", messageUser: "Message", callUser: "Call",
         profileTab: "Profile & Nickname", settings45Tab: "46 General Settings", appearanceTab: "Language & Theme",
         nicknameLabel: "Nickname", cityLabel: "City / Note",
@@ -1135,7 +1133,8 @@
         addMemberById: "Добавить по #ID", add: "Добавить", leaveHub: "Выйти",
         communities: "Сообщества", video: "Видео", groupSettings: "Настройки", addPhoto: "Выбрать фото",
         acceptCall: "Ответить", declineCall: "Отклонить", mic: "Мик.", camera: "Камера",
-        screenShare: "Экран", hangup: "Завершить", remoteStream: "Собеседник", yourStream: "Вы",
+        screenShare: "Экран", stopScreen: "Стоп экран", hangup: "Завершить",
+        remoteStream: "Собеседник", yourStream: "Вы",
         aboutMe: "Description", hobbies: "Хобби", messageUser: "Написать", callUser: "Позвонить",
         profileTab: "Профиль и ник", settings45Tab: "46 общих настроек", appearanceTab: "Язык и тема",
         nicknameLabel: "Никнейм (Обращение)", cityLabel: "Город / Заметка",
@@ -1164,7 +1163,8 @@
         addMemberById: "Añadir por #ID", add: "Añadir", leaveHub: "Salir",
         communities: "Comunidades", video: "Video", groupSettings: "Ajustes", addPhoto: "Elegir foto",
         acceptCall: "Aceptar", declineCall: "Rechazar", mic: "Micrófono", camera: "Cámara",
-        screenShare: "Pantalla", hangup: "Colgar", remoteStream: "Remoto", yourStream: "Tú",
+        screenShare: "Pantalla", stopScreen: "Detener", hangup: "Colgar",
+        remoteStream: "Remoto", yourStream: "Tú",
         aboutMe: "Description", hobbies: "Aficiones", messageUser: "Mensaje", callUser: "Llamar",
         profileTab: "Perfil y apodo", settings45Tab: "46 ajustes generales", appearanceTab: "Idioma y tema",
         nicknameLabel: "Apodo (Nickname)", cityLabel: "Ciudad / Nota",
@@ -1300,6 +1300,8 @@
         const key = el.getAttribute("data-i18n");
         el.textContent = t(key);
       });
+      const scrLbl = document.getElementById("screen-btn-label");
+      if (scrLbl) scrLbl.textContent = isSharingScreen ? t("stopScreen") : t("screenShare");
       document.body.classList.toggle("compact-ui", gOpt("g09_compact"));
       document.body.classList.toggle("no-anim", gOpt("g10_no_anim"));
     }
@@ -1326,7 +1328,7 @@
     let originalTitle = document.title;
     let titleBlinkTimer = null;
 
-    // WebRTC Zəng State
+    // WebRTC Zəng & Ekran Yayımı State
     let peerConnection = null;
     let localStream = null;
     let screenStream = null;
@@ -1337,6 +1339,7 @@
     let micMuted = false;
     let camOff = false;
     let isSharingScreen = false;
+    let hasRemoteVideoTrack = false;
 
     const RTC_CONFIG = {
       iceServers: [
@@ -1344,6 +1347,43 @@
         { urls: "stun:stun1.l.google.com:19302" }
       ]
     };
+
+    // ================= EKRAN / VİDEO QUTUSUNUN GÖRÜNÜŞÜ =================
+    function refreshCallMediaVisibility() {
+      const mediaGrid = document.getElementById("call-media-grid");
+      const localCard = document.getElementById("local-video-card");
+      const remoteCard = document.getElementById("remote-video-card");
+
+      const showLocal = Boolean(isSharingScreen || (localStream && localStream.getVideoTracks().some(tr => tr.enabled)));
+      const showRemote = Boolean(hasRemoteVideoTrack);
+
+      if (showLocal) {
+        localCard.classList.remove("hidden");
+        localCard.classList.add("flex");
+      } else {
+        localCard.classList.add("hidden");
+        localCard.classList.remove("flex");
+      }
+
+      if (showRemote) {
+        remoteCard.classList.remove("hidden");
+        remoteCard.classList.add("flex");
+      } else {
+        remoteCard.classList.add("hidden");
+        remoteCard.classList.remove("flex");
+      }
+
+      if (showLocal || showRemote) {
+        mediaGrid.classList.remove("hidden");
+        mediaGrid.classList.add("grid");
+      } else {
+        mediaGrid.classList.add("hidden");
+        mediaGrid.classList.remove("grid");
+      }
+
+      const scrLbl = document.getElementById("screen-btn-label");
+      if (scrLbl) scrLbl.textContent = isSharingScreen ? t("stopScreen") : t("screenShare");
+    }
 
     // ================= TELEFON / MOBİL / WEB BİLDİRİŞ + SƏS =================
     function triggerAlertEffects(title, body) {
@@ -1385,7 +1425,6 @@
         }, 1000);
       }
 
-      // Mobil WebView / Flutter / React Native körpüsü
       if (gOpt("g42_mobile_bridge")) {
         const payload = JSON.stringify({ type: "HEXACHAT_NOTIFICATION", title, body });
         if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function") {
@@ -1869,7 +1908,7 @@
       showToast(currentUserData.customId);
     };
 
-    // ================= ÖZ DAXİLİ WEBRTC ZƏNG & EKRAN YAYIMI =================
+    // ================= YENİLƏNMİŞ ZƏNG + SƏS + EKRAN PAYLAŞMA =================
     function listenForIncomingCalls(myUid) {
       const q = query(collection(db, "calls"), where("calleeId", "==", myUid), where("status", "==", "ringing"));
       unsubscribeIncomingCalls = onSnapshot(q, (snap) => {
@@ -1890,49 +1929,120 @@
       });
     }
 
-    async function setupLocalMedia(mode) {
-      if (mode === "screen") {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-          showToast("Screen share unsupported on this device");
-          return null;
-        }
-        screenStream = await navigator.mediaDevices.getDisplayMedia({
-          video: true,
-          audio: gOpt("g30_screen_audio")
-        });
-        try {
-          const micOnly = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-          micOnly.getAudioTracks().forEach((tr) => screenStream.addTrack(tr));
-        } catch (e) {}
-        isSharingScreen = true;
-        document.getElementById("local-video").srcObject = screenStream;
-        return screenStream;
+    async function ensureAudioStream() {
+      if (localStream && localStream.getAudioTracks().length > 0) {
+        localStream.getAudioTracks().forEach(tr => { tr.enabled = !micMuted; });
+        return localStream;
       }
-
-      const constraints = {
+      const micOnly = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: gOpt("g27_echo_cancel"),
           noiseSuppression: gOpt("g28_noise_supp"),
           autoGainControl: gOpt("g29_auto_gain")
         },
-        video: mode === "video"
-      };
-      localStream = await navigator.mediaDevices.getUserMedia(constraints);
-      document.getElementById("local-video").srcObject = localStream;
+        video: false
+      });
+      micOnly.getAudioTracks().forEach(tr => { tr.enabled = !micMuted; });
+      if (!localStream) {
+        localStream = micOnly;
+      } else {
+        micOnly.getAudioTracks().forEach(tr => localStream.addTrack(tr));
+      }
       return localStream;
+    }
+
+    async function setupCallMedia(mode) {
+      await ensureAudioStream();
+
+      if (mode === "video") {
+        const camStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+        camStream.getVideoTracks().forEach(tr => {
+          tr.enabled = !camOff;
+          localStream.addTrack(tr);
+        });
+        document.getElementById("local-video").srcObject = localStream;
+      } else if (mode === "screen") {
+        await startScreenCaptureInternal();
+      }
+
+      refreshCallMediaVisibility();
+    }
+
+    async function startScreenCaptureInternal() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        showToast("Screen share unsupported on this device");
+        return false;
+      }
+      const disp = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: gOpt("g30_screen_audio")
+      });
+      screenStream = disp;
+      isSharingScreen = true;
+      document.getElementById("local-video").srcObject = screenStream;
+
+      if (peerConnection) {
+        const vidTrack = screenStream.getVideoTracks()[0];
+        const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === "video");
+        if (sender && vidTrack) {
+          await sender.replaceTrack(vidTrack);
+        } else if (vidTrack) {
+          peerConnection.addTrack(vidTrack, screenStream);
+        }
+      }
+
+      disp.getVideoTracks()[0].onended = () => {
+        stopScreenShareInternal();
+      };
+      refreshCallMediaVisibility();
+      return true;
+    }
+
+    function stopScreenShareInternal() {
+      isSharingScreen = false;
+      if (screenStream) {
+        screenStream.getTracks().forEach(tr => tr.stop());
+        screenStream = null;
+      }
+      const fallbackCam = localStream ? localStream.getVideoTracks()[0] || null : null;
+      document.getElementById("local-video").srcObject = fallbackCam ? localStream : null;
+
+      if (peerConnection) {
+        const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === "video");
+        if (sender) sender.replaceTrack(fallbackCam).catch(() => {});
+      }
+      refreshCallMediaVisibility();
     }
 
     function createPeerConnection(callDocId, isCaller) {
       const pc = new RTCPeerConnection(RTC_CONFIG);
-      const stream = screenStream || localStream;
-      if (stream) {
-        stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+
+      if (localStream) {
+        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      }
+      if (screenStream) {
+        screenStream.getTracks().forEach(track => pc.addTrack(track, screenStream));
       }
 
       pc.ontrack = (event) => {
-        const [remoteStream] = event.streams;
-        if (remoteStream) {
-          document.getElementById("remote-video").srcObject = remoteStream;
+        const stream = event.streams[0];
+        if (!stream) return;
+
+        if (event.track.kind === "audio") {
+          const audioEl = document.getElementById("remote-audio");
+          audioEl.srcObject = stream;
+          audioEl.play().catch(() => {});
+        } else if (event.track.kind === "video") {
+          hasRemoteVideoTrack = true;
+          const remoteVid = document.getElementById("remote-video");
+          remoteVid.srcObject = stream;
+          remoteVid.play().catch(() => {});
+          event.track.onended = () => {
+            hasRemoteVideoTrack = false;
+            remoteVid.srcObject = null;
+            refreshCallMediaVisibility();
+          };
+          refreshCallMediaVisibility();
         }
       };
 
@@ -1969,6 +2079,7 @@
         const ss = String(callSeconds % 60).padStart(2, "0");
         document.getElementById("call-timer").textContent = `${mm}:${ss}`;
       }, 1000);
+      refreshCallMediaVisibility();
     }
 
     window.startRoomCall = async (mode = "voice") => {
@@ -1977,8 +2088,8 @@
         return;
       }
       try {
-        await setupLocalMedia(mode);
-        showCallStage(`${currentRoom?.title || "Room"} (${mode})`);
+        await setupCallMedia(mode);
+        showCallStage(`${currentRoom?.title || "Room"} • ${mode === "voice" ? t("voiceChannel") : mode}`);
       } catch (e) {
         showToast(e.message || "Media error");
       }
@@ -1986,7 +2097,7 @@
 
     async function startDirectCall(targetUid, targetName, mode) {
       try {
-        await setupLocalMedia(mode);
+        await setupCallMedia(mode);
         const callRef = await addDoc(collection(db, "calls"), {
           callerId: currentUserData.uid,
           callerName: currentUserData.username,
@@ -2003,7 +2114,7 @@
         await peerConnection.setLocalDescription(offer);
         await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
 
-        showCallStage(`${targetName} (${mode})`);
+        showCallStage(`${targetName} • ${mode === "voice" ? t("voiceChannel") : mode}`);
 
         unsubscribeCallDoc = onSnapshot(callRef, async (snap) => {
           const data = snap.data();
@@ -2030,7 +2141,7 @@
 
       try {
         activeCallDocId = callObj.id;
-        await setupLocalMedia(callObj.mode || "voice");
+        await setupCallMedia(callObj.mode || "voice");
         peerConnection = createPeerConnection(activeCallDocId, false);
 
         const callRef = doc(db, "calls", activeCallDocId);
@@ -2062,62 +2173,34 @@
       document.getElementById("incoming-call-banner").classList.remove("flex");
     };
 
-    window.toggleCallMic = () => {
+    window.toggleCallMic = async () => {
       micMuted = !micMuted;
-      const activeStream = screenStream || localStream;
-      if (activeStream) {
-        activeStream.getAudioTracks().forEach((tr) => { tr.enabled = !micMuted; });
+      const stream = await ensureAudioStream();
+      stream.getAudioTracks().forEach((tr) => { tr.enabled = !micMuted; });
+      if (screenStream) {
+        screenStream.getAudioTracks().forEach((tr) => { tr.enabled = !micMuted; });
       }
       showToast(micMuted ? "Mic Off" : "Mic On");
-    };
-
-    window.toggleCallCamera = async () => {
-      camOff = !camOff;
-      if (localStream) {
-        localStream.getVideoTracks().forEach((tr) => { tr.enabled = !camOff; });
-      }
-      showToast(camOff ? "Cam Off" : "Cam On");
     };
 
     window.toggleScreenShare = async () => {
       try {
         if (!isSharingScreen) {
-          const disp = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: gOpt("g30_screen_audio") });
-          screenStream = disp;
-          isSharingScreen = true;
-          document.getElementById("local-video").srcObject = screenStream;
-
-          if (peerConnection) {
-            const videoTrack = screenStream.getVideoTracks()[0];
-            const sender = peerConnection.getSenders().find((s) => s.track && s.track.kind === "video");
-            if (sender && videoTrack) sender.replaceTrack(videoTrack);
+          if (!peerConnection && !localStream) {
+            await startRoomCall("screen");
+            return;
           }
-
-          disp.getVideoTracks()[0].onended = () => {
-            stopScreenShareTrack();
-          };
+          await startScreenCaptureInternal();
           showToast(t("screenShare"));
         } else {
-          stopScreenShareTrack();
+          stopScreenShareInternal();
+          showToast(t("stopScreen"));
         }
       } catch (e) {
-        showToast(e.message || "Screen share cancelled");
+        isSharingScreen = false;
+        refreshCallMediaVisibility();
       }
     };
-
-    function stopScreenShareTrack() {
-      isSharingScreen = false;
-      if (screenStream) {
-        screenStream.getTracks().forEach((tr) => tr.stop());
-        screenStream = null;
-      }
-      document.getElementById("local-video").srcObject = localStream;
-      if (peerConnection && localStream) {
-        const camTrack = localStream.getVideoTracks()[0] || null;
-        const sender = peerConnection.getSenders().find((s) => s.track && s.track.kind === "video");
-        if (sender) sender.replaceTrack(camTrack);
-      }
-    }
 
     function cleanupCallUIOnly() {
       clearInterval(callTimerInterval);
@@ -2136,11 +2219,14 @@
         screenStream = null;
       }
       isSharingScreen = false;
+      hasRemoteVideoTrack = false;
       micMuted = false;
       camOff = false;
       activeCallDocId = null;
       document.getElementById("local-video").srcObject = null;
       document.getElementById("remote-video").srcObject = null;
+      document.getElementById("remote-audio").srcObject = null;
+      refreshCallMediaVisibility();
       document.getElementById("call-stage").classList.add("hidden");
       document.getElementById("call-stage").classList.remove("flex");
     }
@@ -2228,7 +2314,7 @@
       });
     }
 
-    // ================= SUNUCU / TOPLULUQ / QRUP (DİSCORD İLHAMLI 40 AYAR) =================
+    // ================= SUNUCU / TOPLULUQ / QRUP =================
     window.switchRailMode = () => {
       activeServer = null;
       document.getElementById("rail-dm-btn").classList.add("active-rail");
@@ -2402,14 +2488,13 @@
       renderServerChannels();
     };
 
-    // Discord İlhmlı Hub Ayarları State
     let dhubTargetKind = "server";
     let dhubWorking40 = {};
 
     window.openDiscordHubModal = async () => {
       if (activeServer) {
         dhubTargetKind = "server";
-        document.getElementById("dhub-badge").textContent = activeServer.type === "community" ? "COMMUNITY (40)" : "SERVER (35+)";
+        document.getElementById("dhub-badge").textContent = activeServer.type === "community" ? "COMMUNITY (40)" : "SERVER (36)";
         document.getElementById("dhub-title").textContent = activeServer.name;
         document.getElementById("dhub-name-input").value = activeServer.name;
         document.getElementById("dhub-desc-input").value = activeServer.desc || "";
@@ -2496,13 +2581,9 @@
         cb.className = "w-4 h-4 accent-indigo-500 shrink-0";
         cb.onchange = () => { dhubWorking40[key] = cb.checked; };
         card.appendChild(cb);
-
-        if (idx < 12) modGrid.appendChild(card.cloneNode(true));
         grid40.appendChild(card);
       });
 
-      // Mod grid had cloned checkboxes, re-bind cleanly
-      modGrid.innerHTML = "";
       COMMUNITY_40_OPTIONS.slice(0, 12).forEach(([key, label], idx) => {
         const card = document.createElement("label");
         card.className = "p-3 rounded-2xl bg-app-input border border-app flex items-center justify-between gap-2 cursor-pointer text-xs";
