@@ -8,11 +8,6 @@ Faylları eyni qovluqda saxlayın: index.html əsas səhifədir, chat.html söhb
 4. Zənglər üçün HTTPS və ya localhost istifadə edin. Bəzi mobil şəbəkə və NAT quruluşlarında yalnız STUN kifayət etmir; TURN xidməti qurub qısaömürlü giriş məlumatlarını window.HEXACHAT_TURN_SERVERS vasitəsilə təqdim edin. TURN giriş məlumatlarını daimi olaraq frontend koduna yazmayın.
 5. Əvvəl paylaşılmış Firebase Web API açarını Firebase/Google Cloud Console-da yeniləyib köhnəsini ləğv edin və yenisini istifadə etdiyiniz domenlərə məhdudlaşdırın.
 
-Sunucu/topluluq rolları və forum
-- Yaradan şəxs rol yarada, rol verə və topluluq/sunucu məlumatlarını dəyişə bilər. Rollara kanal əlavə/sil və forum moderasiyası icazələrini ayrıca verə bilər.
-- Topluluqlarda “Fikir forumu” bölməsi müzakirə yazıları və cavablar üçündür. Yazını yazan və `moderateForum` icazəli rol yazı/cavab silə bilər.
-- Sadəcə brauzerdə düymələri gizlətmək qoruma sayılmır. `FIRESTORE_SERVER_ROLES.rules.txt` faylındakı qaydaları layihənizin mövcud Firestore qaydalarına diqqətlə birləşdirin və Firebase Rules Simulator/Emulator-da yoxlayıb yayımlayın. Bu nümunə tam qayda faylı deyil; mövcud istifadəçi, söhbət, zəng və Storage qaydalarını saxlayın. Geniş `allow write` qaydası qalarsa rol məhdudiyyətləri işləməyəcək.
-
 Səsli mesaj: telefonda mikrofonu basıb saxlayın; buraxanda səsi dinləyib göndərə və ya silə bilərsiniz. Sola sürüşdürmə yazını ləğv edir, yuxarı sürüşdürmə kilidləyir; kilidli yazını pauza/davam etdirmək olar. Kompüterdə mikrofona bir dəfə basıb yazın, yenidən basıb önizləməni açın. Göndər düyməsi önizləmədən sonra aktiv olur. Mikrofon üçün brauzer icazəsi və HTTPS/localhost lazımdır.
 
 Emojilər üçün emoji-picker-element və onun emoji məlumatı CDN-dən yüklənir; internet yoxdursa məhdud ehtiyat emoji siyahısı görünür. Hədiyyələr ödənişli məhsul deyil, stiker kimi göndərilən emoji dizaynlarıdır.
