@@ -184,43 +184,38 @@
     }
 
     #sidebar-panel { position:relative; overflow:hidden; }
+    #sidebar-view-stack { position:relative; flex:1 1 0%; min-height:0; overflow:hidden; }
     .sidebar-tab-view {
       position:absolute;
-      inset:53px 0 0;
+      inset:0;
       opacity:1;
-      transform:translate3d(0,0,0);
-      transition:opacity 230ms cubic-bezier(.22,.68,0,1), transform 230ms cubic-bezier(.22,.68,0,1);
-      will-change:opacity,transform;
+      transition:opacity 190ms cubic-bezier(.22,.68,0,1);
     }
-    .sidebar-tab-view.sidebar-tab-enter { opacity:0; transform:translate3d(14px,0,0); }
-    .sidebar-tab-view.sidebar-tab-leave { opacity:0; transform:translate3d(-12px,0,0); pointer-events:none; }
+    .sidebar-tab-view.sidebar-tab-enter { opacity:0; }
+    .sidebar-tab-view.sidebar-tab-leave { opacity:0; pointer-events:none; }
     .sidebar-tab-view:not(.hidden):not(.sidebar-tab-leave) { z-index:1; }
     .sidebar-tab-view.sidebar-tab-leave { z-index:0; }
-    .explore-list-pane { transition:opacity 150ms ease, transform 150ms ease; }
-    .explore-list-pane.explore-list-out { opacity:0; transform:translateY(7px); }
+    .explore-list-pane { transition:opacity 150ms ease; }
+    .explore-list-pane.explore-list-out { opacity:0; }
     .explore-list-pane.explore-list-in { animation:exploreListEnter 190ms cubic-bezier(.22,.68,0,1) both; }
-    @keyframes exploreListEnter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes exploreListEnter { from { opacity:0; } to { opacity:1; } }
     .server-pill { transition: transform 200ms cubic-bezier(.2,.75,.25,1), border-radius 200ms ease, background-color 200ms ease, color 200ms ease, box-shadow 200ms ease; }
-    .server-pill:active { transform:scale(.93); }
+    .server-pill:active { filter:brightness(1.12); }
     .server-pill.active-rail {
       border-radius: 15px;
       background-color: var(--accent);
       color: #ffffff;
-      transform:scale(1.045);
       box-shadow:0 7px 18px rgba(99,102,241,.22);
       box-shadow:0 7px 18px color-mix(in srgb, var(--accent) 28%, transparent);
     }
     @media (max-width:767px) {
-      .sidebar-tab-view { inset-block-start:53px; transition-duration:190ms; }
-      .sidebar-tab-view.sidebar-tab-enter { transform:translate3d(10px,0,0); }
-      .sidebar-tab-view.sidebar-tab-leave { transform:translate3d(-8px,0,0); }
-      .server-pill.active-rail { transform:scale(1.025); }
+      .sidebar-tab-view { transition-duration:190ms; }
     }
     @media (prefers-reduced-motion:reduce) {
       .sidebar-tab-view,.server-pill { transition:none !important; }
-      .sidebar-tab-view.sidebar-tab-enter,.sidebar-tab-view.sidebar-tab-leave { transform:none; opacity:1; }
+      .sidebar-tab-view.sidebar-tab-enter,.sidebar-tab-view.sidebar-tab-leave { opacity:1; }
       .explore-list-pane { transition:none !important; }
-      .explore-list-pane.explore-list-out { transform:none; opacity:1; }
+      .explore-list-pane.explore-list-out { opacity:1; }
       .explore-list-pane.explore-list-in { animation:none; }
     }
   
@@ -433,6 +428,7 @@
           </div>
         </div>
 
+        <div id="sidebar-view-stack">
         <!-- DM REJİMİ -->
         <div id="dm-sidebar-content" class="sidebar-tab-view flex-1 flex flex-col min-h-0">
           <div class="px-3 py-2.5 border-b border-app">
@@ -506,8 +502,8 @@
                 <p id="active-server-desc" class="text-xs text-app-muted truncate mt-1">Açıqlama</p>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="openAddChannelModal()" title="New Channel" class="p-2 rounded-xl bg-app-accent text-white text-xs font-bold">+ #</button>
-                <button type="button" onclick="openDiscordHubModal()" title="Hub Settings" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main">
+                <button type="button" id="server-add-channel-btn" onclick="openAddChannelModal()" title="New Channel" class="p-2 rounded-xl bg-app-accent text-white text-xs font-bold">+ #</button>
+                <button type="button" id="hub-settings-btn" onclick="openDiscordHubModal()" title="Hub Settings" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                 </button>
               </div>
@@ -515,6 +511,12 @@
           </div>
 
           <div class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-4">
+            <div id="community-forum-entry" class="hidden">
+              <button type="button" onclick="openCommunityForum()" class="w-full p-3 rounded-xl bg-fuchsia-500/10 border border-fuchsia-500/25 text-left hover:bg-fuchsia-500/15 transition">
+                <span class="font-semibold text-sm text-fuchsia-300">💬 Fikir forumu</span>
+                <span class="block text-[11px] text-app-muted mt-1">Müzakirə aç və fikirləri paylaş</span>
+              </button>
+            </div>
             <div>
               <div class="px-2 pb-1.5 flex items-center justify-between">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted" data-i18n="textChannels">Mətn Kanalları</span>
@@ -551,6 +553,7 @@
           <div class="p-3 border-t border-app">
             <button type="button" onclick="openCreateHubModal()" class="w-full py-2 rounded-xl bg-app-elevated border border-app text-xs font-semibold">+ Sunucu / Topluluq yarat</button>
           </div>
+        </div>
         </div>
       </aside>
     </div>
@@ -736,6 +739,18 @@
           </button>
         </form>
       </div>
+      <div id="community-forum-container" class="hidden flex-1 flex-col min-h-0 bg-app-main">
+        <header class="px-3 sm:px-5 py-3.5 border-b border-app bg-app-sidebar flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-2 min-w-0"><button type="button" onclick="closeMobileChat()" class="md:hidden p-2 rounded-xl bg-app-input border border-app" aria-label="Geri">←</button><div class="min-w-0"><h2 class="font-bold text-base truncate">💬 Fikir forumu</h2><p id="community-forum-subtitle" class="text-xs text-app-muted truncate"></p></div></div>
+          <button type="button" onclick="closeCommunityForum()" class="px-3 py-2 rounded-xl bg-app-input border border-app text-xs shrink-0">Kanallara qayıt</button>
+        </header>
+        <form onsubmit="submitCommunityPost(event)" class="p-3 sm:p-4 border-b border-app bg-app-sidebar space-y-2.5 shrink-0">
+          <input id="community-post-title" maxlength="100" required placeholder="Müzakirə başlığı" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-fuchsia-500" />
+          <textarea id="community-post-body" rows="3" maxlength="3000" required placeholder="Fikrini bölüş…" class="w-full resize-y min-h-20 px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-fuchsia-500"></textarea>
+          <div class="flex justify-end"><button type="submit" id="community-post-submit" class="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-semibold">Müzakirə paylaş</button></div>
+        </form>
+        <div id="community-forum-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3 sm:p-5 space-y-3"></div>
+      </div>
     </main>
   </div>
 
@@ -800,6 +815,7 @@
         <button type="button" onclick="switchDHubTab('moderation')" data-dhub-tab="moderation" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubModeration">Moderasiya & Təhlükəsizlik</button>
         <button type="button" onclick="switchDHubTab('community40')" data-dhub-tab="community40" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubAdvanced">Topluluq & Sunucu (40)</button>
         <button type="button" onclick="switchDHubTab('members')" data-dhub-tab="members" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubMembers">Üzvlər & Dəvət</button>
+        <button type="button" id="dhub-roles-nav" onclick="switchDHubTab('roles')" data-dhub-tab="roles" class="hidden px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap">Rollar və icazələr</button>
       </div>
 
       <!-- Sağ Kontent -->
@@ -861,6 +877,24 @@
             <div class="pt-3 border-t border-app">
               <button type="button" onclick="leaveCurrentDHub()" class="w-full py-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-400 text-xs font-semibold" data-i18n="leaveHub">Tərk Et</button>
             </div>
+          </div>
+
+          <div id="dhub-tab-roles" class="hidden space-y-4">
+            <div class="p-3 rounded-xl bg-app-input border border-app text-xs text-app-muted leading-relaxed">Rolları və icazələri yalnız sunucunun/topluluğun sahibi dəyişə bilər. Rol verilən üzv yalnız aşağıda seçilmiş icazələri alır.</div>
+            <section class="p-3.5 rounded-2xl bg-app-input border border-app space-y-3">
+              <h3 class="text-sm font-bold">Yeni rol yarat</h3>
+              <input id="dhub-role-name-input" type="text" maxlength="32" placeholder="Məsələn: Moderator" class="w-full px-3 py-2.5 rounded-xl bg-app-main border border-app text-sm focus:outline-none" />
+              <label class="flex items-center gap-2 text-xs"><input id="dhub-role-can-channels" type="checkbox" class="accent-indigo-500" /> Kanalları əlavə et və sil</label>
+              <label class="flex items-center gap-2 text-xs"><input id="dhub-role-can-moderate-forum" type="checkbox" class="accent-indigo-500" /> Forum yazılarını moderasiya et</label>
+              <button type="button" onclick="createHubRole()" class="px-4 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold">Rol yarat</button>
+            </section>
+            <section class="space-y-2"><h3 class="text-xs font-bold uppercase text-app-muted">Mövcud rollar</h3><div id="dhub-roles-list" class="space-y-2"></div></section>
+            <section class="pt-3 border-t border-app space-y-2.5">
+              <h3 class="text-xs font-bold uppercase text-app-muted">Üzvə rol ver</h3>
+              <input id="dhub-role-member-id" type="text" placeholder="#istifadəçiID" class="w-full px-3 py-2.5 rounded-xl bg-app-input border border-app text-xs font-mono focus:outline-none" />
+              <select id="dhub-role-select" class="w-full px-3 py-2.5 rounded-xl bg-app-input border border-app text-xs"><option value="">Rol seçin</option></select>
+              <button type="button" onclick="assignHubRole()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Tətbiq et</button>
+            </section>
           </div>
 
         </div>
@@ -1465,6 +1499,9 @@
     let currentUserData = null;
     let currentRoom = null;
     let activeServer = null;
+    let activeForumServerId = null;
+    let unsubscribeForumPosts = null;
+    let forumCommentUnsubs = [];
     let unsubscribeActiveMessages = null;
     let unsubscribeUserDoc = null;
     let unsubscribeTyping = null;
@@ -2690,7 +2727,38 @@
       }, hideDelay);
     }
 
+    function isHubOwner(server = activeServer) {
+      return Boolean(server && currentUserData?.uid && server.ownerId === currentUserData.uid);
+    }
+
+    function canHubPermission(permission, server = activeServer) {
+      if (!server || !currentUserData?.uid) return false;
+      if (isHubOwner(server)) return true;
+      const roleId = server.memberRoles?.[currentUserData.uid];
+      const role = roleId ? server.roles?.[roleId] : null;
+      return Boolean(role?.permissions?.[permission]);
+    }
+
+    function stopForumListeners() {
+      if (unsubscribeForumPosts) unsubscribeForumPosts();
+      unsubscribeForumPosts = null;
+      forumCommentUnsubs.forEach((unsubscribe) => unsubscribe());
+      forumCommentUnsubs = [];
+    }
+
+    function closeForumForServerSwitch(nextServerId = null) {
+      if (!activeForumServerId || activeForumServerId === nextServerId) return;
+      stopForumListeners();
+      activeForumServerId = null;
+      const forum = document.getElementById("community-forum-container");
+      forum.classList.add("hidden"); forum.classList.remove("flex");
+      document.getElementById("active-chat-container").classList.add("hidden");
+      document.getElementById("empty-chat-state").classList.toggle("hidden", Boolean(currentRoom));
+      if (currentRoom) document.getElementById("active-chat-container").classList.remove("hidden");
+    }
+
     window.switchRailMode = (mode = "dm") => {
+      closeForumForServerSwitch(null);
       activeServer = null;
       const exploring = mode === "explore";
       document.getElementById("rail-dm-btn").classList.toggle("active-rail", !exploring);
@@ -2724,6 +2792,8 @@
         name, desc, type, code,
         ownerId: currentUserData.uid,
         members: [currentUserData.uid],
+        roles: {},
+        memberRoles: {},
         channels: ["general", "announcements", "media"],
         communitySettings40: default40,
         publicListing: document.getElementById("hub-public-listing").checked
@@ -2784,6 +2854,7 @@
 
     function selectServer(srv, btnEl) {
       const serverChanged = activeServer?.id !== srv.id;
+      closeForumForServerSwitch(srv.id);
       activeServer = srv;
       document.getElementById("rail-dm-btn").classList.remove("active-rail");
       document.getElementById("rail-explore-btn").classList.remove("active-rail");
@@ -2794,6 +2865,9 @@
       document.getElementById("active-server-badge").textContent = srv.type === "community" ? "COM" : "SRV";
       document.getElementById("active-server-code").textContent = srv.code;
       document.getElementById("active-server-desc").textContent = srv.desc;
+      document.getElementById("server-add-channel-btn").classList.toggle("hidden", !canHubPermission("manageChannels", srv));
+      document.getElementById("hub-settings-btn").classList.toggle("hidden", !isHubOwner(srv));
+      document.getElementById("community-forum-entry").classList.toggle("hidden", srv.type !== "community");
       transitionSidebarView("server-sidebar-content", serverChanged);
       renderServerChannels();
     }
@@ -2830,24 +2904,23 @@
           renderServerChannels();
         };
 
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.title = "Delete Channel";
-        delBtn.className = "p-1 rounded-lg text-rose-400/80 hover:text-rose-400 hover:bg-rose-500/10 shrink-0";
-        delBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>`;
-        delBtn.onclick = (ev) => {
-          ev.stopPropagation();
-          deleteChannelFromServer(ch);
-        };
-
         wrap.appendChild(openBtn);
-        wrap.appendChild(delBtn);
+        if (canHubPermission("manageChannels")) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.title = "Kanalı sil";
+          delBtn.className = "p-1 rounded-lg text-rose-400/80 hover:text-rose-400 hover:bg-rose-500/10 shrink-0";
+          delBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>`;
+          delBtn.onclick = (ev) => { ev.stopPropagation(); void deleteChannelFromServer(ch); };
+          wrap.appendChild(delBtn);
+        }
         list.appendChild(wrap);
       });
     }
 
     async function deleteChannelFromServer(chName) {
       if (!activeServer) return;
+      if (!canHubPermission("manageChannels")) { showToast("Yalnız sahibi və kanal icazəsi olan rol kanalları silə bilər."); return; }
       const updated = (activeServer.channels || []).filter((c) => c !== chName);
       await updateDoc(doc(db, "servers", activeServer.id), { channels: updated });
       activeServer.channels = updated;
@@ -2866,12 +2939,16 @@
       showToast(activeServer.code);
     };
 
-    window.openAddChannelModal = () => document.getElementById("add-channel-modal").classList.remove("hidden");
+    window.openAddChannelModal = () => {
+      if (!activeServer || !canHubPermission("manageChannels")) { showToast("Kanal əlavə etmək üçün sahibdən icazə alın."); return; }
+      document.getElementById("add-channel-modal").classList.remove("hidden");
+    };
 
     window.createNewChannel = async () => {
-      if (!activeServer) return;
+      if (!activeServer || !canHubPermission("manageChannels")) { showToast("Bu rolda kanal yaratmaq icazəsi yoxdur."); return; }
       const chName = document.getElementById("new-channel-name").value.trim().toLowerCase().replace(/\s+/g, "-");
       if (!chName) return;
+      if ((activeServer.channels || []).includes(chName)) { showToast("Bu kanal artıq mövcuddur."); return; }
       await updateDoc(doc(db, "servers", activeServer.id), { channels: arrayUnion(chName) });
       activeServer.channels.push(chName);
       document.getElementById("new-channel-name").value = "";
@@ -2885,7 +2962,9 @@
 
     window.openDiscordHubModal = async () => {
       if (activeServer) {
+        if (!isHubOwner(activeServer)) { showToast("Sunucu/topluluq ayarlarını yalnız yaradan şəxs idarə edə bilər."); return; }
         dhubTargetKind = "server";
+        document.getElementById("dhub-roles-nav").classList.remove("hidden");
         document.getElementById("dhub-badge").textContent = activeServer.type === "community" ? "COMMUNITY (40)" : "SERVER (35+)";
         document.getElementById("dhub-title").textContent = activeServer.name;
         document.getElementById("dhub-name-input").value = activeServer.name;
@@ -2898,8 +2977,10 @@
           dhubWorking40[k] = activeServer.communitySettings40?.[k] ?? v;
         });
         renderDHubChannels();
+        renderHubRoles();
       } else if (currentRoom?.type === "group") {
         dhubTargetKind = "group";
+        document.getElementById("dhub-roles-nav").classList.add("hidden");
         const snap = await getDoc(doc(db, "groups", currentRoom.groupId));
         const grp = snap.data() || {};
         document.getElementById("dhub-badge").textContent = "GROUP";
@@ -2920,7 +3001,7 @@
     };
 
     window.switchDHubTab = (tabName) => {
-      ["overview", "moderation", "community40", "members"].forEach((tKey) => {
+      ["overview", "moderation", "community40", "members", "roles"].forEach((tKey) => {
         document.getElementById(`dhub-tab-${tKey}`).classList.toggle("hidden", tKey !== tabName);
       });
       document.querySelectorAll("[data-dhub-tab]").forEach((btn) => {
@@ -2933,7 +3014,7 @@
         tabName === "overview" ? t("dhubOverview")
           : tabName === "moderation" ? t("dhubModeration")
             : tabName === "community40" ? t("dhubAdvanced")
-              : t("dhubMembers");
+              : tabName === "members" ? t("dhubMembers") : "Rollar və icazələr";
     };
 
     function renderDHubChannels() {
@@ -2994,11 +3075,97 @@
       });
     }
 
+    function renderHubRoles() {
+      const list = document.getElementById("dhub-roles-list");
+      const select = document.getElementById("dhub-role-select");
+      if (!list || !select) return;
+      const roles = activeServer?.roles && typeof activeServer.roles === "object" ? activeServer.roles : {};
+      const assignments = activeServer?.memberRoles && typeof activeServer.memberRoles === "object" ? activeServer.memberRoles : {};
+      list.innerHTML = "";
+      select.innerHTML = '<option value="">Rol seçin</option><option value="__remove">Üzvdən rolu sil</option>';
+      const entries = Object.entries(roles);
+      if (!entries.length) {
+        const empty = document.createElement("p"); empty.className = "text-xs text-app-muted p-3 rounded-xl bg-app-input"; empty.textContent = "Hələ rol yaradılmayıb. İcazə lazım olan üzvlər üçün rol yaradın."; list.appendChild(empty);
+      }
+      entries.forEach(([roleId, role]) => {
+        const permissions = role.permissions || {};
+        const assignedCount = Object.values(assignments).filter((id) => id === roleId).length;
+        const card = document.createElement("div"); card.className = "p-3 rounded-xl bg-app-input border border-app flex items-start justify-between gap-3";
+        const details = document.createElement("div"); details.className = "min-w-0";
+        const title = document.createElement("div"); title.className = "text-sm font-semibold"; title.textContent = role.name || "Rol";
+        const desc = document.createElement("div"); desc.className = "text-[11px] text-app-muted mt-1";
+        const labels = [];
+        if (permissions.manageChannels) labels.push("Kanal yarat/sil");
+        if (permissions.moderateForum) labels.push("Forum moderasiyası");
+        desc.textContent = `${labels.length ? labels.join(" • ") : "Əlavə icazə yoxdur"} • ${assignedCount} üzv`;
+        details.append(title, desc);
+        const remove = document.createElement("button"); remove.type = "button"; remove.className = "px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-400 text-[11px] shrink-0"; remove.textContent = "Sil"; remove.onclick = () => void deleteHubRole(roleId);
+        card.append(details, remove); list.appendChild(card);
+        const option = document.createElement("option"); option.value = roleId; option.textContent = role.name || "Rol"; select.appendChild(option);
+      });
+    }
+
+    window.createHubRole = async () => {
+      if (!isHubOwner()) { showToast("Yeni rolü yalnız yaradan şəxs yarada bilər."); return; }
+      const name = document.getElementById("dhub-role-name-input").value.trim();
+      if (!name) { showToast("Rolun adını yazın."); return; }
+      const roles = { ...(activeServer.roles || {}) };
+      if (Object.values(roles).some((role) => String(role.name || "").toLowerCase() === name.toLowerCase())) { showToast("Bu adda rol artıq var."); return; }
+      const roleId = `role_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      roles[roleId] = { name, permissions: { manageChannels: document.getElementById("dhub-role-can-channels").checked, moderateForum: document.getElementById("dhub-role-can-moderate-forum").checked } };
+      try {
+        await updateDoc(doc(db, "servers", activeServer.id), { roles });
+        activeServer.roles = roles;
+        document.getElementById("dhub-role-name-input").value = "";
+        document.getElementById("dhub-role-can-channels").checked = false;
+        document.getElementById("dhub-role-can-moderate-forum").checked = false;
+        renderHubRoles(); showToast("Rol yaradıldı.");
+      } catch (error) { console.error("Role create failed", error); showToast("Rol saxlanmadı. Firestore server qaydalarını yoxlayın."); }
+    };
+
+    window.deleteHubRole = async (roleId) => {
+      if (!isHubOwner() || !activeServer?.roles?.[roleId]) return;
+      const roles = { ...(activeServer.roles || {}) }; delete roles[roleId];
+      const memberRoles = { ...(activeServer.memberRoles || {}) };
+      Object.keys(memberRoles).forEach((uid) => { if (memberRoles[uid] === roleId) delete memberRoles[uid]; });
+      try {
+        await updateDoc(doc(db, "servers", activeServer.id), { roles, memberRoles });
+        activeServer.roles = roles; activeServer.memberRoles = memberRoles;
+        renderHubRoles(); renderServerChannels(); showToast("Rol silindi; həmin roldakı üzvlərin icazəsi götürüldü.");
+      } catch (error) { console.error("Role delete failed", error); showToast("Rol silinmədi. Firestore qaydalarını yoxlayın."); }
+    };
+
+    window.assignHubRole = async () => {
+      if (!isHubOwner() || !activeServer) { showToast("Rol vermək icazəsi yalnız sahibdədir."); return; }
+      let customId = document.getElementById("dhub-role-member-id").value.trim();
+      if (!customId) { showToast("Üzvün #ID kodunu yazın."); return; }
+      if (!customId.startsWith("#")) customId = `#${customId}`;
+      const roleId = document.getElementById("dhub-role-select").value;
+      if (!roleId) { showToast("Əvvəl rol seçin."); return; }
+      try {
+        const membersQuery = query(collection(db, "users"), where("customId", "==", customId));
+        const users = await getDocs(membersQuery);
+        if (users.empty) { showToast("Bu #ID ilə üzv tapılmadı."); return; }
+        const userDoc = users.docs[0]; const uid = userDoc.data().uid || userDoc.id;
+        if (!(activeServer.members || []).includes(uid)) { showToast("Əvvəl həmin şəxsi topluluğa/sunucuya qoşun."); return; }
+        const memberRoles = { ...(activeServer.memberRoles || {}) };
+        if (roleId === "__remove") delete memberRoles[uid];
+        else if (activeServer.roles?.[roleId]) memberRoles[uid] = roleId;
+        else { showToast("Seçilən rol tapılmadı."); return; }
+        await updateDoc(doc(db, "servers", activeServer.id), { memberRoles });
+        activeServer.memberRoles = memberRoles;
+        document.getElementById("dhub-role-member-id").value = "";
+        renderHubRoles(); renderServerChannels();
+        showToast(roleId === "__remove" ? "Üzvün rolu silindi." : `${userDoc.data().username || customId} üçün rol verildi.`);
+      } catch (error) { console.error("Role assign failed", error); showToast("Rol tətbiq edilmədi. Firestore qaydalarını yoxlayın."); }
+    };
+
     window.saveDiscordHubSettings = async () => {
       const newName = document.getElementById("dhub-name-input").value.trim();
       if (!newName) return;
 
       if (dhubTargetKind === "server" && activeServer) {
+        if (!isHubOwner()) { showToast("Sunucu/topluluq məlumatlarını yalnız sahibi dəyişə bilər."); return; }
         const newDesc = document.getElementById("dhub-desc-input").value.trim();
         await updateDoc(doc(db, "servers", activeServer.id), {
           name: newName,
@@ -3039,6 +3206,7 @@
 
     window.leaveCurrentDHub = async () => {
       if (dhubTargetKind === "server" && activeServer) {
+        if (isHubOwner()) { showToast("Sahib olaraq tərk etmək mümkün deyil; sahibliyi ötürmə funksiyası hələ yoxdur."); return; }
         await updateDoc(doc(db, "users", currentUserData.uid), { servers: arrayRemove(activeServer.id) });
         await updateDoc(doc(db, "servers", activeServer.id), { members: arrayRemove(currentUserData.uid) }).catch(() => {});
         closeModal("discord-hub-modal");
@@ -3055,6 +3223,112 @@
       window.switchRailMode("explore");
       window.loadExploreCatalog("community");
     };
+
+    window.openCommunityForum = () => {
+      if (!activeServer || activeServer.type !== "community") { showToast("Fikir forumu yalnız topluluqlarda açılır."); return; }
+      if (!(activeServer.members || []).includes(currentUserData?.uid) && !isHubOwner()) { showToast("Forum yalnız topluluq üzvləri üçündür."); return; }
+      stopForumListeners();
+      activeForumServerId = activeServer.id;
+      document.getElementById("community-forum-subtitle").textContent = `${activeServer.name} • üzvlərin müzakirələri`;
+      document.getElementById("community-forum-list").innerHTML = '<p class="text-xs text-app-muted text-center py-8">Müzakirələr yüklənir…</p>';
+      document.getElementById("empty-chat-state").classList.add("hidden");
+      document.getElementById("active-chat-container").classList.add("hidden");
+      const forum = document.getElementById("community-forum-container"); forum.classList.remove("hidden"); forum.classList.add("flex");
+      document.body.classList.add("mobile-chat-open");
+      const postsQuery = query(collection(db, "servers", activeForumServerId, "forumPosts"), orderBy("createdAt", "desc"));
+      const boundServerId = activeForumServerId;
+      unsubscribeForumPosts = onSnapshot(postsQuery, (snapshot) => {
+        if (activeForumServerId !== boundServerId) return;
+        renderCommunityPosts(boundServerId, snapshot.docs);
+      }, (error) => {
+        console.error("Community forum read failed", error);
+        showToast("Forum açılmadı. Firestore forum qaydalarını yoxlayın.");
+      });
+    };
+
+    window.closeCommunityForum = () => {
+      stopForumListeners(); activeForumServerId = null;
+      const forum = document.getElementById("community-forum-container"); forum.classList.add("hidden"); forum.classList.remove("flex");
+      document.getElementById("active-chat-container").classList.add("hidden");
+      document.getElementById("empty-chat-state").classList.remove("hidden");
+      document.body.classList.remove("mobile-chat-open");
+    };
+
+    window.submitCommunityPost = async (event) => {
+      event.preventDefault();
+      const serverId = activeForumServerId;
+      if (!serverId || activeServer?.id !== serverId || activeServer.type !== "community") { showToast("Əvvəl topluluğun forumunu açın."); return; }
+      const titleInput = document.getElementById("community-post-title");
+      const bodyInput = document.getElementById("community-post-body");
+      const title = titleInput.value.trim(); const body = bodyInput.value.trim();
+      if (!title || !body) return;
+      const submit = document.getElementById("community-post-submit"); submit.disabled = true; submit.textContent = "Paylaşılır…";
+      try {
+        await addDoc(collection(db, "servers", serverId, "forumPosts"), { title, body, authorId: currentUserData.uid, authorName: currentUserData.username || "İstifadəçi", createdAt: serverTimestamp() });
+        titleInput.value = ""; bodyInput.value = ""; showToast("Müzakirə topluluq forumunda paylaşıldı.");
+      } catch (error) { console.error("Forum post create failed", error); showToast("Müzakirə paylaşılmadı. Firestore forum qaydalarını yoxlayın."); }
+      finally { submit.disabled = false; submit.textContent = "Müzakirə paylaş"; }
+    };
+
+    function renderCommunityPosts(serverId, postDocs) {
+      forumCommentUnsubs.forEach((unsubscribe) => unsubscribe()); forumCommentUnsubs = [];
+      const list = document.getElementById("community-forum-list"); list.innerHTML = "";
+      if (!postDocs.length) {
+        const empty = document.createElement("p"); empty.className = "text-sm text-app-muted text-center py-12"; empty.textContent = "Hələ müzakirə yoxdur. İlk fikri sən paylaş."; list.appendChild(empty); return;
+      }
+      postDocs.forEach((postDoc) => {
+        const post = postDoc.data();
+        const card = document.createElement("article"); card.className = "p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm space-y-3";
+        const top = document.createElement("div"); top.className = "flex items-start justify-between gap-3";
+        const copy = document.createElement("div"); copy.className = "min-w-0";
+        const title = document.createElement("h3"); title.className = "font-bold text-base break-words"; title.textContent = post.title || "Müzakirə";
+        const meta = document.createElement("p"); meta.className = "text-[11px] text-app-muted mt-1";
+        const date = post.createdAt?.toDate ? post.createdAt.toDate().toLocaleString() : "İndi";
+        meta.textContent = `${post.authorName || "İstifadəçi"} • ${date}`; copy.append(title, meta); top.appendChild(copy);
+        if (post.authorId === currentUserData.uid || canHubPermission("moderateForum")) {
+          const remove = document.createElement("button"); remove.type = "button"; remove.className = "text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-400 shrink-0"; remove.textContent = "Sil"; remove.onclick = () => void deleteCommunityPost(serverId, postDoc.id); top.appendChild(remove);
+        }
+        const body = document.createElement("p"); body.className = "text-sm text-app-main whitespace-pre-wrap break-words leading-relaxed"; body.textContent = post.body || "";
+        const comments = document.createElement("div"); comments.className = "space-y-2 border-t border-app pt-3";
+        const commentsList = document.createElement("div"); commentsList.className = "space-y-2"; comments.appendChild(commentsList);
+        const commentForm = document.createElement("form"); commentForm.className = "flex gap-2 items-end";
+        const commentInput = document.createElement("textarea"); commentInput.rows = 1; commentInput.maxLength = 1000; commentInput.required = true; commentInput.placeholder = "Fikrə cavab yaz…"; commentInput.className = "flex-1 min-w-0 resize-y px-3 py-2 rounded-xl bg-app-input border border-app text-xs focus:outline-none focus:border-fuchsia-500";
+        const commentButton = document.createElement("button"); commentButton.type = "submit"; commentButton.className = "px-3 py-2 rounded-xl bg-app-elevated text-xs font-semibold shrink-0"; commentButton.textContent = "Cavabla";
+        commentForm.append(commentInput, commentButton);
+        commentForm.onsubmit = async (event) => {
+          event.preventDefault(); const text = commentInput.value.trim(); if (!text) return;
+          commentButton.disabled = true;
+          try { await addDoc(collection(db, "servers", serverId, "forumPosts", postDoc.id, "comments"), { text, authorId: currentUserData.uid, authorName: currentUserData.username || "İstifadəçi", createdAt: serverTimestamp() }); commentInput.value = ""; }
+          catch (error) { console.error("Forum comment create failed", error); showToast("Cavab göndərilmədi. Firestore qaydalarını yoxlayın."); }
+          finally { commentButton.disabled = false; }
+        };
+        comments.appendChild(commentForm);
+        card.append(top, body, comments); list.appendChild(card);
+
+        const commentsQuery = query(collection(db, "servers", serverId, "forumPosts", postDoc.id, "comments"), orderBy("createdAt", "asc"));
+        const stopComments = onSnapshot(commentsQuery, (snapshot) => {
+          commentsList.innerHTML = "";
+          snapshot.forEach((commentDoc) => {
+            const comment = commentDoc.data(); const row = document.createElement("div"); row.className = "flex items-start justify-between gap-2 rounded-xl bg-app-input px-3 py-2";
+            const textWrap = document.createElement("div"); textWrap.className = "min-w-0";
+            const author = document.createElement("span"); author.className = "text-[11px] font-semibold text-app-accent mr-2"; author.textContent = comment.authorName || "İstifadəçi";
+            const text = document.createElement("span"); text.className = "text-xs whitespace-pre-wrap break-words"; text.textContent = comment.text || ""; textWrap.append(author, text); row.appendChild(textWrap);
+            if (comment.authorId === currentUserData.uid || canHubPermission("moderateForum")) {
+              const remove = document.createElement("button"); remove.type = "button"; remove.className = "text-rose-400 text-[10px] shrink-0"; remove.textContent = "Sil"; remove.onclick = () => deleteDoc(doc(db, "servers", serverId, "forumPosts", postDoc.id, "comments", commentDoc.id)).catch((error) => { console.error(error); showToast("Cavab silinmədi."); }); row.appendChild(remove);
+            }
+            commentsList.appendChild(row);
+          });
+        }, (error) => console.error("Forum comments read failed", error));
+        forumCommentUnsubs.push(stopComments);
+      });
+    }
+
+    async function deleteCommunityPost(serverId, postId) {
+      const postRef = doc(db, "servers", serverId, "forumPosts", postId);
+      try {
+        await deleteDoc(postRef); showToast("Müzakirə silindi.");
+      } catch (error) { console.error("Forum post delete failed", error); showToast("Müzakirə silinmədi. Forum moderasiyası üçün icazə lazımdır."); }
+    }
 
     let exploreCatalogToken = 0;
     function replayExploreList(list, token) {
@@ -3319,6 +3593,7 @@
 
     // ================= OTAQ AÇMA & MESAJLAR =================
     function openRoom(room) {
+      if (activeForumServerId) closeForumForServerSwitch(null);
       if (currentRoom?.id && currentRoom.id !== room.id && (voiceNoteStarting || voiceNoteRecorder?.state === "recording" || voiceNotePreviewBlob)) {
         window.cancelVoiceRecording();
         showToast("Söhbət dəyişdi, göndərilməmiş səs ləğv edildi.");
