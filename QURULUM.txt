@@ -1,10 +1,13 @@
-HexaChat quraşdırılması
+HexaChat quraşdırılması və zəng/səs qeydləri
 
-1. Firebase Console-da layihənizin Web tətbiq konfiqurasiyasını açın.
-2. firebase-config.js faylındakı YOUR_ nümunə dəyərlərini həmin layihənin Web config məlumatları ilə əvəz edin.
-3. Uzun səs yazıları, video mesajları və video statusları üçün Firebase Storage aktiv olmalı; chat-audio, chat-videos və statuses yollarında Storage, həmçinin Firestore qaydaları girişə uyğun qurulmalıdır. Qısa səs yazıları (450 KB-a qədər) Storage mümkün olmayanda Firestore ehtiyatı ilə göndərilə bilər.
-4. Web API açarını domen/referrer məhdudiyyəti ilə qoruyun. Əvvəl paylaşılmış açarı Firebase/Google Cloud Console-da yeniləyin və köhnəsini ləğv edin.
+Faylları eyni qovluqda saxlayın: index.html əsas səhifədir, chat.html söhbət və giriş hissəsidir, call.html səsli/görüntülü zəng səhifəsidir. index.html daxil ol düyməsi chat.html-i açır; şəxsi söhbətdə zəng başladıqda call.html açılır.
 
-API açarı bu paketə daxil edilməyib. Konfiqurasiya doldurulmayana qədər giriş və fayl yükləmələri işləməyəcək.
-Səsli mesaj: telefonda mikrofonu basıb saxlayın; buraxanda dinləmə önizləməsi açılır. Sola sürüşdürmə ləğv edir, yuxarı sürüşdürmə yazını kilidləyir. Kilidlənmiş yazıda pauza, dinləmə, silmə və göndərmə düymələri görünür. Kompüterdə mikrofonu bir dəfə basıb yazını başladın, ikinci dəfə basıb önizləməni açın.
-Mikrofon üçün brauzerdə HTTPS və ya localhost bağlantısı və sayt icazəsi lazımdır.
+1. Firebase Console-da Web tətbiqinin konfiqurasiyasını götürün və firebase-config.js-dəki YOUR_ nümunə dəyərlərini öz layihənizlə əvəz edin. Bu paketə API açarı daxil edilməyib.
+2. Firebase Auth, Firestore və lazım olan fayl yükləmələri üçün Storage-i aktiv edin. Storage-də chat-audio, chat-videos və statuses yolları üçün qaydaları qurun. Qısa səs yazıları (450 KB-dək) Storage işləmədikdə Firestore-a ehtiyat kimi yazıla bilər; uzun səs və video üçün Storage lazımdır.
+3. Firestore qaydaları giriş edən istifadəçiyə yalnız üzv olduğu söhbətin mesajlarını oxumağa/yazmağa, reaksiyalar üçün mesajın reactions sahəsini yeniləməyə, calls sənədini və callerCandidates/calleeCandidates alt kolleksiyalarını oxuyub-yazmağa icazə verməlidir. Qaydalar uyğun deyilsə, mesaj, reaksiya və ya zəng siqnalları saxlanmaya bilər.
+4. Zənglər üçün HTTPS və ya localhost istifadə edin. Bəzi mobil şəbəkə və NAT quruluşlarında yalnız STUN kifayət etmir; TURN xidməti qurub qısaömürlü giriş məlumatlarını window.HEXACHAT_TURN_SERVERS vasitəsilə təqdim edin. TURN giriş məlumatlarını daimi olaraq frontend koduna yazmayın.
+5. Əvvəl paylaşılmış Firebase Web API açarını Firebase/Google Cloud Console-da yeniləyib köhnəsini ləğv edin və yenisini istifadə etdiyiniz domenlərə məhdudlaşdırın.
+
+Səsli mesaj: telefonda mikrofonu basıb saxlayın; buraxanda səsi dinləyib göndərə və ya silə bilərsiniz. Sola sürüşdürmə yazını ləğv edir, yuxarı sürüşdürmə kilidləyir; kilidli yazını pauza/davam etdirmək olar. Kompüterdə mikrofona bir dəfə basıb yazın, yenidən basıb önizləməni açın. Göndər düyməsi önizləmədən sonra aktiv olur. Mikrofon üçün brauzer icazəsi və HTTPS/localhost lazımdır.
+
+Emojilər üçün emoji-picker-element və onun emoji məlumatı CDN-dən yüklənir; internet yoxdursa məhdud ehtiyat emoji siyahısı görünür. Hədiyyələr ödənişli məhsul deyil, stiker kimi göndərilən emoji dizaynlarıdır.

@@ -8,6 +8,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%234f46e5'/%3E%3Cpolygon points='32,12 49,22 49,42 32,52 15,42 15,22' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M27 24l-2 16M39 24l-2 16M22 29h20M21 35h20' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#4f46e5" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1.29.0/index.js"></script>
   <style>
     :root, [data-theme="dark"] {
       --bg-rail: #070a14;
@@ -75,6 +76,24 @@
       --accent-soft: rgba(16, 185, 129, 0.16);
       --msg-me: linear-gradient(135deg, #10b981, #0d9488);
       --msg-other: #123a30;
+    }
+
+    [data-theme="ocean"] {
+      --bg-rail:#03101b; --bg-main:#061625; --bg-sidebar:#082237; --bg-card:#0c2d46; --bg-input:#041522; --bg-elevated:#12415f;
+      --border-color:rgba(56,189,248,.22); --text-main:#e0f2fe; --text-muted:#7dd3fc; --accent:#0ea5e9; --accent-hover:#0284c7; --accent-soft:rgba(14,165,233,.16);
+      --msg-me:linear-gradient(135deg,#0284c7,#2563eb); --msg-other:#0b3049;
+    }
+
+    [data-theme="sunset"] {
+      --bg-rail:#1a0c12; --bg-main:#1f1018; --bg-sidebar:#2a1420; --bg-card:#3b1d2b; --bg-input:#1a0d14; --bg-elevated:#52283a;
+      --border-color:rgba(251,146,60,.2); --text-main:#fff7ed; --text-muted:#fdba74; --accent:#f97316; --accent-hover:#ea580c; --accent-soft:rgba(249,115,22,.16);
+      --msg-me:linear-gradient(135deg,#f97316,#e11d48); --msg-other:#3d202d;
+    }
+
+    [data-theme="rose"] {
+      --bg-rail:#160b16; --bg-main:#1c1020; --bg-sidebar:#28152c; --bg-card:#361d3a; --bg-input:#1a0e1d; --bg-elevated:#4a2852;
+      --border-color:rgba(244,114,182,.2); --text-main:#fdf2f8; --text-muted:#f0abfc; --accent:#d946ef; --accent-hover:#c026d3; --accent-soft:rgba(217,70,239,.16);
+      --msg-me:linear-gradient(135deg,#db2777,#9333ea); --msg-other:#321c38;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -179,6 +198,10 @@
     .call-video-grid.hidden, .call-video-card.hidden { display:none !important; }
     .call-remote-audio { position:fixed; width:1px; height:1px; left:-10px; bottom:0; opacity:0; pointer-events:none; }
     .voice-note-audio { display:block; width:min(100%,320px); min-height:40px; }
+    #all-emojis { display:block; width:100%; height:min(44vh,360px); --background:var(--bg-card); --border-color:var(--border-color); --input-border-color:var(--border-color); --input-font-color:var(--text-main); --category-emoji-padding:8px; }
+    #emoji-picker-fallback button { min-width:36px; min-height:36px; border-radius:9px; }
+    .reaction-chip { min-width:34px; min-height:26px; }
+    .reaction-picker button { min-width:34px; min-height:34px; }
     @keyframes replyTargetFlash { 0%,100% { box-shadow:0 0 0 0 transparent; } 35% { box-shadow:0 0 0 3px rgba(129,140,248,.75); } }
     .reply-target-flash { animation:replyTargetFlash 1.2s ease; }
     @media (max-width:767px) {
@@ -194,6 +217,8 @@
       .call-video-card.call-local-card { position:absolute; z-index:2; top:9px; right:9px; width:clamp(86px,28vw,132px); min-height:0; height:auto; aspect-ratio:3/4; border:2px solid rgba(255,255,255,.78); box-shadow:0 8px 24px rgba(0,0,0,.4); }
       #call-stage video { object-fit:contain; }
       #message-input,#voice-rec-btn,#message-send-btn { min-height:44px; }
+      #message-input { min-height:50px; font-size:16px; }
+      #all-emojis { height:min(42vh,340px); }
     }
     @media (max-height:620px) and (max-width:767px) {
       #call-stage { max-height:49dvh; }
@@ -634,7 +659,11 @@
             <button type="button" id="tab-emojis" onclick="switchMediaPickerTab('emojis')" class="px-3 py-1 rounded-lg bg-app-input text-app-muted text-xs font-semibold"><span data-i18n="emojis">Emojilər</span></button>
           </div>
           <div id="stickers-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-40 overflow-y-auto custom-scroll"></div>
-          <div id="emojis-grid" class="hidden flex flex-wrap gap-2.5 max-h-36 overflow-y-auto custom-scroll text-xl"></div>
+        <div id="emojis-grid" class="hidden max-h-[min(44vh,360px)] overflow-hidden rounded-xl">
+          <button type="button" id="emoji-fallback-toggle" onclick="toggleEmojiFallback()" class="mb-2 px-2.5 py-1.5 rounded-lg bg-app-input border border-app text-xs text-app-muted hover:text-app-main">Ehtiyat emoji siyahısı</button>
+          <emoji-picker id="all-emojis" lang="en" class="w-full"></emoji-picker>
+          <div id="emoji-picker-fallback" class="hidden flex flex-wrap gap-2.5 max-h-36 overflow-y-auto custom-scroll text-xl p-2 rounded-xl bg-app-input"></div>
+        </div>
         </div>
 
         <div id="voice-recording-bar" role="status" aria-live="polite" class="hidden flex-col gap-2 px-3 py-2.5 bg-rose-500/10 border-t border-rose-500/25">
@@ -652,27 +681,23 @@
           </div>
         </div>
         <!-- Mesaj Yazma Formu -->
-        <form onsubmit="sendMessage(event)" class="p-2.5 sm:p-3 bg-app-sidebar border-t border-app flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <label title="Image" class="w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted hover:text-indigo-400 hover:border-indigo-500/40 cursor-pointer transition flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <input type="file" accept="image/*" onchange="handleSendImage(event)" class="hidden" />
-          </label>
-
-          <button type="button" onclick="openVideoModal()" title="Video" class="w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted hover:text-purple-400 hover:border-purple-500/40 transition flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <form onsubmit="sendMessage(event)" class="relative p-2.5 sm:p-3 bg-app-sidebar border-t border-app flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <input id="image-file-input" type="file" accept="image/*" onchange="handleSendImage(event)" class="hidden" />
+          <div id="attachment-menu" class="hidden absolute bottom-full left-2 z-40 w-48 rounded-2xl bg-app-card border border-app shadow-2xl p-1.5">
+            <button type="button" onclick="document.getElementById('image-file-input').click(); toggleAttachmentMenu(false)" class="w-full text-left px-3 py-2.5 rounded-xl text-sm hover:bg-app-elevated">🖼️ Şəkil seç</button>
+            <button type="button" onclick="toggleAttachmentMenu(false); openVideoModal()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm hover:bg-app-elevated">🎬 MP4 video seç</button>
+            <button type="button" onclick="toggleAttachmentMenu(false); toggleStickerPanel(); switchMediaPickerTab('stickers')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm hover:bg-app-elevated">✨ Stiker / hədiyyə</button>
+            <button type="button" onclick="toggleAttachmentMenu(false); toggleStickerPanel(); switchMediaPickerTab('emojis')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm hover:bg-app-elevated">😀 Emoji</button>
+          </div>
+          <button type="button" id="attachment-open-btn" onclick="toggleAttachmentMenu()" title="Əlavə seç" aria-label="Şəkil, video, stiker və emoji seç" class="w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted hover:text-indigo-400 transition flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
           </button>
-
-          <button type="button" onclick="toggleStickerPanel()" title="Emoji & Sticker" class="w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted hover:text-amber-400 hover:border-amber-500/40 transition flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-          </button>
-
-          <button type="button" id="voice-rec-btn" onpointerdown="beginVoiceNotePress(event)" onpointerup="endVoiceNotePress(event)" onpointercancel="cancelVoiceNotePress(event)" onpointermove="moveVoiceNotePress(event)" oncontextmenu="return false" onclick="handleVoiceNoteButtonClick(event)" title="Basıb saxla: səs yaz · burax: dinlə və göndər" aria-label="Səs yazmaq üçün basıb saxlayın" class="touch-none select-none w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted hover:text-rose-400 hover:border-rose-500/40 transition flex items-center justify-center shrink-0">
+          <input type="text" id="message-input" oninput="handleTypingInput()" autocomplete="off" placeholder="..." aria-label="Mesaj yaz" class="flex-1 min-w-[72px] px-3 py-3 min-h-12 rounded-xl bg-app-input border border-app text-base sm:text-sm focus:outline-none focus:border-indigo-500 transition" />
+          <button type="button" id="voice-rec-btn" onpointerdown="beginVoiceNotePress(event)" onpointerup="endVoiceNotePress(event)" onpointercancel="cancelVoiceNotePress(event)" onpointermove="moveVoiceNotePress(event)" oncontextmenu="return false" onclick="handleVoiceNoteButtonClick(event)" title="Basıb saxla: səs yaz · burax: önizləmə" aria-label="Səs yazmaq üçün basıb saxlayın" class="touch-none select-none w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted hover:text-rose-400 hover:border-rose-500/40 transition flex items-center justify-center shrink-0">
             <svg id="voice-rec-mic-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.5a6.5 6.5 0 006.5-6.5v-1m-13 0v1a6.5 6.5 0 006.5 6.5m0 0V22m-4 0h8m-4-3.5V22m0-12V4a3 3 0 116 0v6a3 3 0 11-6 0z"/></svg>
             <svg id="voice-rec-stop-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
           </button>
-          <input type="text" id="message-input" oninput="handleTypingInput()" autocomplete="off" placeholder="..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
-
-          <button id="message-send-btn" type="submit" aria-label="Mesajı göndər" title="Mesajı göndər" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow shrink-0 transition flex items-center gap-1.5">
+          <button id="message-send-btn" type="submit" aria-label="Mesajı göndər" title="Mesajı göndər" class="w-10 h-10 rounded-xl bg-app-accent text-white shadow shrink-0 transition flex items-center justify-center">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           </button>
         </form>
@@ -1062,6 +1087,15 @@
                 <button type="button" onclick="setTheme('emerald')" class="p-2.5 rounded-xl border border-app bg-[#103229] text-emerald-100 text-xs font-medium flex items-center gap-2">
                   <span class="w-3 h-3 rounded-full bg-emerald-500"></span> <span data-i18n="themeEmerald">Zümrüd</span>
                 </button>
+                <button type="button" onclick="setTheme('ocean')" class="p-2.5 rounded-xl border border-app bg-[#0c2d46] text-sky-100 text-xs font-medium flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-sky-500"></span> Okean
+                </button>
+                <button type="button" onclick="setTheme('sunset')" class="p-2.5 rounded-xl border border-app bg-[#3b1d2b] text-orange-100 text-xs font-medium flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-orange-500"></span> Günbatımı
+                </button>
+                <button type="button" onclick="setTheme('rose')" class="p-2.5 rounded-xl border border-app bg-[#361d3a] text-fuchsia-100 text-xs font-medium flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-fuchsia-500"></span> Çəhrayı
+                </button>
               </div>
             </div>
           </div>
@@ -1098,7 +1132,8 @@
       onSnapshot,
       serverTimestamp,
       arrayUnion,
-      arrayRemove
+      arrayRemove,
+      runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
@@ -1691,10 +1726,14 @@
       { label: "GG WP", emoji: "🎮🏆", bg: "from-emerald-500 to-teal-600" },
       { label: "Sevgi", emoji: "❤️🥰", bg: "from-pink-500 to-rose-500" },
       { label: "Parti!", emoji: "🎉🥳", bg: "from-fuchsia-500 to-purple-600" },
-      { label: "Əla!", emoji: "😎👌", bg: "from-cyan-500 to-blue-600" }
+      { label: "Əla!", emoji: "😎👌", bg: "from-cyan-500 to-blue-600" },
+      { label: "Hədiyyə", emoji: "🎁✨", bg: "from-rose-500 to-fuchsia-600" },
+      { label: "Ad günün mübarək", emoji: "🎂🎈", bg: "from-amber-500 to-pink-600" },
+      { label: "Uğurlar", emoji: "🍀🎁", bg: "from-emerald-500 to-lime-600" },
+      { label: "Təbriklər", emoji: "🏆🎉", bg: "from-violet-500 to-indigo-600" }
     ];
 
-    const EMOJIS = ["😀","😂","🤣","😍","🥰","😎","🤩","🥳","🤔","😅","😭","🔥","❤️","💯","👍","👏","🙏","🎉","🚀","⚡","🎮","🎧","🎬","📸"];
+    const EMOJIS = ["😀","😃","😄","😁","😆","😅","😂","🤣","🥲","😊","😇","🙂","🙃","😉","😍","🥰","😘","😗","😙","😚","🤗","🤩","🥳","😎","🤓","🧐","🤔","🤫","🤭","😶","😏","😒","🙄","😬","🤥","😴","🥱","😷","🤒","🤕","🤢","🤮","🥵","🥶","🥴","😵","🤯","🥺","😭","😢","😤","😡","🤬","😈","👿","💀","☠️","👻","👽","🤖","💩","🎃","😺","😸","😹","😻","😼","😽","🙀","😿","😾","👋","🤚","🖐️","✋","🖖","👌","🤌","🤏","✌️","🤞","🫰","🤟","🤘","🤙","👈","👉","👆","👇","☝️","👍","👎","✊","👊","👏","🙌","👐","🤲","🙏","💪","🦾","🫶","❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝","💯","💢","💥","💫","💦","💨","🕳️","💬","👁️","👀","🧠","👄","🫦","👶","🧒","👦","👧","🧑","👨","👩","🧔","👵","👴","🙍","🙎","🙅","🙆","💁","🙋","🧏","🙇","🤦","🤷","👮","🕵️","💂","🥷","👷","🤴","👸","👳","👲","🧕","🤵","👰","🤰","🫃","🫄","🤱","👼","🎅","🤶","🦸","🦹","🧙","🧚","🧛","🧜","🧝","🧞","🧟","💆","💇","🚶","🧍","🧎","🏃","💃","🕺","🕴️","🧖","🧗","🤺","🏇","⛷️","🏂","🏌️","🏄","🚣","🏊","⛹️","🏋️","🚴","🚵","🤸","🤼","🤽","🤾","🤹","🧘","🛀","🛌","🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵","🙈","🙉","🙊","🐔","🐧","🐦","🐤","🦆","🦅","🦉","🦇","🐺","🐗","🐴","🦄","🐝","🪱","🐛","🦋","🐌","🐞","🐜","🪰","🪲","🪳","🦟","🦗","🕷️","🦂","🐢","🐍","🦎","🦖","🦕","🐙","🦑","🦐","🦞","🦀","🐡","🐠","🐟","🐬","🐳","🐋","🦈","🐊","🐅","🐆","🦓","🦍","🦧","🦣","🐘","🦛","🦏","🐪","🐫","🦒","🦘","🦬","🐃","🐂","🐄","🐎","🐖","🐏","🐑","🦙","🐐","🦌","🐕","🐩","🦮","🐈","🐈‍⬛","🪽","🪶","🐓","🦃","🦤","🦚","🦜","🦢","🦩","🕊️","🐇","🦝","🦨","🦡","🦫","🦦","🦥","🐁","🐀","🐿️","🦔","🐾","🐉","🐲","🌵","🎄","🌲","🌳","🌴","🪵","🌱","🌿","☘️","🍀","🎍","🪴","🎋","🍃","🍂","🍁","🍄","🌾","💐","🌷","🌹","🥀","🪻","🪷","🌺","🌸","🌼","🌻","🌞","🌝","🌛","🌜","🌚","🌕","🌖","🌗","🌘","🌑","🌒","🌓","🌔","🌙","🌎","🌍","🌏","🪐","💫","⭐","🌟","✨","⚡","☄️","💥","🔥","🌪️","🌈","☀️","🌤️","⛅","🌥️","☁️","🌦️","🌧️","⛈️","🌩️","🌨️","❄️","☃️","⛄","🌬️","💨","💧","💦","☔","☂️","🌊","🍏","🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🫐","🍈","🍒","🍑","🥭","🍍","🥥","🥝","🍅","🍆","🥑","🥦","🥬","🥒","🌶️","🫑","🌽","🥕","🫒","🧄","🧅","🥔","🍠","🫚","🥐","🥯","🍞","🥖","🥨","🧀","🥚","🍳","🧈","🥞","🧇","🥓","🥩","🍗","🍖","🦴","🌭","🍔","🍟","🍕","🫓","🥪","🥙","🧆","🌮","🌯","🫔","🥗","🥘","🫕","🥫","🍝","🍜","🍲","🍛","🍣","🍱","🥟","🦪","🍤","🍙","🍚","🍘","🍥","🥠","🥮","🍢","🍡","🍧","🍨","🍦","🥧","🧁","🍰","🎂","🍮","🍭","🍬","🍫","🍿","🍩","🍪","🌰","🥜","🍯","🥛","🍼","🫖","☕","🍵","🧃","🥤","🧋","🍶","🍺","🍻","🥂","🍷","🥃","🍸","🍹","🧉","🍾","🧊","🥄","🍴","🍽️","🥣","🥡","🥢","🧂","⚽","🏀","🏈","⚾","🥎","🎾","🏐","🏉","🥏","🎱","🪀","🏓","🏸","🏒","🏑","🥍","🏏","🪃","🥅","⛳","🪁","🏹","🎣","🤿","🥊","🥋","🎽","🛹","🛼","🛷","⛸️","🥌","🎿","🏆","🥇","🥈","🥉","🏅","🎖️","🎗️","🎫","🎟️","🎪","🤹","🎭","🩰","🎨","🎬","🎤","🎧","🎼","🎹","🥁","🪘","🎷","🎺","🪗","🎸","🪕","🎻","🪈","🎲","♟️","🎯","🎳","🎮","🕹️","🧩","🧸","🪅","🪩","🪆","🎁","🎈","🎉","🎊","🎀","🎐","🎏","🎎","🪭","🏮","🎇","🎆","🧨","✨","📱","💻","⌨️","🖥️","🖨️","🖱️","🖲️","🕹️","🗜️","💽","💾","💿","📀","📼","📷","📸","📹","🎥","📽️","🎞️","📞","☎️","📟","📠","📺","📻","🎙️","🎚️","🎛️","⏱️","⏲️","⏰","🕰️","⌛","⏳","📡","🔋","🪫","🔌","💡","🔦","🕯️","🪔","🧯","🛢️","💸","💵","💴","💶","💷","🪙","💰","💳","💎","⚖️","🪜","🧰","🪛","🔧","🔨","⚒️","🛠️","⛏️","🪚","🔩","⚙️","🪤","🧱","⛓️","🧲","🔫","💣","🧨","🪓","🔪","🗡️","⚔️","🛡️","🚬","⚰️","🪦","⚱️","🏺","🔮","📿","🧿","🪬","💈","⚗️","🔭","🔬","🕳️","🩹","🩺","🩻","💊","💉","🩸","🧬","🦠","🧫","🧪","🌡️","🧹","🪠","🧺","🧻","🚽","🚰","🚿","🛁","🧼","🪥","🧽","🧴","🛎️","🔑","🗝️","🚪","🪑","🛋️","🛏️","🛌","🧸","🪞","🪟","🛍️","🎒","🧳","👓","🕶️","🥽","🥼","🦺","👔","👕","👖","🧣","🧤","🧥","🧦","👗","👘","🥻","🩱","🩲","🩳","👙","👚","🪭","👛","👜","👝","🎩","🧢","👒","⛑️","📿","💍","💄","🪮","🌂","☂️","🚗","🚕","🚙","🚌","🚎","🏎️","🚓","🚑","🚒","🚐","🛻","🚚","🚛","🚜","🦯","🦽","🦼","🛴","🚲","🛵","🏍️","🛺","🚨","🚔","🚍","🚘","🚖","🚡","🚠","🚟","🚃","🚋","🚞","🚝","🚄","🚅","🚈","🚂","🚆","🚇","🚊","🚉","✈️","🛫","🛬","🛩️","💺","🛰️","🚀","🛸","🚁","🛶","⛵","🚤","🛥️","🛳️","⛴️","🚢","⚓","🛟","🪝","⛽","🚧","🚦","🚥","🗺️","🗿","🗽","🗼","🏰","🏯","🏟️","🎡","🎢","🎠","⛲","⛱️","🏖️","🏝️","🏜️","🌋","⛰️","🏔️","🗻","🏕️","⛺","🛖","🏠","🏡","🏘️","🏚️","🏗️","🏭","🏢","🏬","🏣","🏤","🏥","🏦","🏨","🏪","🏫","🏩","💒","🏛️","⛪","🕌","🛕","🕍","⛩️","🕋","⛲","🌁","🌃","🏙️","🌄","🌅","🌆","🌇","🌉","♨️","🎠","🎪","🎭","🎨","🧵","🪡","🧶","🪢","🧑‍💻","❤️","🧡","💛","💚","💙","💜","🤍","🤎","🖤","🩷","🩵","🩶","🔴","🟠","🟡","🟢","🔵","🟣","⚫","⚪","🟤","⬛","⬜","◼️","◻️","▪️","▫️","🔶","🔷","🔸","🔹","🔺","🔻","💠","🔘","🔳","🔲","🏁","🚩","🎌","🏴","🏳️","🏳️‍🌈","🏳️‍⚧️","🏴‍☠️","🇦🇿","🇹🇷","🇺🇸","🇬🇧","🇩🇪","🇫🇷","🇪🇸","🇮🇹","🇷🇺","🇯🇵","🇰🇷","🇨🇳","🇮🇳","🇧🇷","🇨🇦","🇦🇺","🇺🇦","🇵🇰","🇸🇦","🇦🇪","🇮🇷","🇮🇶","🇬🇪","🇵🇱","🇳🇱","🇸🇪","🇳🇴","🇫🇮","🇬🇷","🇲🇽","🇿🇦","🇳🇬","🇪🇬","🇰🇿","🇺🇿","🇦🇷","🇨🇭","🇧🇪","🇵🇹","🇹🇭","🇮🇩","🇵🇭","🇻🇳","🇳🇿","🇨🇱","🇨🇴","🇵🇪","🇮🇱","🇶🇦","🇰🇼","🇹🇲","🇲🇦","🇹🇳","🇰🇬","🇦🇫","🇧🇩","🇳🇵","🇱🇰","🇲🇻","🇲🇾","🇸🇬","🇸🇾","🇱🇧","🇾🇪","🇸🇩","🇪🇹","🇰🇪","🇬🇭","🇨🇺","🇯🇲","🇨🇷","🇺🇾","🇻🇪","🇵🇦","🇩🇴","🇭🇹","🇵🇷","🇸🇻","🇭🇳","🇬🇹","🇧🇴","🇵🇾","🇪🇨","🇧🇸","🇧🇧","🇹🇹","🇱🇺","🇮🇸","🇮🇪","🇩🇰","🇨🇿","🇸🇰","🇭🇺","🇷🇴","🇧🇬","🇭🇷","🇷🇸","🇸🇮","🇲🇪","🇲🇰","🇦🇱","🇧🇦","🇲🇩","🇦🇲","🇨🇾","🇲🇹","🇪🇪","🇱🇻","🇱🇹","🇧🇾","🇦🇩","🇲🇨","🇸🇲","🇻🇦","🇱🇮","🇲🇦","🇳🇦","🇿🇼","🇿🇲","🇦🇴","🇲🇿","🇹🇿","🇺🇬","🇸🇳","🇨🇮","🇨🇲","🇷🇼","🇧🇼","🇲🇺","🇸🇨","🇬🇲","🇱🇷","🇸🇱","🇲🇱","🇳🇪","🇹🇩","🇨🇫","🇬🇦","🇨🇬","🇨🇩","🇧🇮","🇸🇴","🇪🇷","🇩🇯","🇸🇸","🇲🇬","🇰🇲","🇲🇼","🇱🇸","🇸🇿","🇨🇻","🇬🇳","🇬🇼","🇧🇫","🇹🇬","🇧🇯","🇲🇷","🇵🇸","🇫🇯","🇵🇬","🇸🇧","🇻🇺","🇼🇸","🇹🇴","🇰🇮","🇹🇻","🇳🇷","🇵🇼","🇲🇭","🇫🇲","🇲🇵","🇬🇺","🇭🇰","🇲🇴","🇹🇼","🇵🇫","🇳🇨","🇬🇱","🇫🇴","🇬🇮","🇧🇲","🇬🇬","🇯🇪","🇮🇲","🇰🇾","🇻🇬","🇻🇮","🇬🇫","🇲🇶","🇷🇪","🇬🇵","🇵🇲","🇦🇽","🇸🇯","🇦🇶","🇨🇽","🇨🇨","🇳🇫","🇵🇳","🇹🇰","🇳🇺","🇨🇰","🇦🇸","🇦🇮","🇲🇸","🇹🇨","🇫🇰","🇸🇭","🇦🇨","🇹🇦","🇪🇦","🇽🇰","🇺🇳"];
 
     function initMediaPickers() {
       const sGrid = document.getElementById("stickers-grid");
@@ -1708,12 +1747,12 @@
         sGrid.appendChild(btn);
       });
 
-      const eGrid = document.getElementById("emojis-grid");
+      const eGrid = document.getElementById("emoji-picker-fallback");
       eGrid.innerHTML = "";
       EMOJIS.forEach((em) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "hover:scale-125 transition p-1";
+        btn.className = "hover:scale-125 transition p-1 hover:bg-app-elevated";
         btn.textContent = em;
         btn.onclick = () => {
           const inp = document.getElementById("message-input");
@@ -1723,6 +1762,13 @@
         };
         eGrid.appendChild(btn);
       });
+      const fullPicker = document.getElementById("all-emojis");
+      fullPicker?.addEventListener("emoji-click", (event) => insertChatEmoji(event.detail?.unicode || event.detail?.emoji?.unicode || ""));
+    }
+
+    function insertChatEmoji(emoji) {
+      if (!emoji) return;
+      const input = document.getElementById("message-input"); input.value += emoji; input.focus(); handleTypingInput();
     }
     initMediaPickers();
 
@@ -2239,47 +2285,21 @@
         await startDirectCall(currentRoom.peerUid, currentRoom.title, mode);
         return;
       }
-      try {
-        await setupLocalMedia(mode);
-        showCallStage(`${currentRoom?.title || "Room"} (${mode})`);
-      } catch (e) {
-        showToast(e.message || "Media error");
-      }
+      showToast("Səsli və görüntülü zəng hazırda şəxsi söhbətdə işləyir. Şəxsi söhbət açıb zəng edin.");
     };
 
     async function startDirectCall(targetUid, targetName, mode) {
       try {
-        await setupLocalMedia(mode);
         const callRef = await addDoc(collection(db, "calls"), {
           callerId: currentUserData.uid,
           callerName: currentUserData.username,
           calleeId: targetUid,
           calleeName: targetName,
           mode,
-          status: "ringing",
+          status: "preparing",
           createdAt: Date.now()
         });
-        activeCallDocId = callRef.id;
-        peerConnection = createPeerConnection(activeCallDocId, true, mode);
-
-        const offer = await peerConnection.createOffer();
-        await peerConnection.setLocalDescription(offer);
-        await updateDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } });
-
-        showCallStage(`${targetName} (${mode})`);
-
-        unsubscribeCallDoc = onSnapshot(callRef, async (snap) => {
-          const data = snap.data();
-          if (!data) return;
-          if (data.answer && peerConnection && !peerConnection.currentRemoteDescription) {
-            await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-            await flushPendingRemoteCandidates(peerConnection);
-            document.getElementById("call-status-label").textContent = `${targetName} • Bağlanır…`;
-          }
-          if (data.status === "ended" || data.status === "declined") {
-            cleanupCallUIOnly();
-          }
-        });
+        window.location.href = `call.html?callId=${encodeURIComponent(callRef.id)}&role=caller&mode=${encodeURIComponent(mode)}`;
       } catch (e) {
         showToast(e.message || "Call error");
         cleanupCallUIOnly();
@@ -2291,32 +2311,7 @@
       const callObj = incomingCallData;
       document.getElementById("incoming-call-banner").classList.add("hidden");
       document.getElementById("incoming-call-banner").classList.remove("flex");
-
-      try {
-        activeCallDocId = callObj.id;
-        await setupLocalMedia(callObj.mode || "voice");
-        peerConnection = createPeerConnection(activeCallDocId, false, callObj.mode || "voice");
-
-        const callRef = doc(db, "calls", activeCallDocId);
-        await peerConnection.setRemoteDescription(new RTCSessionDescription(callObj.offer));
-        await flushPendingRemoteCandidates(peerConnection);
-        const answer = await peerConnection.createAnswer();
-        await peerConnection.setLocalDescription(answer);
-        await updateDoc(callRef, {
-          answer: { type: answer.type, sdp: answer.sdp },
-          status: "connected"
-        });
-
-        showCallStage(`${callObj.callerName} • Live`);
-
-        unsubscribeCallDoc = onSnapshot(callRef, (snap) => {
-          const d = snap.data();
-          if (!d || d.status === "ended") cleanupCallUIOnly();
-        });
-      } catch (e) {
-        showToast(e.message || "Error");
-        cleanupCallUIOnly();
-      }
+      window.location.href = `call.html?callId=${encodeURIComponent(callObj.id)}&role=callee`;
     };
 
     window.declineIncomingCall = async () => {
@@ -3385,10 +3380,33 @@
 
           row.appendChild(bubble);
 
+          const reactionEntries = Object.entries(m.reactions || {}).map(([emoji, members]) => {
+            const uids = Array.isArray(members) ? members : members && typeof members === "object" ? Object.entries(members).filter(([, active]) => active).map(([uid]) => uid) : [];
+            return { emoji, uids };
+          }).filter((item) => item.uids.length);
+          if (reactionEntries.length) {
+            const reactionBar = document.createElement("div");
+            reactionBar.className = "flex flex-wrap gap-1 mt-1 px-1";
+            reactionEntries.forEach(({ emoji, uids }) => {
+              const chip = document.createElement("button"); chip.type = "button";
+              chip.className = `reaction-chip inline-flex items-center gap-1 px-2 rounded-full border text-xs ${uids.includes(currentUserData.uid) ? "bg-app-accent-soft border-indigo-400/50" : "bg-app-card border-app"}`;
+              chip.textContent = `${emoji} ${uids.length}`; chip.title = "Reaksiyanı əlavə et və ya götür";
+              chip.onclick = () => void window.toggleMessageReaction(currentRoom.id, docSnap.id, emoji);
+              reactionBar.appendChild(chip);
+            });
+            row.appendChild(reactionBar);
+          }
+
           const footer = document.createElement("div");
           footer.className = "flex items-center gap-2 mt-1 px-1 text-[10px] text-app-muted";
           const time = document.createElement("span");
           time.textContent = timeStr;
+          const reactionWrap = document.createElement("div"); reactionWrap.className = "relative flex items-center";
+          const reactionToggle = document.createElement("button"); reactionToggle.type = "button"; reactionToggle.className = "px-1.5 py-0.5 rounded-md text-app-muted hover:text-app-accent hover:bg-app-elevated transition"; reactionToggle.textContent = "☺"; reactionToggle.title = "Reaksiya əlavə et"; reactionToggle.setAttribute("aria-label", "Mesaja reaksiya əlavə et");
+          const reactionPicker = document.createElement("div"); reactionPicker.id = `reaction-picker-${docSnap.id}`; reactionPicker.className = "reaction-picker hidden absolute bottom-full left-0 z-20 mb-1 p-1.5 rounded-xl bg-app-card border border-app shadow-xl items-center gap-1";
+          ["👍","❤️","😂","😮","😢","🙏","🎉","🔥","🥰"].forEach((emoji) => { const option = document.createElement("button"); option.type = "button"; option.className = "rounded-lg hover:bg-app-elevated text-lg"; option.textContent = emoji; option.title = `${emoji} reaksiyası`; option.onclick = () => { reactionPicker.classList.add("hidden"); void window.toggleMessageReaction(currentRoom.id, docSnap.id, emoji); }; reactionPicker.appendChild(option); });
+          reactionToggle.onclick = () => { reactionPicker.classList.toggle("hidden"); reactionPicker.classList.toggle("flex", !reactionPicker.classList.contains("hidden")); };
+          reactionWrap.append(reactionToggle, reactionPicker);
           const replyButton = document.createElement("button");
           replyButton.type = "button";
           replyButton.className = "px-1.5 py-0.5 rounded-md text-app-muted hover:text-app-accent hover:bg-app-elevated transition sm:opacity-0 sm:group-hover:opacity-100";
@@ -3399,7 +3417,7 @@
             const preview = m.type === "audio" ? "Səsli mesaj" : m.type === "image" ? "Şəkil" : m.type === "video" ? `Video: ${m.text || "Video"}` : m.type === "sticker" ? `Stiker: ${m.text || ""}` : String(m.text || "");
             window.startReplyToMessage(docSnap.id, m.senderName || (isMe ? currentUserData.username : "İstifadəçi"), preview.slice(0, 120));
           };
-          footer.append(time, replyButton);
+          footer.append(time, reactionWrap, replyButton);
           row.appendChild(footer);
 
           box.appendChild(row);
@@ -3443,6 +3461,51 @@
         document.getElementById("stickers-grid").classList.add("hidden");
         document.getElementById("tab-emojis").className = "px-3 py-1 rounded-lg bg-app-accent text-white text-xs font-semibold";
         document.getElementById("tab-stickers").className = "px-3 py-1 rounded-lg bg-app-input text-app-muted text-xs font-semibold";
+      }
+    };
+
+    window.toggleAttachmentMenu = (force) => {
+      const menu = document.getElementById("attachment-menu");
+      const show = typeof force === "boolean" ? force : menu.classList.contains("hidden");
+      menu.classList.toggle("hidden", !show);
+      document.getElementById("attachment-open-btn").setAttribute("aria-expanded", String(show));
+    };
+
+    window.toggleEmojiFallback = () => {
+      const fallback = document.getElementById("emoji-picker-fallback"); const picker = document.getElementById("all-emojis"); const button = document.getElementById("emoji-fallback-toggle");
+      const showFallback = fallback.classList.contains("hidden");
+      fallback.classList.toggle("hidden", !showFallback); picker?.classList.toggle("hidden", showFallback);
+      button.textContent = showFallback ? "Tam emoji seçicisi" : "Ehtiyat emoji siyahısı";
+    };
+
+    window.toggleMessageReaction = async (roomId, messageId, emoji) => {
+      if (!currentUserData?.uid || !roomId || !messageId || !emoji) return;
+      const messageRef = doc(db, "chats", roomId, "messages", messageId);
+      try {
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(messageRef);
+          if (!snap.exists()) throw new Error("Mesaj tapılmadı.");
+          const oldReactions = snap.data().reactions && typeof snap.data().reactions === "object" ? snap.data().reactions : {};
+          const nextReactions = {};
+          let clickedUsers = [];
+          Object.entries(oldReactions).forEach(([symbol, members]) => {
+            const users = Array.isArray(members)
+              ? members.filter((uid) => typeof uid === "string")
+              : members && typeof members === "object"
+                ? Object.entries(members).filter(([, active]) => active).map(([uid]) => uid)
+                : [];
+            if (symbol === emoji) clickedUsers = users;
+            else if (users.length) nextReactions[symbol] = users;
+          });
+          const updatedUsers = clickedUsers.includes(currentUserData.uid)
+            ? clickedUsers.filter((uid) => uid !== currentUserData.uid)
+            : [...clickedUsers, currentUserData.uid];
+          if (updatedUsers.length) nextReactions[emoji] = updatedUsers;
+          transaction.update(messageRef, { reactions: nextReactions });
+        });
+      } catch (error) {
+        console.error("Message reaction update failed", error);
+        showToast("Reaksiya saxlanmadı. Firestore mesaj icazələrini yoxlayın.");
       }
     };
 
@@ -3714,9 +3777,14 @@
         const mimeType = typeof MediaRecorder.isTypeSupported === "function"
           ? ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type))
           : "";
-        const options = { audioBitsPerSecond: 48000 };
+        const options = { audioBitsPerSecond: 24000 };
         if (mimeType) options.mimeType = mimeType;
-        const recorder = new MediaRecorder(stream, options);
+        let recorder;
+        try { recorder = mimeType ? new MediaRecorder(stream, options) : new MediaRecorder(stream, { audioBitsPerSecond: 24000 }); }
+        catch (preferredError) {
+          try { recorder = new MediaRecorder(stream); }
+          catch { throw preferredError; }
+        }
         voiceNoteRecorder = recorder;
         recorder.ondataavailable = (event) => { if (event.data?.size) voiceNoteChunks.push(event.data); };
         recorder.onerror = (event) => {
@@ -3743,6 +3811,7 @@
           voicePointerActive = false;
           voicePointerId = null;
           if (discardVoiceNote || !chunks.length) {
+            if (!discardVoiceNote && !chunks.length) showToast("Səs yazısı boş alındı. Mikrofon icazəsini və brauzer dəstəyini yoxlayın.");
             discardVoiceNote = false;
             clearVoiceNotePreview();
             return;
