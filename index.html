@@ -34,7 +34,7 @@
           </nav>
 
           <div class="flex items-center gap-2.5">
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h0" class="px-4 py-2 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-xs sm:text-sm font-semibold transition" data-i18n="login">
+            <button type="button" onclick="window.location.assign('chat.html')" class="px-4 py-2 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-xs sm:text-sm font-semibold transition" data-i18n="login">
               Daxil ol
             </button>
           </div>
@@ -58,10 +58,10 @@
             </p>
 
             <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-              <button type="button" data-hexachat-event="click" data-hexachat-handler="h1" class="px-6 py-3.5 rounded-2xl bg-app-accent text-white text-sm font-bold shadow-lg shadow-indigo-500/25 transition" data-i18n="createAccountCta">
+              <button type="button" onclick="window.location.assign('chat.html?mode=signup')" class="px-6 py-3.5 rounded-2xl bg-app-accent text-white text-sm font-bold shadow-lg shadow-indigo-500/25 transition" data-i18n="createAccountCta">
                 Hesap Oluştur
               </button>
-              <button type="button" data-hexachat-event="click" data-hexachat-handler="h0" class="px-6 py-3.5 rounded-2xl bg-app-card hover:bg-app-elevated border border-app text-sm font-semibold transition" data-i18n="login">
+              <button type="button" onclick="window.location.assign('chat.html')" class="px-6 py-3.5 rounded-2xl bg-app-card hover:bg-app-elevated border border-app text-sm font-semibold transition" data-i18n="login">
                 Daxil ol
               </button>
             </div>
@@ -146,7 +146,7 @@
   <!-- ==================== GİRİŞ / QEYDİYYAT MODALI ==================== -->
   <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 relative">
-      <button type="button" data-hexachat-event="click" data-hexachat-handler="h2" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-app-input text-app-muted hover:text-app-main flex items-center justify-center">✕</button>
+      <button type="button" onclick="closeModal('auth-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-app-input text-app-muted hover:text-app-main flex items-center justify-center">✕</button>
 
       <div class="text-center space-y-1.5">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white font-extrabold text-xl shadow-lg">H</div>
@@ -155,11 +155,11 @@
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-app-input border border-app">
-        <button type="button" id="tab-login" data-hexachat-event="click" data-hexachat-handler="h3" class="py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition" data-i18n="login">Daxil ol</button>
-        <button type="button" id="tab-signup" data-hexachat-event="click" data-hexachat-handler="h4" class="py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition" data-i18n="signup">Qeydiyyat</button>
+        <button type="button" id="tab-login" onclick="window.location.assign('chat.html')" class="py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition" data-i18n="login">Daxil ol</button>
+        <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition" data-i18n="signup">Qeydiyyat</button>
       </div>
 
-      <form id="auth-form" data-hexachat-event="submit" data-hexachat-handler="h5" class="space-y-3.5">
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
         <div id="username-wrapper" class="hidden">
           <label class="block text-xs font-medium text-app-muted mb-1" data-i18n="displayName">Görünən Ad</label>
           <input id="auth-username" type="text" placeholder="HexaUser" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500" />
@@ -186,7 +186,7 @@
     <div id="left-navigation-cluster" class="flex h-full w-full md:w-auto shrink-0">
       <!-- 1. SOL SERVER / TOPLULUQ ZOLAĞI -->
       <aside class="w-[68px] bg-app-rail border-r border-app flex flex-col items-center py-3 gap-2.5 shrink-0 select-none">
-        <button type="button" id="rail-dm-btn" data-hexachat-event="click" data-hexachat-handler="h6" title="HexaChat" class="server-pill active-rail relative w-12 h-12 rounded-3xl bg-app-accent text-white flex items-center justify-center shadow-md shrink-0">
+        <button type="button" id="rail-dm-btn" onclick="switchRailMode('dm')" title="HexaChat" class="server-pill active-rail relative w-12 h-12 rounded-3xl bg-app-accent text-white flex items-center justify-center shadow-md shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
           </svg>
@@ -196,11 +196,11 @@
         <div class="w-7 h-[2px] rounded-full bg-app-elevated my-0.5 shrink-0"></div>
         <div id="servers-rail-list" class="flex-1 w-full flex flex-col items-center gap-2.5 overflow-y-auto px-1"></div>
 
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h7" title="Sunucu / Topluluk" class="server-pill w-11 h-11 rounded-3xl hover:rounded-2xl bg-app-card hover:bg-emerald-500 text-emerald-400 hover:text-white border border-app flex items-center justify-center transition shrink-0">
+        <button type="button" onclick="openCreateHubModal()" title="Sunucu / Topluluk" class="server-pill w-11 h-11 rounded-3xl hover:rounded-2xl bg-app-card hover:bg-emerald-500 text-emerald-400 hover:text-white border border-app flex items-center justify-center transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
         </button>
 
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h8" title="Topluluqlar" class="server-pill w-11 h-11 rounded-3xl hover:rounded-2xl bg-app-card hover:bg-indigo-500 text-indigo-400 hover:text-white border border-app flex items-center justify-center transition shrink-0">
+        <button type="button" onclick="openCommunityExplorer()" title="Topluluqlar" class="server-pill w-11 h-11 rounded-3xl hover:rounded-2xl bg-app-card hover:bg-indigo-500 text-indigo-400 hover:text-white border border-app flex items-center justify-center transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9" /></svg>
         </button>
       </aside>
@@ -208,7 +208,7 @@
       <!-- 2. YAN PANEL -->
       <aside class="flex-1 md:w-80 bg-app-sidebar border-r border-app flex flex-col h-full min-w-0">
         <div class="p-3.5 border-b border-app flex items-center justify-between gap-2">
-          <button type="button" data-hexachat-event="click" data-hexachat-handler="h9" class="flex items-center gap-2.5 min-w-0 text-left group">
+          <button type="button" onclick="openProfileView(currentUserData?.uid)" class="flex items-center gap-2.5 min-w-0 text-left group">
             <div class="relative shrink-0">
               <img id="my-avatar-img" src="" alt="" class="w-10 h-10 rounded-full object-cover border border-app hidden" />
               <div id="my-avatar-fallback" class="w-10 h-10 rounded-full bg-app-accent text-white font-bold flex items-center justify-center text-sm">?</div>
@@ -219,14 +219,14 @@
                 <span id="my-username" class="font-bold text-sm truncate group-hover:text-app-accent transition">...</span>
                 <span id="my-nickname-badge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-app-accent-soft text-app-accent font-medium truncate"></span>
               </div>
-              <button type="button" data-hexachat-event="click" data-hexachat-handler="h10" class="text-[11px] font-mono text-app-accent hover:underline flex items-center gap-1">
+              <button type="button" onclick="event.stopPropagation(); copyMyID()" class="text-[11px] font-mono text-app-accent hover:underline flex items-center gap-1">
                 <span id="my-custom-id">#000000</span>
               </button>
             </div>
           </button>
 
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h11" title="Ayarlar" class="p-2 rounded-xl hover:bg-app-elevated text-app-muted hover:text-app-main transition">
+            <button type="button" onclick="openSettings('profile')" title="Ayarlar" class="p-2 rounded-xl hover:bg-app-elevated text-app-muted hover:text-app-main transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -239,10 +239,10 @@
           <div class="px-3.5 pt-3 pb-2 border-b border-app/60">
             <div class="flex items-center justify-between mb-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-app-muted" data-i18n="stories24h">Statuslar (24s)</span>
-              <button type="button" data-hexachat-event="click" data-hexachat-handler="h12" class="text-[11px] font-semibold text-app-accent hover:underline" data-i18n="share">Paylaş</button>
+              <button type="button" onclick="openStatusCreator()" class="text-[11px] font-semibold text-app-accent hover:underline" data-i18n="share">Paylaş</button>
             </div>
             <div id="stories-bar" class="flex items-center gap-3 overflow-x-auto pb-1">
-              <button type="button" data-hexachat-event="click" data-hexachat-handler="h12" class="flex flex-col items-center gap-1 shrink-0 group">
+              <button type="button" onclick="openStatusCreator()" class="flex flex-col items-center gap-1 shrink-0 group">
                 <div class="w-12 h-12 rounded-full border-2 border-dashed border-indigo-400/70 bg-app-elevated/60 flex items-center justify-center text-app-accent group-hover:scale-105 transition">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
                 </div>
@@ -252,15 +252,15 @@
           </div>
 
           <div class="p-3 border-b border-app/60 space-y-2">
-            <form data-hexachat-event="submit" data-hexachat-handler="h13" class="flex gap-1.5">
+            <form onsubmit="searchUserByID(event)" class="flex gap-1.5">
               <input id="search-id-input" type="text" placeholder="#A9K42P" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-app-input border border-app text-xs font-mono focus:outline-none focus:border-indigo-500" />
               <button type="submit" class="px-3 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold shrink-0 transition" data-i18n="find">+ Tap</button>
             </form>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-hexachat-event="click" data-hexachat-handler="h14" class="py-1.5 px-2 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+              <button type="button" onclick="openCreateGroupModal()" class="py-1.5 px-2 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-[11px] font-semibold flex items-center justify-center gap-1 transition">
                 <span data-i18n="createGroup">Qrup Yarat</span>
               </button>
-              <button type="button" data-hexachat-event="click" data-hexachat-handler="h7" class="py-1.5 px-2 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+              <button type="button" onclick="openCreateHubModal()" class="py-1.5 px-2 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-[11px] font-semibold flex items-center justify-center gap-1 transition">
                 <span data-i18n="serverCommunity">Sunucu / Topluluq</span>
               </button>
             </div>
@@ -289,12 +289,12 @@
           <div class="p-3.5 border-b border-app bg-app-card/40">
             <div class="flex items-center justify-between gap-2">
               <span id="active-server-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-app-accent-soft text-app-accent">SRV</span>
-              <button type="button" data-hexachat-event="click" data-hexachat-handler="h15" class="text-[11px] font-mono text-app-accent hover:underline" title="Kod">
+              <button type="button" onclick="copyServerCode()" class="text-[11px] font-mono text-app-accent hover:underline" title="Kod">
                 <span id="active-server-code">CODE</span>
               </button>
             </div>
             <p id="active-server-desc" class="text-xs text-app-muted mt-1.5 line-clamp-2"></p>
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h16" class="mt-2.5 w-full py-1.5 px-3 rounded-xl bg-app-accent text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <button type="button" onclick="openDiscordHubModal()" class="mt-2.5 w-full py-1.5 px-3 rounded-xl bg-app-accent text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
               <span>⚙</span>
               <span data-i18n="groupSettings">Ayarlar</span>
             </button>
@@ -302,7 +302,7 @@
 
           <div class="px-3 pt-3 pb-1 flex items-center justify-between">
             <span class="text-[11px] font-bold uppercase tracking-wider text-app-muted" data-i18n="textChannels">Mətn Kanalları</span>
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h17" class="text-app-accent hover:text-indigo-400 text-sm font-bold" title="Yeni Kanal">+</button>
+            <button type="button" onclick="openAddChannelModal()" class="text-app-accent hover:text-indigo-400 text-sm font-bold" title="Yeni Kanal">+</button>
           </div>
           <div id="server-channels-list" class="px-2 space-y-1 mb-3"></div>
 
@@ -311,7 +311,7 @@
               <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400" data-i18n="voiceRoom">Canlı Səs & Ekran Yayımı</span>
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             </div>
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h18" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <button type="button" onclick="startRoomCall('voice')" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
               <span>🎙</span>
               <span data-i18n="voiceChannel">Səsli Kanal</span>
             </button>
@@ -331,8 +331,8 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" data-hexachat-event="click" data-hexachat-handler="h19" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold shadow transition" data-i18n="acceptCall">Cavabla</button>
-          <button type="button" data-hexachat-event="click" data-hexachat-handler="h20" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow transition" data-i18n="declineCall">Rədd et</button>
+          <button type="button" onclick="acceptIncomingCall()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold shadow transition" data-i18n="acceptCall">Cavabla</button>
+          <button type="button" onclick="declineIncomingCall()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow transition" data-i18n="declineCall">Rədd et</button>
         </div>
       </div>
 
@@ -344,15 +344,15 @@
             <span id="call-timer" class="text-xs font-mono text-app-muted">00:00</span>
           </div>
           <div class="flex items-center gap-1.5 sm:gap-2">
-            <button type="button" id="toggle-mic-btn" data-hexachat-event="click" data-hexachat-handler="h21" class="px-3 py-1.5 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" id="toggle-mic-btn" onclick="toggleCallMic()" class="px-3 py-1.5 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-xs font-semibold flex items-center gap-1.5">
               <span>🎙</span>
               <span class="hidden sm:inline" data-i18n="mic">Mikrofon</span>
             </button>
-            <button type="button" id="toggle-screen-btn" data-hexachat-event="click" data-hexachat-handler="h22" class="px-3 py-1.5 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" id="toggle-screen-btn" onclick="toggleScreenShare()" class="px-3 py-1.5 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-xs font-semibold flex items-center gap-1.5">
               <span>🖥</span>
               <span id="screen-btn-label" class="hidden sm:inline" data-i18n="screenShare">Ekran</span>
             </button>
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h23" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+            <button type="button" onclick="endActiveCall()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shadow">
               <span>☎</span>
               <span data-i18n="hangup">Bitir</span>
             </button>
@@ -385,7 +385,7 @@
       <div id="active-chat-container" class="hidden flex-1 flex flex-col h-full min-h-0">
         <header class="h-16 px-3 sm:px-5 bg-app-sidebar/90 backdrop-blur-md border-b border-app flex items-center justify-between gap-2 shrink-0 z-10">
           <div class="flex items-center gap-2.5 min-w-0">
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h24" class="md:hidden p-2 -ml-1 rounded-xl hover:bg-app-elevated text-app-muted hover:text-app-main">
+            <button type="button" onclick="closeMobileChat()" class="md:hidden p-2 -ml-1 rounded-xl hover:bg-app-elevated text-app-muted hover:text-app-main">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
             </button>
 
@@ -396,7 +396,7 @@
             </div>
 
             <div class="min-w-0">
-              <button type="button" data-hexachat-event="click" data-hexachat-handler="h25" class="font-bold text-sm sm:text-base truncate block text-left hover:text-app-accent transition">
+              <button type="button" onclick="handleHeaderTitleClick()" class="font-bold text-sm sm:text-base truncate block text-left hover:text-app-accent transition">
                 <span id="peer-username">...</span>
               </button>
               <div class="flex items-center gap-1.5 text-[11px] text-app-muted">
@@ -407,19 +407,19 @@
           </div>
 
           <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h26" title="Kod" class="px-2.5 py-1.5 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-[11px] font-mono text-app-accent font-semibold hidden sm:inline-flex items-center gap-1">
+            <button type="button" onclick="copyActiveRoomCode()" title="Kod" class="px-2.5 py-1.5 rounded-xl bg-app-elevated hover:bg-app-card border border-app text-[11px] font-mono text-app-accent font-semibold hidden sm:inline-flex items-center gap-1">
               <span data-i18n="copyCode">Kod</span>
             </button>
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h18" title="Səsli" class="p-2 rounded-xl hover:bg-app-elevated text-app-muted hover:text-emerald-400 transition">
+            <button type="button" onclick="startRoomCall('voice')" title="Səsli" class="p-2 rounded-xl hover:bg-app-elevated text-app-muted hover:text-emerald-400 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
             </button>
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h27" title="Video" class="p-2 rounded-xl hover:bg-app-elevated text-app-muted hover:text-indigo-400 transition">
+            <button type="button" onclick="startRoomCall('video')" title="Video" class="p-2 rounded-xl hover:bg-app-elevated text-app-muted hover:text-indigo-400 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
             </button>
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h22" title="Ekran" class="p-2 rounded-xl hover:bg-app-elevated text-app-muted hover:text-amber-400 transition">
+            <button type="button" onclick="toggleScreenShare()" title="Ekran" class="p-2 rounded-xl hover:bg-app-elevated text-app-muted hover:text-amber-400 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
             </button>
-            <button type="button" id="group-settings-btn" data-hexachat-event="click" data-hexachat-handler="h16" title="Ayarlar" class="hidden p-2 rounded-xl hover:bg-app-elevated text-app-muted hover:text-app-main transition">
+            <button type="button" id="group-settings-btn" onclick="openDiscordHubModal()" title="Ayarlar" class="hidden p-2 rounded-xl hover:bg-app-elevated text-app-muted hover:text-app-main transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
             </button>
           </div>
@@ -430,8 +430,8 @@
         <div id="typing-indicator-bar" class="hidden px-4 sm:px-6 py-1 text-[11px] text-app-accent font-medium flex items-center gap-2 bg-app-chat/90">
           <span class="flex gap-1">
             <span class="w-1.5 h-1.5 rounded-full bg-app-accent animate-bounce"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-app-accent animate-bounce typing-dot-delay-150"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-app-accent animate-bounce typing-dot-delay-300"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-app-accent animate-bounce" style="animation-delay:0.15s"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-app-accent animate-bounce" style="animation-delay:0.3s"></span>
           </span>
           <span id="typing-indicator-text">...</span>
         </div>
@@ -441,7 +441,7 @@
             <span class="text-app-accent font-semibold" data-i18n="replyingTo">Cavablanır: </span>
             <span id="reply-preview-text" class="text-app-muted"></span>
           </div>
-          <button type="button" data-hexachat-event="click" data-hexachat-handler="h28" class="text-app-muted hover:text-app-main font-bold">✕</button>
+          <button type="button" onclick="clearReply()" class="text-app-muted hover:text-app-main font-bold">✕</button>
         </div>
 
         <div id="voice-recording-bar" class="hidden px-4 py-2.5 bg-rose-500/15 border-t border-rose-500/30 items-center justify-between gap-3 text-xs">
@@ -451,39 +451,39 @@
             <span id="voice-rec-timer" class="font-mono">00:00</span>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h29" class="px-3 py-1 rounded-xl bg-app-card border border-app text-app-muted hover:text-app-main font-semibold" data-i18n="cancel">Ləğv et</button>
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h30" class="px-3.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold" data-i18n="sendVoice">Göndər</button>
+            <button type="button" onclick="cancelVoiceRecording()" class="px-3 py-1 rounded-xl bg-app-card border border-app text-app-muted hover:text-app-main font-semibold" data-i18n="cancel">Ləğv et</button>
+            <button type="button" onclick="stopAndSendVoiceNote()" class="px-3.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold" data-i18n="sendVoice">Göndər</button>
           </div>
         </div>
 
         <div id="sticker-emoji-panel" class="hidden bg-app-sidebar border-t border-app p-3 max-h-60 overflow-y-auto">
           <div class="flex items-center gap-2 mb-2.5">
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h31" id="tab-stickers" class="px-3 py-1 rounded-lg bg-app-accent text-white text-xs font-semibold" data-i18n="stickers">Stikerlər</button>
-            <button type="button" data-hexachat-event="click" data-hexachat-handler="h32" id="tab-emojis" class="px-3 py-1 rounded-lg bg-app-input text-app-muted text-xs font-semibold" data-i18n="emojis">Emojilər</button>
+            <button type="button" onclick="switchMediaPickerTab('stickers')" id="tab-stickers" class="px-3 py-1 rounded-lg bg-app-accent text-white text-xs font-semibold" data-i18n="stickers">Stikerlər</button>
+            <button type="button" onclick="switchMediaPickerTab('emojis')" id="tab-emojis" class="px-3 py-1 rounded-lg bg-app-input text-app-muted text-xs font-semibold" data-i18n="emojis">Emojilər</button>
           </div>
           <div id="stickers-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
           <div id="emojis-grid" class="hidden grid-cols-8 sm:grid-cols-12 gap-1.5 text-xl text-center"></div>
         </div>
 
-        <form data-hexachat-event="submit" data-hexachat-handler="h33" class="p-2.5 sm:p-3.5 bg-app-sidebar border-t border-app flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button type="button" data-hexachat-event="click" data-hexachat-handler="h34" title="Stiker & Emoji" class="p-2.5 rounded-xl hover:bg-app-elevated text-app-muted hover:text-amber-400 transition shrink-0">
+        <form onsubmit="sendMessage(event)" class="p-2.5 sm:p-3.5 bg-app-sidebar border-t border-app flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" onclick="toggleStickerPanel()" title="Stiker & Emoji" class="p-2.5 rounded-xl hover:bg-app-elevated text-app-muted hover:text-amber-400 transition shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           </button>
 
           <label title="Şəkil" class="p-2.5 rounded-xl hover:bg-app-elevated text-app-muted hover:text-indigo-400 transition cursor-pointer shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-            <input type="file" accept="image/*" data-hexachat-event="change" data-hexachat-handler="h35" class="hidden" />
+            <input type="file" accept="image/*" onchange="handleSendImage(event)" class="hidden" />
           </label>
 
-          <button type="button" data-hexachat-event="click" data-hexachat-handler="h36" title="Video" class="p-2.5 rounded-xl hover:bg-app-elevated text-app-muted hover:text-pink-400 transition shrink-0">
+          <button type="button" onclick="openVideoModal()" title="Video" class="p-2.5 rounded-xl hover:bg-app-elevated text-app-muted hover:text-pink-400 transition shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
           </button>
 
-          <button type="button" id="voice-rec-btn" data-hexachat-event="click" data-hexachat-handler="h37" title="Səsli Mesaj" class="p-2.5 rounded-xl hover:bg-app-elevated text-app-muted hover:text-emerald-400 transition shrink-0">
+          <button type="button" id="voice-rec-btn" onclick="toggleVoiceNoteRecording()" title="Səsli Mesaj" class="p-2.5 rounded-xl hover:bg-app-elevated text-app-muted hover:text-emerald-400 transition shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" /></svg>
           </button>
 
-          <input id="message-input" type="text" autocomplete="off" data-hexachat-event="input" data-hexachat-handler="h38" placeholder="HexaChat..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500" />
+          <input id="message-input" type="text" autocomplete="off" oninput="handleTypingInput()" placeholder="HexaChat..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500" />
 
           <button type="submit" class="px-4 py-2.5 rounded-2xl bg-app-accent text-white font-semibold text-sm shadow-md shadow-indigo-500/20 flex items-center gap-1.5 shrink-0 transition">
             <span class="hidden sm:inline" data-i18n="send">Göndər</span>
@@ -498,7 +498,7 @@
   <div id="profile-view-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl overflow-hidden shadow-2xl relative">
       <div class="h-24 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500"></div>
-      <button type="button" data-hexachat-event="click" data-hexachat-handler="h39" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center">✕</button>
+      <button type="button" onclick="closeModal('profile-view-modal')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center">✕</button>
       <div class="px-6 pb-6 -mt-10 space-y-4">
         <div class="flex items-end justify-between gap-3">
           <div class="relative">
@@ -541,14 +541,14 @@
     <div class="w-full max-w-3xl bg-app-card border border-app rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-app pb-3">
         <h3 class="font-bold text-base sm:text-lg" data-i18n="generalSettings">Ümumi Ayarlar & Profil</h3>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h40" class="text-app-muted hover:text-app-main">✕</button>
+        <button type="button" onclick="closeModal('settings-modal')" class="text-app-muted hover:text-app-main">✕</button>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-4 flex-1 min-h-0 overflow-hidden">
         <div class="sm:w-48 flex sm:flex-col gap-1 overflow-x-auto shrink-0 border-b sm:border-b-0 sm:border-r border-app pb-2 sm:pb-0 sm:pr-3">
-          <button type="button" data-stab="profile" data-hexachat-event="click" data-hexachat-handler="h41" class="px-3 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold text-left whitespace-nowrap" data-i18n="profileTab">Profil & Xitab</button>
-          <button type="button" data-stab="general45" data-hexachat-event="click" data-hexachat-handler="h42" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="settings45Tab">46 Ümumi Ayar</button>
-          <button type="button" data-stab="appearance" data-hexachat-event="click" data-hexachat-handler="h43" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="appearanceTab">Dil & Tema</button>
+          <button type="button" data-stab="profile" onclick="switchSettingsTab('profile')" class="px-3 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold text-left whitespace-nowrap" data-i18n="profileTab">Profil & Xitab</button>
+          <button type="button" data-stab="general45" onclick="switchSettingsTab('general45')" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="settings45Tab">46 Ümumi Ayar</button>
+          <button type="button" data-stab="appearance" onclick="switchSettingsTab('appearance')" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="appearanceTab">Dil & Tema</button>
         </div>
 
         <div class="flex-1 overflow-y-auto pr-1 space-y-4">
@@ -559,9 +559,9 @@
               <div class="flex flex-wrap gap-2">
                 <label class="px-3 py-1.5 rounded-xl bg-app-elevated hover:bg-app-input border border-app text-xs font-semibold cursor-pointer">
                   <span data-i18n="choosePhoto">Şəkil Seç</span>
-                  <input type="file" accept="image/*" data-hexachat-event="change" data-hexachat-handler="h44" class="hidden" />
+                  <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
                 </label>
-                <button type="button" data-hexachat-event="click" data-hexachat-handler="h45" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-semibold" data-i18n="removePhoto">Sil</button>
+                <button type="button" onclick="removeAvatar()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-semibold" data-i18n="removePhoto">Sil</button>
               </div>
             </div>
 
@@ -604,7 +604,7 @@
           <div id="stab-appearance" class="hidden space-y-4">
             <div>
               <label class="block text-xs text-app-muted mb-1" data-i18n="language">Dil</label>
-              <select id="language-select" data-hexachat-event="change" data-hexachat-handler="h46" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm">
+              <select id="language-select" onchange="setLanguage(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm">
                 <option value="az">🇦🇿 Azərbaycan dili</option>
                 <option value="tr">🇹🇷 Türkçe</option>
                 <option value="en">🇬🇧 English</option>
@@ -616,10 +616,10 @@
             <div>
               <label class="block text-xs text-app-muted mb-1.5" data-i18n="theme">Tema</label>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button type="button" data-hexachat-event="click" data-hexachat-handler="h47" class="py-2.5 px-3 rounded-xl bg-[#0f172a] text-white border border-slate-700 text-xs font-semibold" data-i18n="themeDark">Tünd</button>
-                <button type="button" data-hexachat-event="click" data-hexachat-handler="h48" class="py-2.5 px-3 rounded-xl bg-white text-slate-900 border border-slate-300 text-xs font-semibold" data-i18n="themeLight">İşıqlı</button>
-                <button type="button" data-hexachat-event="click" data-hexachat-handler="h49" class="py-2.5 px-3 rounded-xl bg-[#181038] text-fuchsia-300 border border-fuchsia-500/40 text-xs font-semibold" data-i18n="themeCyber">Neon</button>
-                <button type="button" data-hexachat-event="click" data-hexachat-handler="h50" class="py-2.5 px-3 rounded-xl bg-[#102b23] text-emerald-300 border border-emerald-500/40 text-xs font-semibold" data-i18n="themeEmerald">Zümrüd</button>
+                <button type="button" onclick="setTheme('dark')" class="py-2.5 px-3 rounded-xl bg-[#0f172a] text-white border border-slate-700 text-xs font-semibold" data-i18n="themeDark">Tünd</button>
+                <button type="button" onclick="setTheme('light')" class="py-2.5 px-3 rounded-xl bg-white text-slate-900 border border-slate-300 text-xs font-semibold" data-i18n="themeLight">İşıqlı</button>
+                <button type="button" onclick="setTheme('cyber')" class="py-2.5 px-3 rounded-xl bg-[#181038] text-fuchsia-300 border border-fuchsia-500/40 text-xs font-semibold" data-i18n="themeCyber">Neon</button>
+                <button type="button" onclick="setTheme('emerald')" class="py-2.5 px-3 rounded-xl bg-[#102b23] text-emerald-300 border border-emerald-500/40 text-xs font-semibold" data-i18n="themeEmerald">Zümrüd</button>
               </div>
             </div>
           </div>
@@ -627,8 +627,8 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-app">
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h51" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold" data-i18n="logout">Çıxış</button>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h52" class="px-5 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold" data-i18n="saveChanges">Yadda Saxla</button>
+        <button type="button" onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold" data-i18n="logout">Çıxış</button>
+        <button type="button" onclick="saveProfileSettings()" class="px-5 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold" data-i18n="saveChanges">Yadda Saxla</button>
       </div>
     </div>
   </div>
@@ -637,7 +637,7 @@
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base" data-i18n="serverCommunity">Sunucu / Topluluk</h3>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h53" class="text-app-muted hover:text-app-main">✕</button>
+        <button type="button" onclick="closeModal('create-hub-modal')" class="text-app-muted hover:text-app-main">✕</button>
       </div>
       <div class="space-y-3">
         <div>
@@ -655,13 +655,13 @@
           <label class="block text-xs text-app-muted mb-1" data-i18n="description">Açıqlama</label>
           <input id="hub-desc-input" type="text" placeholder="HexaChat" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm" />
         </div>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h54" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-xs font-bold" data-i18n="create">Yarat</button>
+        <button type="button" onclick="createServerOrCommunity()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-xs font-bold" data-i18n="create">Yarat</button>
       </div>
       <div class="pt-3 border-t border-app space-y-2">
         <label class="block text-xs text-app-muted" data-i18n="joinByCode">Kod ilə Qoşul</label>
         <div class="flex gap-2">
           <input id="join-server-code-input" type="text" placeholder="SRV-XXXXX" class="flex-1 px-3.5 py-2 rounded-xl bg-app-input border border-app text-xs font-mono uppercase" />
-          <button type="button" data-hexachat-event="click" data-hexachat-handler="h55" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold" data-i18n="join">Qoşul</button>
+          <button type="button" onclick="joinServerByCode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold" data-i18n="join">Qoşul</button>
         </div>
       </div>
     </div>
@@ -674,15 +674,15 @@
           <span id="dhub-badge" class="px-2.5 py-0.5 rounded-lg bg-app-accent-soft text-app-accent text-[11px] font-bold shrink-0">HUB</span>
           <h3 id="dhub-title" class="font-bold text-base sm:text-lg truncate">...</h3>
         </div>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h56" class="text-app-muted hover:text-app-main">✕</button>
+        <button type="button" onclick="closeModal('discord-hub-modal')" class="text-app-muted hover:text-app-main">✕</button>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-4 flex-1 min-h-0 overflow-hidden">
         <div class="sm:w-48 flex sm:flex-col gap-1 overflow-x-auto shrink-0 border-b sm:border-b-0 sm:border-r border-app pb-2 sm:pb-0 sm:pr-3">
-          <button type="button" data-dhub-tab="overview" data-hexachat-event="click" data-hexachat-handler="h57" class="px-3 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold text-left whitespace-nowrap" data-i18n="dhubOverview">Ümumi & Kanallar</button>
-          <button type="button" data-dhub-tab="moderation" data-hexachat-event="click" data-hexachat-handler="h58" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubModeration">Moderasiya</button>
-          <button type="button" data-dhub-tab="community40" data-hexachat-event="click" data-hexachat-handler="h59" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubAdvanced">40 Topluluq Ayarı</button>
-          <button type="button" data-dhub-tab="members" data-hexachat-event="click" data-hexachat-handler="h60" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubMembers">Üzvlər</button>
+          <button type="button" data-dhub-tab="overview" onclick="switchDHubTab('overview')" class="px-3 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold text-left whitespace-nowrap" data-i18n="dhubOverview">Ümumi & Kanallar</button>
+          <button type="button" data-dhub-tab="moderation" onclick="switchDHubTab('moderation')" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubModeration">Moderasiya</button>
+          <button type="button" data-dhub-tab="community40" onclick="switchDHubTab('community40')" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubAdvanced">40 Topluluq Ayarı</button>
+          <button type="button" data-dhub-tab="members" onclick="switchDHubTab('members')" class="px-3 py-2 rounded-xl text-app-muted hover:text-app-main text-xs font-medium text-left whitespace-nowrap" data-i18n="dhubMembers">Üzvlər</button>
         </div>
 
         <div class="flex-1 overflow-y-auto pr-1 space-y-4">
@@ -698,7 +698,7 @@
             <div id="dhub-channels-section" class="space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-app-muted" data-i18n="manageChannels">Kanalları İdarə Et & Sil</span>
-                <button type="button" data-hexachat-event="click" data-hexachat-handler="h17" class="text-xs font-semibold text-app-accent hover:underline">+ <span data-i18n="newChannel">Yeni Kanal</span></button>
+                <button type="button" onclick="openAddChannelModal()" class="text-xs font-semibold text-app-accent hover:underline">+ <span data-i18n="newChannel">Yeni Kanal</span></button>
               </div>
               <div id="dhub-channels-list" class="space-y-1.5"></div>
             </div>
@@ -721,7 +721,7 @@
               <label class="block text-xs text-app-muted" data-i18n="addMemberById">#ID ilə Üzv Əlavə Et</label>
               <div class="flex gap-2">
                 <input id="dhub-member-id-input" type="text" placeholder="#A9K42P" class="flex-1 px-3.5 py-2 rounded-xl bg-app-input border border-app text-xs font-mono" />
-                <button type="button" data-hexachat-event="click" data-hexachat-handler="h61" class="px-4 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold" data-i18n="add">Əlavə et</button>
+                <button type="button" onclick="addMemberFromDHub()" class="px-4 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold" data-i18n="add">Əlavə et</button>
               </div>
             </div>
           </div>
@@ -729,9 +729,9 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-app">
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h62" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold" data-i18n="leaveHub">Tərk Et</button>
+        <button type="button" onclick="leaveCurrentDHub()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold" data-i18n="leaveHub">Tərk Et</button>
         <div class="flex gap-2">
-          <button type="button" data-hexachat-event="click" data-hexachat-handler="h63" class="px-5 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold" data-i18n="saveChanges">Yadda Saxla</button>
+          <button type="button" onclick="saveDiscordHubSettings()" class="px-5 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold" data-i18n="saveChanges">Yadda Saxla</button>
         </div>
       </div>
     </div>
@@ -741,7 +741,7 @@
     <div class="w-full max-w-lg bg-app-card border border-app rounded-3xl p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base" data-i18n="communities">Topluluqlar</h3>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h64" class="text-app-muted hover:text-app-main">✕</button>
+        <button type="button" onclick="closeModal('explorer-modal')" class="text-app-muted hover:text-app-main">✕</button>
       </div>
       <div id="public-communities-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
     </div>
@@ -751,11 +751,11 @@
     <div class="w-full max-w-sm bg-app-card border border-app rounded-3xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base" data-i18n="createGroup">Qrup Yarat</h3>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h65" class="text-app-muted hover:text-app-main">✕</button>
+        <button type="button" onclick="closeModal('create-group-modal')" class="text-app-muted hover:text-app-main">✕</button>
       </div>
       <input id="new-group-name" type="text" placeholder="Qrup adı" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm" />
       <input id="new-group-member-id" type="text" placeholder="#ID" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm font-mono" />
-      <button type="button" data-hexachat-event="click" data-hexachat-handler="h66" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-xs font-bold" data-i18n="create">Yarat</button>
+      <button type="button" onclick="createGroupChat()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-xs font-bold" data-i18n="create">Yarat</button>
     </div>
   </div>
 
@@ -763,10 +763,10 @@
     <div class="w-full max-w-sm bg-app-card border border-app rounded-3xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base" data-i18n="newChannel">Yeni Kanal</h3>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h67" class="text-app-muted hover:text-app-main">✕</button>
+        <button type="button" onclick="closeModal('add-channel-modal')" class="text-app-muted hover:text-app-main">✕</button>
       </div>
       <input id="new-channel-name" type="text" placeholder="kanal-adi" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm font-mono" />
-      <button type="button" data-hexachat-event="click" data-hexachat-handler="h68" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-xs font-bold" data-i18n="create">Yarat</button>
+      <button type="button" onclick="createNewChannel()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-xs font-bold" data-i18n="create">Yarat</button>
     </div>
   </div>
 
@@ -774,10 +774,10 @@
     <div class="w-full max-w-sm bg-app-card border border-app rounded-3xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base" data-i18n="video">Video</h3>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h69" class="text-app-muted hover:text-app-main">✕</button>
+        <button type="button" onclick="closeModal('video-modal')" class="text-app-muted hover:text-app-main">✕</button>
       </div>
       <input id="video-url-input" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm" />
-      <button type="button" data-hexachat-event="click" data-hexachat-handler="h70" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-xs font-bold" data-i18n="send">Göndər</button>
+      <button type="button" onclick="sendVideoLink()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-xs font-bold" data-i18n="send">Göndər</button>
     </div>
   </div>
 
@@ -785,16 +785,16 @@
     <div class="w-full max-w-sm bg-app-card border border-app rounded-3xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base" data-i18n="status">Status</h3>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h71" class="text-app-muted hover:text-app-main">✕</button>
+        <button type="button" onclick="closeModal('status-creator-modal')" class="text-app-muted hover:text-app-main">✕</button>
       </div>
       <textarea id="status-text-input" rows="2" placeholder="..." class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm"></textarea>
       <img id="status-preview-img" src="" class="hidden w-full max-h-44 object-cover rounded-2xl border border-app" />
       <div class="flex items-center justify-between gap-2">
         <label class="px-3 py-2 rounded-xl bg-app-elevated border border-app text-xs font-semibold cursor-pointer">
           <span data-i18n="addPhoto">Şəkil Seç</span>
-          <input type="file" accept="image/*" data-hexachat-event="change" data-hexachat-handler="h72" class="hidden" />
+          <input type="file" accept="image/*" onchange="handleStatusImageSelect(event)" class="hidden" />
         </label>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h73" class="px-5 py-2 rounded-xl bg-app-accent text-white text-xs font-bold" data-i18n="share">Paylaş</button>
+        <button type="button" onclick="publishStatus()" class="px-5 py-2 rounded-xl bg-app-accent text-white text-xs font-bold" data-i18n="share">Paylaş</button>
       </div>
     </div>
   </div>
@@ -806,7 +806,7 @@
           <div id="viewer-status-user" class="font-bold text-sm">...</div>
           <div id="viewer-status-time" class="text-[11px] text-app-muted">...</div>
         </div>
-        <button type="button" data-hexachat-event="click" data-hexachat-handler="h74" class="w-8 h-8 rounded-full bg-app-input flex items-center justify-center">✕</button>
+        <button type="button" onclick="closeModal('status-viewer-modal')" class="w-8 h-8 rounded-full bg-app-input flex items-center justify-center">✕</button>
       </div>
       <img id="viewer-status-img" src="" class="hidden w-full max-h-80 object-contain rounded-2xl bg-black" />
       <p id="viewer-status-text" class="text-sm text-center py-2"></p>

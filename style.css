@@ -1,5 +1,4 @@
-
-    :root, [data-theme="dark"] {
+:root, [data-theme="dark"] {
       --bg-app: #090d18;
       --bg-rail: #060912;
       --bg-sidebar: #10172c;
@@ -132,8 +131,3 @@
       body:not(.mobile-chat-open) #chat-main-pane { display: none; }
       body:not(.mobile-chat-open) #left-navigation-cluster { display: flex; width: 100%; }
     }
-  
-
-/* Typing indicator animation delays (moved from inline HTML styles). */
-.typing-dot-delay-150 { animation-delay: 0.15s; }
-.typing-dot-delay-300 { animation-delay: 0.3s; }

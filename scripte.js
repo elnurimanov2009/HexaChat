@@ -1,5 +1,4 @@
-
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
       signInWithEmailAndPassword, signOut
@@ -11,7 +10,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyBfqw5Z9394hyYwP4vHXuimhrvmtYu4WYc",
+      apiKey: "YOUR_FIREBASE_WEB_API_KEY",
       authDomain: "hexachat-app.firebaseapp.com",
       projectId: "hexachat-app",
       storageBucket: "hexachat-app.appspot.com",
@@ -19,9 +18,13 @@
       appId: "1:100000000000:web:hexachat2026"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const firebaseConfigured =
+      typeof firebaseConfig.apiKey === "string" &&
+      firebaseConfig.apiKey.trim() !== "" &&
+      firebaseConfig.apiKey !== "YOUR_FIREBASE_WEB_API_KEY";
+    const app = firebaseConfigured ? initializeApp(firebaseConfig) : null;
+    const auth = app ? getAuth(app) : null;
+    const db = app ? getFirestore(app) : null;
 
     const TRANSLATIONS = {
       az: {
@@ -648,6 +651,12 @@
 
     window.handleAuthSubmit = async (e) => {
       e.preventDefault();
+      if (!firebaseConfigured) {
+        const errBox = document.getElementById("auth-error");
+        errBox.textContent = "Firebase konfiqurasiyası tamamlanmayıb. scripte.js faylında YOUR_FIREBASE_WEB_API_KEY yerinə Firebase Web API açarını daxil edin.";
+        errBox.classList.remove("hidden");
+        return;
+      }
       requestNotificationPermissionOnce();
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
@@ -688,7 +697,7 @@
       return fallbackProfile;
     }
 
-    onAuthStateChanged(auth, async (user) => {
+    if (auth) onAuthStateChanged(auth, async (user) => {
       if (unsubscribeUserDoc) unsubscribeUserDoc();
       if (unsubscribeIncomingCalls) unsubscribeIncomingCalls();
       stopPresenceHeartbeat();
@@ -1731,7 +1740,7 @@
             vidContainer.className = "w-64 sm:w-72 rounded-xl overflow-hidden bg-black";
             const ytMatch = m.mediaUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
             vidContainer.innerHTML = ytMatch
-              ? `<iframe class="w-full h-40" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allowfullscreen></iframe>`
+          ? `<iframe class="w-full h-40" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allowfullscreen></iframe>`
               : `<video src="${m.mediaUrl}" controls class="w-full max-h-52"></video>`;
             bubble.appendChild(vidContainer);
           } else if (m.type === "sticker") {
@@ -1912,89 +1921,3 @@
       await signOut(auth);
       closeModal("settings-modal");
     };
-
-// HTML event bindings moved here from index.html.
-const __hexachatHandlerMap = {
-  h0: (event) => { window.openAuthModal('login'); },
-  h1: (event) => { window.openAuthModal('signup'); },
-  h2: (event) => { window.closeModal('auth-modal'); },
-  h3: (event) => { window.switchAuthTab('login'); },
-  h4: (event) => { window.switchAuthTab('signup'); },
-  h5: (event) => { window.handleAuthSubmit(event); },
-  h6: (event) => { window.switchRailMode('dm'); },
-  h7: (event) => { window.openCreateHubModal(); },
-  h8: (event) => { window.openCommunityExplorer(); },
-  h9: (event) => { window.openProfileView(currentUserData?.uid); },
-  h10: (event) => { event.stopPropagation(); window.copyMyID(); },
-  h11: (event) => { window.openSettings('profile'); },
-  h12: (event) => { window.openStatusCreator(); },
-  h13: (event) => { window.searchUserByID(event); },
-  h14: (event) => { window.openCreateGroupModal(); },
-  h15: (event) => { window.copyServerCode(); },
-  h16: (event) => { window.openDiscordHubModal(); },
-  h17: (event) => { window.openAddChannelModal(); },
-  h18: (event) => { window.startRoomCall('voice'); },
-  h19: (event) => { window.acceptIncomingCall(); },
-  h20: (event) => { window.declineIncomingCall(); },
-  h21: (event) => { window.toggleCallMic(); },
-  h22: (event) => { window.toggleScreenShare(); },
-  h23: (event) => { window.endActiveCall(); },
-  h24: (event) => { window.closeMobileChat(); },
-  h25: (event) => { window.handleHeaderTitleClick(); },
-  h26: (event) => { window.copyActiveRoomCode(); },
-  h27: (event) => { window.startRoomCall('video'); },
-  h28: (event) => { window.clearReply(); },
-  h29: (event) => { window.cancelVoiceRecording(); },
-  h30: (event) => { window.stopAndSendVoiceNote(); },
-  h31: (event) => { window.switchMediaPickerTab('stickers'); },
-  h32: (event) => { window.switchMediaPickerTab('emojis'); },
-  h33: (event) => { window.sendMessage(event); },
-  h34: (event) => { window.toggleStickerPanel(); },
-  h35: (event) => { window.handleSendImage(event); },
-  h36: (event) => { window.openVideoModal(); },
-  h37: (event) => { window.toggleVoiceNoteRecording(); },
-  h38: (event) => { window.handleTypingInput(); },
-  h39: (event) => { window.closeModal('profile-view-modal'); },
-  h40: (event) => { window.closeModal('settings-modal'); },
-  h41: (event) => { window.switchSettingsTab('profile'); },
-  h42: (event) => { window.switchSettingsTab('general45'); },
-  h43: (event) => { window.switchSettingsTab('appearance'); },
-  h44: (event) => { window.handleAvatarUpload(event); },
-  h45: (event) => { window.removeAvatar(); },
-  h46: (event) => { window.setLanguage(event.currentTarget.value); },
-  h47: (event) => { window.setTheme('dark'); },
-  h48: (event) => { window.setTheme('light'); },
-  h49: (event) => { window.setTheme('cyber'); },
-  h50: (event) => { window.setTheme('emerald'); },
-  h51: (event) => { window.logoutUser(); },
-  h52: (event) => { window.saveProfileSettings(); },
-  h53: (event) => { window.closeModal('create-hub-modal'); },
-  h54: (event) => { window.createServerOrCommunity(); },
-  h55: (event) => { window.joinServerByCode(); },
-  h56: (event) => { window.closeModal('discord-hub-modal'); },
-  h57: (event) => { window.switchDHubTab('overview'); },
-  h58: (event) => { window.switchDHubTab('moderation'); },
-  h59: (event) => { window.switchDHubTab('community40'); },
-  h60: (event) => { window.switchDHubTab('members'); },
-  h61: (event) => { window.addMemberFromDHub(); },
-  h62: (event) => { window.leaveCurrentDHub(); },
-  h63: (event) => { window.saveDiscordHubSettings(); },
-  h64: (event) => { window.closeModal('explorer-modal'); },
-  h65: (event) => { window.closeModal('create-group-modal'); },
-  h66: (event) => { window.createGroupChat(); },
-  h67: (event) => { window.closeModal('add-channel-modal'); },
-  h68: (event) => { window.createNewChannel(); },
-  h69: (event) => { window.closeModal('video-modal'); },
-  h70: (event) => { window.sendVideoLink(); },
-  h71: (event) => { window.closeModal('status-creator-modal'); },
-  h72: (event) => { window.handleStatusImageSelect(event); },
-  h73: (event) => { window.publishStatus(); },
-  h74: (event) => { window.closeModal('status-viewer-modal'); },
-};
-
-document.querySelectorAll("[data-hexachat-handler]").forEach((element) => {
-  const handlerId = element.dataset.hexachatHandler;
-  const eventName = element.dataset.hexachatEvent;
-  const handler = __hexachatHandlerMap[handlerId];
-  if (handler && eventName) element.addEventListener(eventName, handler);
-});
