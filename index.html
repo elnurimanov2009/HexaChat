@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>HexaChat — Sosial Platforma, Sunucular & #ID Mesajlaşma</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%234338ca'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpolygon points='32,12 49,22 49,42 32,52 15,42 15,22' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M27 24l-2 16M39 24l-2 16M22 29h20M21 35h20' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%234f46e5'/%3E%3Cpolygon points='32,12 49,22 49,42 32,52 15,42 15,22' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M27 24l-2 16M39 24l-2 16M22 29h20M21 35h20' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#4f46e5" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root, [data-theme="dark"] {
@@ -181,67 +184,67 @@
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 sm:p-8 shadow-2xl">
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-14 h-14 rounded-2xl bg-app-accent flex items-center justify-center text-white shadow-lg mb-3">
-          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9l-1 6M15 9l-1 6M8.5 11h7M8 14h7"/>
+          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M27 23l-2 18M39 23l-2 18M21 29h22M20 35h22" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="flex items-center gap-2">
           <h1 class="text-2xl font-bold tracking-tight">HexaChat</h1>
-          <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Online</span>
+          <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" data-i18n="online">Onlayn</span>
         </div>
-        <p class="text-xs text-app-muted mt-1.5 max-w-xs">
-          Şəxsi mesajlar, qruplar, sunucular, topluluqlar və statuslar — hamısı bir platformada!
+        <p class="text-xs text-app-muted mt-1.5 max-w-xs" data-i18n="authSubtitle">
+          Şəxsi mesajlar, qruplar, sunucular, topluluqlar və statuslar
         </p>
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-app-input border border-app mb-5">
-        <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition">Daxil ol</button>
-        <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition">Qeydiyyatdan keç</button>
+        <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition" data-i18n="login">Daxil ol</button>
+        <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition" data-i18n="signup">Qeydiyyat</button>
       </div>
 
       <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <div id="username-wrapper" class="hidden">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">Görünən Adınız</label>
-          <input type="text" id="auth-username" placeholder="Məs: Elnur İmanov" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5" data-i18n="displayName">Görünən Ad</label>
+          <input type="text" id="auth-username" placeholder="Elnur İmanov" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">E-poçt ünvanı</label>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5" data-i18n="email">E-poçt</label>
           <input type="email" id="auth-email" required placeholder="ad@numune.com" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">Şifrə</label>
-          <input type="password" id="auth-password" required minlength="6" placeholder="Ən azı 6 simvol" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5" data-i18n="password">Şifrə</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
         </div>
 
         <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400"></div>
 
         <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-app-accent text-white font-semibold text-sm shadow-lg transition flex items-center justify-center gap-2">
-          <span>Daxil ol</span>
+          <span data-i18n="login">Daxil ol</span>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- ================= ƏSAS DISCORD-STYLE TƏTBİQ EKRANI ================= -->
+  <!-- ================= ƏSAS TƏTBİQ EKRANI ================= -->
   <div id="chat-screen">
 
     <!-- SOL NAVİQASİYA + KANAL/KONTAKT PANELİ -->
     <div id="left-navigation-wrapper">
 
-      <!-- 1. DISCORD SERVER RAIL -->
+      <!-- 1. SERVER RAIL -->
       <nav class="w-[68px] bg-app-rail border-r border-app flex flex-col items-center py-3 gap-2.5 shrink-0 select-none">
-        <button type="button" id="rail-dm-btn" onclick="switchRailMode('dm')" title="Şəxsi Mesajlar və Qruplar" class="server-pill active-rail w-12 h-12 rounded-2xl bg-app-card flex items-center justify-center text-white shadow-lg relative">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9l-1 6M15 9l-1 6M8.5 11h7M8 14h7"/>
+        <button type="button" id="rail-dm-btn" onclick="switchRailMode('dm')" title="HexaChat DM" class="server-pill active-rail w-12 h-12 rounded-2xl bg-app-card flex items-center justify-center text-white shadow-lg relative">
+          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M27 23l-2 18M39 23l-2 18M21 29h22M20 35h22" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
           </svg>
           <span id="total-unread-rail" class="hidden -top-1 -right-1 absolute px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
         </button>
 
-        <button type="button" id="rail-explore-btn" onclick="openCommunityExplorer()" title="Açıq Topluluqları Kəşf Et" class="server-pill w-12 h-12 rounded-3xl hover:rounded-2xl bg-app-card border border-app text-emerald-400 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition">
+        <button type="button" id="rail-explore-btn" onclick="openCommunityExplorer()" title="Communities" class="server-pill w-12 h-12 rounded-3xl hover:rounded-2xl bg-app-card border border-app text-emerald-400 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="10"/>
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
@@ -252,11 +255,11 @@
 
         <div id="servers-rail-list" class="flex-1 w-full flex flex-col items-center gap-2.5 overflow-y-auto custom-scroll px-1"></div>
 
-        <button type="button" onclick="openCreateHubModal()" title="Sunucu, Topluluq və ya Qrup Yarat / Qoşul" class="w-12 h-12 rounded-3xl hover:rounded-2xl bg-app-card border border-app text-app-accent hover:bg-app-accent hover:text-white flex items-center justify-center text-xl font-bold transition shrink-0">
+        <button type="button" onclick="openCreateHubModal()" title="Create / Join" class="w-12 h-12 rounded-3xl hover:rounded-2xl bg-app-card border border-app text-app-accent hover:bg-app-accent hover:text-white flex items-center justify-center text-xl font-bold transition shrink-0">
           +
         </button>
 
-        <button type="button" onclick="openSettings()" title="Profil və Tema Ayarları" class="w-11 h-11 rounded-2xl bg-app-card border border-app text-app-muted hover:text-app-main flex items-center justify-center transition shrink-0">
+        <button type="button" onclick="openSettings()" title="Settings" class="w-11 h-11 rounded-2xl bg-app-card border border-app text-app-muted hover:text-app-main flex items-center justify-center transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -267,15 +270,21 @@
       <!-- 2. İKİNCİ SÜTUN -->
       <aside id="sidebar-panel" class="flex-1 bg-app-sidebar border-r border-app flex flex-col h-full min-w-0">
 
-        <!-- Üst Başlıq (Yalnız ONLINE) -->
+        <!-- Üst Başlıq -->
         <div class="px-4 py-3.5 border-b border-app flex items-center justify-between">
           <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-app-accent text-white flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 64 64" fill="none">
+                <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M27 23l-2 18M39 23l-2 18M21 29h22M20 35h22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </span>
             <span id="sidebar-title" class="font-bold text-base tracking-tight truncate">HexaChat</span>
           </div>
 
           <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 shrink-0">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-[10px] font-mono font-semibold tracking-wider text-emerald-400 uppercase">Online</span>
+            <span class="text-[10px] font-mono font-semibold tracking-wider text-emerald-400 uppercase" data-i18n="online">Onlayn</span>
           </div>
         </div>
 
@@ -289,8 +298,8 @@
             </div>
 
             <div class="min-w-0">
-              <div id="my-username" class="font-semibold text-sm truncate group-hover:text-app-accent transition">Yüklənir...</div>
-              <button type="button" onclick="event.stopPropagation(); copyMyID()" title="ID kodunu kopyala" class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-app-input border border-app text-[11px] font-mono text-app-accent">
+              <div id="my-username" class="font-semibold text-sm truncate group-hover:text-app-accent transition">...</div>
+              <button type="button" onclick="event.stopPropagation(); copyMyID()" class="mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-app-input border border-app text-[11px] font-mono text-app-accent">
                 <span id="my-custom-id">#------</span>
                 <svg class="w-2.5 h-2.5 text-app-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
@@ -301,10 +310,10 @@
           </div>
 
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="openStatusCreator()" title="Status Paylaş" class="px-2.5 py-1.5 rounded-xl bg-app-accent-soft text-app-accent text-[11px] font-semibold hover:opacity-90 transition">
-              + Status
+            <button type="button" onclick="openStatusCreator()" class="px-2.5 py-1.5 rounded-xl bg-app-accent-soft text-app-accent text-[11px] font-semibold hover:opacity-90 transition">
+              + <span data-i18n="status">Status</span>
             </button>
-            <button type="button" onclick="copyInviteLink()" title="Dəvət linki" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition">
+            <button type="button" onclick="copyInviteLink()" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
               </svg>
@@ -314,47 +323,42 @@
 
         <!-- DM REJİMİ -->
         <div id="dm-sidebar-content" class="flex-1 flex flex-col min-h-0">
-          <!-- Statuslar Zolağı -->
           <div class="px-3 py-2.5 border-b border-app">
             <div class="flex items-center justify-between mb-1.5 px-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted">Statuslar (24s)</span>
-              <button type="button" onclick="openStatusCreator()" class="text-[10px] text-app-accent hover:underline">Paylaş</button>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted" data-i18n="stories24h">Statuslar (24s)</span>
+              <button type="button" onclick="openStatusCreator()" class="text-[10px] text-app-accent hover:underline" data-i18n="share">Paylaş</button>
             </div>
             <div id="stories-bar" class="flex items-center gap-2.5 overflow-x-auto custom-scroll pb-1">
               <button type="button" onclick="openStatusCreator()" class="flex flex-col items-center gap-1 shrink-0 group">
-                <div class="w-12 h-12 rounded-full border-2 border-dashed border-indigo-500/60 flex items-center justify-center text-app-accent font-bold text-lg group-hover:bg-app-accent-soft transition">
-                  +
-                </div>
-                <span class="text-[10px] text-app-muted">Statusum</span>
+                <div class="w-12 h-12 rounded-full border-2 border-dashed border-indigo-500/60 flex items-center justify-center text-app-accent font-bold text-lg group-hover:bg-app-accent-soft transition">+</div>
+                <span class="text-[10px] text-app-muted" data-i18n="myStatus">Statusum</span>
               </button>
             </div>
           </div>
 
-          <!-- Axtarış & Qrup / Sunucu -->
           <div class="p-3 border-b border-app space-y-2">
             <form onsubmit="searchUserByID(event)" class="flex gap-1.5">
               <div class="relative flex-1">
                 <span class="absolute left-3 top-2 text-xs font-mono text-app-muted">#</span>
-                <input type="text" id="search-id-input" maxlength="7" placeholder="Dost #ID (məs: b91K22)" class="w-full pl-7 pr-2.5 py-2 rounded-xl bg-app-input border border-app text-xs font-mono focus:outline-none focus:border-indigo-500 transition" />
+                <input type="text" id="search-id-input" maxlength="7" placeholder="b91K22" class="w-full pl-7 pr-2.5 py-2 rounded-xl bg-app-input border border-app text-xs font-mono focus:outline-none focus:border-indigo-500 transition" />
               </div>
-              <button type="submit" class="px-3 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold shadow shrink-0">+ Tap</button>
+              <button type="submit" class="px-3 py-2 rounded-xl bg-app-accent text-white text-xs font-semibold shadow shrink-0" data-i18n="find">+ Tap</button>
             </form>
 
             <div class="grid grid-cols-2 gap-1.5">
               <button type="button" onclick="openCreateGroupModal()" class="py-1.5 px-2.5 rounded-xl bg-app-input border border-app text-[11px] font-medium text-app-main hover:border-indigo-500/50 transition flex items-center justify-center gap-1">
-                <span>👥</span> Qrup Yarat
+                <span>👥</span> <span data-i18n="createGroup">Qrup Yarat</span>
               </button>
               <button type="button" onclick="openCreateHubModal()" class="py-1.5 px-2.5 rounded-xl bg-app-input border border-app text-[11px] font-medium text-app-main hover:border-indigo-500/50 transition flex items-center justify-center gap-1">
-                <span>🌐</span> Sunucu / Topluluq
+                <span>🌐</span> <span data-i18n="serverCommunity">Sunucu / Topluluq</span>
               </button>
             </div>
           </div>
 
-          <!-- Qruplar və Şəxsi Söhbətlər -->
           <div class="flex-1 overflow-y-auto custom-scroll px-2 py-2 space-y-3">
             <div id="groups-section" class="hidden">
               <div class="px-2 pb-1 flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted">Qruplar</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted" data-i18n="groups">Qruplar</span>
                 <span id="groups-count" class="text-[10px] font-mono text-app-muted">0</span>
               </div>
               <div id="groups-list" class="space-y-1"></div>
@@ -362,13 +366,13 @@
 
             <div>
               <div class="px-2 pb-1 flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted">Şəxsi Mesajlar</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted" data-i18n="directMessages">Şəxsi Mesajlar</span>
                 <span id="contacts-count" class="text-[10px] font-mono text-app-muted">0</span>
               </div>
               <div id="contacts-list" class="space-y-1">
                 <div class="text-center p-5">
-                  <p class="text-xs text-app-muted leading-relaxed">
-                    Hələ söhbət yoxdur. Yuxarıda dostun <span class="font-mono text-app-accent">#ID</span> kodunu yazın.
+                  <p class="text-xs text-app-muted leading-relaxed" data-i18n="noChatsYet">
+                    Hələ söhbət yoxdur. Yuxarıda dostun #ID kodunu yazın.
                   </p>
                 </div>
               </div>
@@ -383,33 +387,32 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span id="active-server-badge" class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-app-accent-soft text-app-accent">Sunucu</span>
-                  <span id="active-server-code" onclick="copyServerCode()" title="Dəvət kodunu kopyala" class="text-[11px] font-mono text-app-muted cursor-pointer hover:underline">SRV-000</span>
+                  <span id="active-server-code" onclick="copyServerCode()" class="text-[11px] font-mono text-app-muted cursor-pointer hover:underline">SRV-000</span>
                 </div>
                 <p id="active-server-desc" class="text-xs text-app-muted truncate mt-1">Açıqlama</p>
               </div>
-              <button type="button" onclick="openAddChannelModal()" title="Yeni Kanal Yarat" class="p-2 rounded-xl bg-app-accent text-white text-xs font-bold shrink-0">
-                + Kanal
-              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="openAddChannelModal()" title="New Channel" class="p-2 rounded-xl bg-app-accent text-white text-xs font-bold">+ #</button>
+                <button type="button" onclick="openHubSettingsModal('server')" title="Hub Settings" class="p-2 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main text-xs">⚙️</button>
+              </div>
             </div>
           </div>
 
           <div class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-4">
             <div>
-              <div class="px-2 pb-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted">Mətn Kanalları</span>
+              <div class="px-2 pb-1.5 flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted" data-i18n="textChannels">Mətn Kanalları</span>
               </div>
               <div id="server-channels-list" class="space-y-1"></div>
             </div>
 
             <div>
               <div class="px-2 pb-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted">Canlı Səs & Video Otağı</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-app-muted" data-i18n="voiceRoom">Canlı Səs & Video</span>
               </div>
               <button type="button" onclick="joinVoiceRoom()" class="w-full p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center justify-between hover:bg-emerald-500/20 transition">
-                <span class="flex items-center gap-2">
-                  <span>🔊</span> Ümumi Səsli Kanal
-                </span>
-                <span class="text-[10px] uppercase font-mono">Qoşul</span>
+                <span class="flex items-center gap-2"><span>🔊</span> <span data-i18n="voiceChannel">Səsli Kanal</span></span>
+                <span class="text-[10px] uppercase font-mono" data-i18n="join">Qoşul</span>
               </button>
             </div>
           </div>
@@ -421,19 +424,20 @@
     <main id="chat-panel" class="bg-app-main relative">
       <div id="empty-chat-state" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
         <div class="w-16 h-16 rounded-2xl bg-app-card border border-app flex items-center justify-center text-app-accent shadow-xl mb-4">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+          <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M27 23l-2 18M39 23l-2 18M21 29h22M20 35h22" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
           </svg>
         </div>
-        <h2 class="text-xl font-bold tracking-tight">HexaChat-a xoş gəlmisiniz!</h2>
-        <p class="text-xs sm:text-sm text-app-muted max-w-md mt-2 leading-relaxed">
-          Sol paneldən bir dost seçin, qrup yaradın və ya Discord üslubunda öz sunucunuzu / topluluğunuzu qurub şəkil, video və stiker paylaşın!
+        <h2 class="text-xl font-bold tracking-tight" data-i18n="welcomeTitle">HexaChat-a xoş gəlmisiniz!</h2>
+        <p class="text-xs sm:text-sm text-app-muted max-w-md mt-2 leading-relaxed" data-i18n="welcomeDesc">
+          Dost seçin, qrup yaradın və ya sunucu / topluluq qurun.
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-2 mt-5">
-          <button type="button" onclick="openCreateGroupModal()" class="px-3.5 py-2 rounded-xl bg-app-card border border-app text-xs font-medium hover:border-indigo-500/50 transition">👥 Qrup Yarat</button>
-          <button type="button" onclick="openCreateHubModal()" class="px-3.5 py-2 rounded-xl bg-app-card border border-app text-xs font-medium hover:border-indigo-500/50 transition">🌐 Sunucu / Topluluq Yarat</button>
-          <button type="button" onclick="openCommunityExplorer()" class="px-3.5 py-2 rounded-xl bg-app-accent-soft text-app-accent text-xs font-semibold transition">🧭 Topluluqları Kəşf Et</button>
+          <button type="button" onclick="openCreateGroupModal()" class="px-3.5 py-2 rounded-xl bg-app-card border border-app text-xs font-medium hover:border-indigo-500/50 transition">👥 <span data-i18n="createGroup">Qrup Yarat</span></button>
+          <button type="button" onclick="openCreateHubModal()" class="px-3.5 py-2 rounded-xl bg-app-card border border-app text-xs font-medium hover:border-indigo-500/50 transition">🌐 <span data-i18n="serverCommunity">Sunucu / Topluluq</span></button>
+          <button type="button" onclick="openCommunityExplorer()" class="px-3.5 py-2 rounded-xl bg-app-accent-soft text-app-accent text-xs font-semibold transition">🧭 <span data-i18n="explore">Kəşf Et</span></button>
         </div>
       </div>
 
@@ -450,163 +454,220 @@
             <div class="relative shrink-0">
               <img id="peer-avatar-img" class="w-10 h-10 rounded-full object-cover border border-app hidden" alt="Avatar" />
               <div id="peer-avatar-fallback" class="w-10 h-10 rounded-full bg-app-accent text-white font-bold flex items-center justify-center">#</div>
+              <span id="peer-status-dot" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#111827] absolute bottom-0 right-0"></span>
             </div>
 
             <div class="min-w-0">
               <h3 id="peer-username" class="font-semibold text-sm truncate">Başlıq</h3>
-              <div class="flex items-center gap-2">
-                <span id="peer-custom-id" class="text-xs font-mono text-app-accent truncate">#000000</span>
+              <div id="peer-subtitle-line" class="flex items-center gap-2 text-xs text-app-muted truncate">
+                <span id="peer-custom-id" class="font-mono text-app-accent">#000000</span>
+                <span id="peer-presence-text"></span>
               </div>
             </div>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="add-member-btn" onclick="openAddMemberToGroup()" class="hidden px-2.5 py-1.5 rounded-xl bg-app-accent-soft text-app-accent text-xs font-semibold">
-              + Üzv Əlavə Et
+            <button type="button" id="group-settings-btn" onclick="openHubSettingsModal('group')" class="hidden px-2.5 py-1.5 rounded-xl bg-app-accent-soft text-app-accent text-xs font-semibold" data-i18n="groupSettings">
+              ⚙️ Ayarlar
             </button>
-            <button type="button" onclick="copyActiveRoomCode()" class="px-2.5 py-1.5 rounded-xl bg-app-input border border-app text-xs font-mono text-app-muted hover:text-app-main transition">
+            <button type="button" onclick="copyActiveRoomCode()" class="px-2.5 py-1.5 rounded-xl bg-app-input border border-app text-xs font-mono text-app-muted hover:text-app-main transition" data-i18n="copyCode">
               Kodu Kopyala
             </button>
           </div>
         </header>
 
+        <!-- Mesajlar Axını -->
         <div id="messages-box" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3 min-h-0"></div>
 
+        <!-- Canlı "Yazır..." Göstəricisi -->
+        <div id="typing-indicator-bar" class="hidden px-4 py-1.5 bg-app-main text-xs text-app-accent flex items-center gap-2 shrink-0">
+          <span class="inline-flex gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-current animate-bounce"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-current animate-bounce" style="animation-delay: 0.12s"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-current animate-bounce" style="animation-delay: 0.24s"></span>
+          </span>
+          <span id="typing-indicator-text" data-i18n="typing">Yazır...</span>
+        </div>
+
+        <!-- Cavab (Reply) Zolağı -->
         <div id="reply-preview-bar" class="hidden px-4 py-2 bg-app-card border-t border-app flex items-center justify-between text-xs shrink-0">
           <div class="truncate">
-            <span class="text-app-accent font-semibold">Cavablanır: </span>
+            <span class="text-app-accent font-semibold" data-i18n="replyingTo">Cavablanır: </span>
             <span id="reply-preview-text" class="text-app-muted">...</span>
           </div>
           <button type="button" onclick="clearReply()" class="text-rose-400 font-bold px-2">✕</button>
         </div>
 
+        <!-- Stiker & Emoji Paneli -->
         <div id="sticker-emoji-panel" class="hidden bg-app-sidebar border-t border-app p-3 shrink-0">
           <div class="flex items-center gap-2 mb-2.5 border-b border-app pb-2">
-            <button type="button" id="tab-stickers" onclick="switchMediaPickerTab('stickers')" class="px-3 py-1 rounded-lg bg-app-accent text-white text-xs font-semibold">🎨 Stikerlər</button>
-            <button type="button" id="tab-emojis" onclick="switchMediaPickerTab('emojis')" class="px-3 py-1 rounded-lg bg-app-input text-app-muted text-xs font-semibold">😊 Emojilər</button>
+            <button type="button" id="tab-stickers" onclick="switchMediaPickerTab('stickers')" class="px-3 py-1 rounded-lg bg-app-accent text-white text-xs font-semibold">🎨 <span data-i18n="stickers">Stikerlər</span></button>
+            <button type="button" id="tab-emojis" onclick="switchMediaPickerTab('emojis')" class="px-3 py-1 rounded-lg bg-app-input text-app-muted text-xs font-semibold">😊 <span data-i18n="emojis">Emojilər</span></button>
           </div>
           <div id="stickers-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-40 overflow-y-auto custom-scroll"></div>
           <div id="emojis-grid" class="hidden flex flex-wrap gap-2.5 max-h-36 overflow-y-auto custom-scroll text-xl"></div>
         </div>
 
+        <!-- Mesaj Yazma Formu -->
         <form onsubmit="sendMessage(event)" class="p-3 bg-app-sidebar border-t border-app flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <label title="Şəkil at" class="p-2.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main cursor-pointer transition shrink-0">
+          <label class="p-2.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main cursor-pointer transition shrink-0">
             🖼️
             <input type="file" accept="image/*" onchange="handleSendImage(event)" class="hidden" />
           </label>
 
-          <button type="button" onclick="openVideoModal()" title="Video at" class="p-2.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition shrink-0">
-            🎬
-          </button>
+          <button type="button" onclick="openVideoModal()" class="p-2.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition shrink-0">🎬</button>
+          <button type="button" onclick="toggleStickerPanel()" class="p-2.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition shrink-0">✨</button>
 
-          <button type="button" onclick="toggleStickerPanel()" title="Stiker və Emoji" class="p-2.5 rounded-xl bg-app-input border border-app text-app-muted hover:text-app-main transition shrink-0">
-            ✨
-          </button>
+          <input type="text" id="message-input" oninput="handleTypingInput()" autocomplete="off" placeholder="..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
 
-          <input type="text" id="message-input" autocomplete="off" placeholder="Mesaj yazın..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
-
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow shrink-0 transition">
-            Göndər
-          </button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow shrink-0 transition" data-i18n="send">Göndər</button>
         </form>
       </div>
     </main>
   </div>
 
   <!-- ================= MODALLAR ================= -->
+
+  <!-- 1. SUNUCU / TOPLULUQ YARAT / QOŞUL -->
   <div id="create-hub-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-app mb-4">
-        <h2 class="text-base font-bold">Sunucu və ya Topluluq</h2>
+        <h2 class="text-base font-bold" data-i18n="serverCommunity">Sunucu / Topluluq</h2>
         <button type="button" onclick="closeModal('create-hub-modal')" class="p-1.5 rounded-xl bg-app-input border border-app text-xs">✕</button>
       </div>
       <div class="space-y-4">
         <div>
-          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1">Növ Seçin</label>
+          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1" data-i18n="type">Növ</label>
           <select id="hub-type-select" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none">
-            <option value="server">🖥️ Sunucu (Özəl Qrup Serveri)</option>
-            <option value="community">🌐 Topluluq (Hər kəsə Açıq İcma)</option>
+            <option value="server">🖥️ Sunucu</option>
+            <option value="community">🌐 Topluluq</option>
           </select>
         </div>
         <div>
-          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1">Sunucu / Topluluq Adı</label>
-          <input type="text" id="hub-name-input" placeholder="Məs: Azərbaycan Developers" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
+          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1" data-i18n="name">Ad</label>
+          <input type="text" id="hub-name-input" placeholder="HexaClub" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
         </div>
         <div>
-          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1">Qısa Açıqlama</label>
-          <input type="text" id="hub-desc-input" placeholder="Bu topluluq nə haqqındadır?" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
+          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1" data-i18n="description">Açıqlama</label>
+          <input type="text" id="hub-desc-input" placeholder="..." class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
         </div>
-        <button type="button" onclick="createServerOrCommunity()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow-lg">Yarat</button>
+        <button type="button" onclick="createServerOrCommunity()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow-lg" data-i18n="create">Yarat</button>
         <div class="pt-3 border-t border-app">
-          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1.5">Mövcud Sunucuya Kodla Qoşul</label>
+          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1.5" data-i18n="joinByCode">Kod ilə Qoşul</label>
           <div class="flex gap-2">
-            <input type="text" id="join-server-code-input" placeholder="Məs: SRV-849201" class="flex-1 px-3.5 py-2 rounded-xl bg-app-input border border-app text-xs font-mono uppercase focus:outline-none" />
-            <button type="button" onclick="joinServerByCode()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Qoşul</button>
+            <input type="text" id="join-server-code-input" placeholder="SRV-XXXXX" class="flex-1 px-3.5 py-2 rounded-xl bg-app-input border border-app text-xs font-mono uppercase focus:outline-none" />
+            <button type="button" onclick="joinServerByCode()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold" data-i18n="join">Qoşul</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- 2. GENİŞ QRUP / SUNUCU / TOPLULUQ AYARLARI & KANAL SİLMƏ MODALI -->
+  <div id="hub-settings-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-app-card border border-app rounded-3xl p-6 shadow-2xl max-h-[90dvh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-3.5 border-b border-app mb-4">
+        <h2 id="hub-settings-title" class="text-base font-bold" data-i18n="hubSettings">Geniş Ayarlar</h2>
+        <button type="button" onclick="closeModal('hub-settings-modal')" class="p-1.5 rounded-xl bg-app-input border border-app text-xs">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1" data-i18n="name">Ad</label>
+          <input type="text" id="edit-hub-name" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
+        </div>
+
+        <div id="edit-hub-desc-wrap">
+          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1" data-i18n="description">Açıqlama</label>
+          <input type="text" id="edit-hub-desc" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
+        </div>
+
+        <button type="button" onclick="saveHubEdits()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-xs font-semibold" data-i18n="saveChanges">Yadda Saxla</button>
+
+        <div id="manage-channels-box" class="hidden pt-3 border-t border-app space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-app-muted" data-i18n="manageChannels">Kanalları İdarə Et & Sil</span>
+            <button type="button" onclick="closeModal('hub-settings-modal'); openAddChannelModal();" class="px-2.5 py-1 rounded-lg bg-app-accent-soft text-app-accent text-xs font-semibold">+ <span data-i18n="newChannel">Yeni Kanal</span></button>
+          </div>
+          <div id="settings-channels-list" class="space-y-1.5 max-h-44 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <div id="manage-group-members-box" class="hidden pt-3 border-t border-app">
+          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1.5" data-i18n="addMemberById">#ID ilə Üzv Əlavə Et</label>
+          <div class="flex gap-2">
+            <input type="text" id="add-group-member-code" placeholder="#a78G09" class="flex-1 px-3 py-2 rounded-xl bg-app-input border border-app text-xs font-mono focus:outline-none" />
+            <button type="button" onclick="addMemberFromSettings()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold" data-i18n="add">Əlavə et</button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-app">
+          <button type="button" onclick="leaveCurrentHub()" class="w-full py-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-400 text-xs font-semibold" data-i18n="leaveHub">Tərk Et</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. QRUP YARAT -->
   <div id="create-group-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-app mb-4">
-        <h2 class="text-base font-bold">Yeni Qrup Söhbəti Yarat</h2>
+        <h2 class="text-base font-bold" data-i18n="createGroup">Qrup Yarat</h2>
         <button type="button" onclick="closeModal('create-group-modal')" class="p-1.5 rounded-xl bg-app-input border border-app text-xs">✕</button>
       </div>
       <div class="space-y-4">
         <div>
-          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1">Qrupun Adı</label>
-          <input type="text" id="new-group-name" placeholder="Məs: Dostlar Qrupu" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
+          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1" data-i18n="name">Ad</label>
+          <input type="text" id="new-group-name" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
         </div>
         <div>
-          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1">İlk Üzvün #ID Kodu (İstəyə bağlı)</label>
-          <input type="text" id="new-group-member-id" placeholder="Məs: #a78G09" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm font-mono focus:outline-none" />
+          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1">#ID</label>
+          <input type="text" id="new-group-member-id" placeholder="#a78G09" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm font-mono focus:outline-none" />
         </div>
-        <button type="button" onclick="createGroupChat()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold">Qrupu Yarat</button>
+        <button type="button" onclick="createGroupChat()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold" data-i18n="create">Yarat</button>
       </div>
     </div>
   </div>
 
+  <!-- 4. YENİ KANAL YARAT -->
   <div id="add-channel-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-app-card border border-app rounded-3xl p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-app mb-4">
-        <h2 class="text-base font-bold">Yeni Mətn Kanalı</h2>
+        <h2 class="text-base font-bold" data-i18n="newChannel">Yeni Kanal</h2>
         <button type="button" onclick="closeModal('add-channel-modal')" class="p-1.5 rounded-xl bg-app-input border border-app text-xs">✕</button>
       </div>
       <div class="space-y-4">
-        <input type="text" id="new-channel-name" placeholder="Məs: oyun-müzakirəsi" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
-        <button type="button" onclick="createNewChannel()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold">Kanalı Əlavə Et</button>
+        <input type="text" id="new-channel-name" placeholder="general" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
+        <button type="button" onclick="createNewChannel()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold" data-i18n="create">Yarat</button>
       </div>
     </div>
   </div>
 
+  <!-- 5. TOPLULUKLARI KƏŞF ET -->
   <div id="explorer-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-app-card border border-app rounded-3xl p-6 shadow-2xl max-h-[85dvh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-app mb-4">
-        <h2 class="text-base font-bold">🌐 Açıq Topluluqlar</h2>
+        <h2 class="text-base font-bold">🌐 <span data-i18n="communities">Topluluqlar</span></h2>
         <button type="button" onclick="closeModal('explorer-modal')" class="p-1.5 rounded-xl bg-app-input border border-app text-xs">✕</button>
       </div>
-      <div id="public-communities-list" class="flex-1 overflow-y-auto custom-scroll space-y-2.5">
-        <p class="text-xs text-app-muted text-center py-6">Yüklənir...</p>
-      </div>
+      <div id="public-communities-list" class="flex-1 overflow-y-auto custom-scroll space-y-2.5"></div>
     </div>
   </div>
 
+  <!-- 6. STATUS YARAT & BAX -->
   <div id="status-creator-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-app mb-4">
-        <h2 class="text-base font-bold">24 Saatlıq Status Paylaş</h2>
+        <h2 class="text-base font-bold" data-i18n="stories24h">Statuslar (24s)</h2>
         <button type="button" onclick="closeModal('status-creator-modal')" class="p-1.5 rounded-xl bg-app-input border border-app text-xs">✕</button>
       </div>
       <div class="space-y-4">
-        <textarea id="status-text-input" rows="3" placeholder="Nə düşünürsünüz?" class="w-full p-3.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none"></textarea>
-        <label class="block w-full p-3 rounded-xl bg-app-input border border-dashed border-app text-center text-xs text-app-muted cursor-pointer hover:border-indigo-500">
-          📷 Statusa Şəkil Əlavə Et (İstəyə bağlı)
+        <textarea id="status-text-input" rows="3" class="w-full p-3.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none"></textarea>
+        <label class="block w-full p-3 rounded-xl bg-app-input border border-dashed border-app text-center text-xs text-app-muted cursor-pointer">
+          📷 <span data-i18n="addPhoto">Şəkil Seç</span>
           <input type="file" accept="image/*" onchange="handleStatusImageSelect(event)" class="hidden" />
         </label>
         <img id="status-preview-img" class="hidden w-full max-h-48 object-cover rounded-xl border border-app" />
-        <button type="button" onclick="publishStatus()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold">Statusu Paylaş</button>
+        <button type="button" onclick="publishStatus()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold" data-i18n="share">Paylaş</button>
       </div>
     </div>
   </div>
@@ -615,8 +676,8 @@
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 text-center space-y-4" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between border-b border-app pb-3">
         <div class="text-left">
-          <div id="viewer-status-user" class="font-bold text-sm">İstifadəçi</div>
-          <div id="viewer-status-time" class="text-[10px] text-app-muted">İndi</div>
+          <div id="viewer-status-user" class="font-bold text-sm"></div>
+          <div id="viewer-status-time" class="text-[10px] text-app-muted"></div>
         </div>
         <button type="button" onclick="closeModal('status-viewer-modal')" class="p-1.5 rounded-xl bg-app-input text-xs">✕</button>
       </div>
@@ -625,26 +686,25 @@
     </div>
   </div>
 
+  <!-- 7. VİDEO GÖNDƏR -->
   <div id="video-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-app mb-4">
-        <h2 class="text-base font-bold">🎬 Video Paylaş</h2>
+        <h2 class="text-base font-bold">🎬 <span data-i18n="video">Video</span></h2>
         <button type="button" onclick="closeModal('video-modal')" class="p-1.5 rounded-xl bg-app-input border border-app text-xs">✕</button>
       </div>
       <div class="space-y-4">
-        <div>
-          <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1">YouTube və ya Birbaşa Video (.mp4) Linki</label>
-          <input type="url" id="video-url-input" placeholder="https://youtube.com/watch?v=... və ya .mp4" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
-        </div>
-        <button type="button" onclick="sendVideoLink()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold">Videonu Göndər</button>
+        <input type="url" id="video-url-input" placeholder="https://youtube.com/watch?v=... / .mp4" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
+        <button type="button" onclick="sendVideoLink()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold" data-i18n="send">Göndər</button>
       </div>
     </div>
   </div>
 
+  <!-- 8. ÜMUMİ AYARLAR MODALI (5 DİL + TEMA + PROFİL + SƏS) -->
   <div id="settings-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 shadow-2xl max-h-[90dvh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between pb-3.5 border-b border-app mb-5">
-        <h2 class="text-base font-bold">Profil və Sayt Ayarları</h2>
+        <h2 class="text-base font-bold" data-i18n="generalSettings">Ümumi Ayarlar</h2>
         <button type="button" onclick="closeModal('settings-modal')" class="p-1.5 rounded-xl bg-app-input border border-app text-xs">✕</button>
       </div>
 
@@ -653,48 +713,55 @@
         <div id="settings-avatar-fallback" class="w-20 h-20 rounded-full bg-app-accent text-white text-2xl font-bold flex items-center justify-center shadow-lg">?</div>
         <div class="flex items-center gap-2 mt-3">
           <label class="px-3.5 py-1.5 rounded-xl bg-app-input border border-app text-xs font-medium cursor-pointer">
-            📷 Şəkil Seç
+            📷 <span data-i18n="choosePhoto">Şəkil Seç</span>
             <input type="file" id="avatar-file-input" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
           </label>
-          <button type="button" onclick="removeAvatar()" class="px-3 py-1.5 rounded-xl bg-app-input border border-app text-xs text-rose-400">Şəkli Sil</button>
+          <button type="button" onclick="removeAvatar()" class="px-3 py-1.5 rounded-xl bg-app-input border border-app text-xs text-rose-400" data-i18n="removePhoto">Sil</button>
         </div>
       </div>
 
-      <div class="mb-5">
-        <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5">Görünən Ad</label>
+      <div class="mb-4">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5" data-i18n="displayName">Görünən Ad</label>
         <input type="text" id="settings-username-input" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
       </div>
 
-      <!-- Bildiriş Səsi Seçimi -->
-      <div class="mb-5 flex items-center justify-between p-3 rounded-xl bg-app-input border border-app">
-        <div>
-          <div class="text-xs font-semibold">🔔 Bildiriş Səsi</div>
-          <div class="text-[11px] text-app-muted">Yeni mesaj gələndə səs çıxarsın</div>
-        </div>
+      <div class="mb-4">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-1.5" data-i18n="language">Dil</label>
+        <select id="language-select" onchange="setLanguage(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none">
+          <option value="az">🇦🇿 Azərbaycan dili</option>
+          <option value="tr">🇹🇷 Türkçe</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="es">🇪🇸 Español</option>
+        </select>
+      </div>
+
+      <div class="mb-4 flex items-center justify-between p-3 rounded-xl bg-app-input border border-app">
+        <span class="text-xs font-semibold" data-i18n="soundNotifications">🔔 Bildiriş Səsi</span>
         <input type="checkbox" id="sound-toggle-checkbox" onchange="toggleSoundSetting(this.checked)" class="w-4 h-4 accent-indigo-500" checked />
       </div>
 
-      <div class="mb-6">
-        <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-2">Sayt Teması</label>
-        <div class="grid grid-cols-2 gap-2.5">
+      <div class="mb-5">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-app-muted mb-2" data-i18n="theme">Tema</label>
+        <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="setTheme('dark')" class="p-2.5 rounded-xl border border-app bg-[#0b0f19] text-slate-100 text-xs font-medium flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-indigo-500"></span> Tünd
+            <span class="w-3 h-3 rounded-full bg-indigo-500"></span> <span data-i18n="themeDark">Tünd</span>
           </button>
           <button type="button" onclick="setTheme('light')" class="p-2.5 rounded-xl border border-app bg-slate-100 text-slate-900 text-xs font-medium flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-indigo-600"></span> İşıqlı
+            <span class="w-3 h-3 rounded-full bg-indigo-600"></span> <span data-i18n="themeLight">İşıqlı</span>
           </button>
           <button type="button" onclick="setTheme('cyberpunk')" class="p-2.5 rounded-xl border border-app bg-[#150b30] text-pink-200 text-xs font-medium flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-pink-500"></span> Neon
+            <span class="w-3 h-3 rounded-full bg-pink-500"></span> <span data-i18n="themeCyber">Neon</span>
           </button>
           <button type="button" onclick="setTheme('emerald')" class="p-2.5 rounded-xl border border-app bg-[#0e2c23] text-emerald-100 text-xs font-medium flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Zümrüd
+            <span class="w-3 h-3 rounded-full bg-emerald-500"></span> <span data-i18n="themeEmerald">Zümrüd</span>
           </button>
         </div>
       </div>
 
-      <div class="space-y-2.5">
-        <button type="button" onclick="saveProfileSettings()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow-lg">Dəyişiklikləri Yadda Saxla</button>
-        <button type="button" onclick="logoutUser()" class="w-full py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs font-semibold">Hesabdan Çıx</button>
+      <div class="space-y-2">
+        <button type="button" onclick="saveProfileSettings()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow-lg" data-i18n="saveChanges">Yadda Saxla</button>
+        <button type="button" onclick="logoutUser()" class="w-full py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs font-semibold" data-i18n="logout">Çıxış</button>
       </div>
     </div>
   </div>
@@ -720,10 +787,12 @@
       where,
       getDocs,
       addDoc,
+      deleteDoc,
       orderBy,
       onSnapshot,
       serverTimestamp,
-      arrayUnion
+      arrayUnion,
+      arrayRemove
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -740,26 +809,174 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const TRANSLATIONS = {
+      az: {
+        online: "Onlayn", offline: "Oflayn", login: "Daxil ol", signup: "Qeydiyyat",
+        displayName: "Görünən Ad", email: "E-poçt", password: "Şifrə",
+        authSubtitle: "Şəxsi mesajlar, qruplar, sunucular, topluluqlar və statuslar",
+        status: "Status", stories24h: "Statuslar (24s)", share: "Paylaş", myStatus: "Statusum",
+        find: "+ Tap", createGroup: "Qrup Yarat", serverCommunity: "Sunucu / Topluluq",
+        groups: "Qruplar", directMessages: "Şəxsi Mesajlar",
+        noChatsYet: "Hələ söhbət yoxdur. Yuxarıda dostun #ID kodunu yazın.",
+        textChannels: "Mətn Kanalları", voiceRoom: "Canlı Səs & Video", voiceChannel: "Səsli Kanal",
+        join: "Qoşul", welcomeTitle: "HexaChat-a xoş gəlmisiniz!",
+        welcomeDesc: "Dost seçin, qrup yaradın və ya sunucu / topluluq qurun.",
+        explore: "Kəşf Et", copyCode: "Kodu Kopyala", typing: "Yazır...",
+        replyingTo: "Cavablanır: ", stickers: "Stikerlər", emojis: "Emojilər",
+        send: "Göndər", generalSettings: "Ümumi Ayarlar", choosePhoto: "Şəkil Seç",
+        removePhoto: "Sil", language: "Dil", soundNotifications: "🔔 Bildiriş Səsi",
+        theme: "Tema", themeDark: "Tünd", themeLight: "İşıqlı", themeCyber: "Neon",
+        themeEmerald: "Zümrüd", saveChanges: "Yadda Saxla", logout: "Çıxış",
+        type: "Növ", name: "Ad", description: "Açıqlama", create: "Yarat",
+        joinByCode: "Kod ilə Qoşul", hubSettings: "Geniş Ayarlar",
+        manageChannels: "Kanalları İdarə Et & Sil", newChannel: "Yeni Kanal",
+        addMemberById: "#ID ilə Üzv Əlavə Et", add: "Əlavə et",
+        leaveHub: "Tərk Et", communities: "Topluluqlar", video: "Video",
+        groupSettings: "⚙️ Ayarlar", addPhoto: "Şəkil Seç"
+      },
+      tr: {
+        online: "Çevrimiçi", offline: "Çevrimdışı", login: "Giriş Yap", signup: "Kayıt Ol",
+        displayName: "Görünen Ad", email: "E-posta", password: "Şifre",
+        authSubtitle: "Özel mesajlar, gruplar, sunucular, topluluklar ve durumlar",
+        status: "Durum", stories24h: "Durumlar (24s)", share: "Paylaş", myStatus: "Durumum",
+        find: "+ Bul", createGroup: "Grup Kur", serverCommunity: "Sunucu / Topluluk",
+        groups: "Gruplar", directMessages: "Direkt Mesajlar",
+        noChatsYet: "Henüz sohbet yok. Yukarıdan arkadaşının #ID kodunu yaz.",
+        textChannels: "Metin Kanalları", voiceRoom: "Canlı Ses & Video", voiceChannel: "Sesli Kanal",
+        join: "Katıl", welcomeTitle: "HexaChat'e Hoş Geldiniz!",
+        welcomeDesc: "Arkadaş seç, grup kur veya sunucu / topluluk oluştur.",
+        explore: "Keşfet", copyCode: "Kodu Kopyala", typing: "Yazıyor...",
+        replyingTo: "Yanıtlanıyor: ", stickers: "Çıkartmalar", emojis: "Emojiler",
+        send: "Gönder", generalSettings: "Genel Ayarlar", choosePhoto: "Fotoğraf Seç",
+        removePhoto: "Sil", language: "Dil", soundNotifications: "🔔 Bildirim Sesi",
+        theme: "Tema", themeDark: "Koyu", themeLight: "Açık", themeCyber: "Neon",
+        themeEmerald: "Zümrüt", saveChanges: "Kaydet", logout: "Çıkış Yap",
+        type: "Tür", name: "Ad", description: "Açıklama", create: "Oluştur",
+        joinByCode: "Kod ile Katıl", hubSettings: "Gelişmiş Ayarlar",
+        manageChannels: "Kanalları Yönet & Sil", newChannel: "Yeni Kanal",
+        addMemberById: "#ID ile Üye Ekle", add: "Ekle",
+        leaveHub: "Ayrıl", communities: "Topluluklar", video: "Video",
+        groupSettings: "⚙️ Ayarlar", addPhoto: "Fotoğraf Seç"
+      },
+      en: {
+        online: "Online", offline: "Offline", login: "Sign In", signup: "Sign Up",
+        displayName: "Display Name", email: "Email", password: "Password",
+        authSubtitle: "Direct messages, groups, servers, communities and stories",
+        status: "Status", stories24h: "Stories (24h)", share: "Share", myStatus: "My Status",
+        find: "+ Find", createGroup: "Create Group", serverCommunity: "Server / Community",
+        groups: "Groups", directMessages: "Direct Messages",
+        noChatsYet: "No chats yet. Enter a friend's #ID above.",
+        textChannels: "Text Channels", voiceRoom: "Live Voice & Video", voiceChannel: "Voice Channel",
+        join: "Join", welcomeTitle: "Welcome to HexaChat!",
+        welcomeDesc: "Pick a friend, create a group, or build a server / community.",
+        explore: "Explore", copyCode: "Copy Code", typing: "Typing...",
+        replyingTo: "Replying to: ", stickers: "Stickers", emojis: "Emojis",
+        send: "Send", generalSettings: "General Settings", choosePhoto: "Choose Photo",
+        removePhoto: "Remove", language: "Language", soundNotifications: "🔔 Notification Sound",
+        theme: "Theme", themeDark: "Dark", themeLight: "Light", themeCyber: "Neon",
+        themeEmerald: "Emerald", saveChanges: "Save Changes", logout: "Log Out",
+        type: "Type", name: "Name", description: "Description", create: "Create",
+        joinByCode: "Join by Code", hubSettings: "Hub Settings",
+        manageChannels: "Manage & Delete Channels", newChannel: "New Channel",
+        addMemberById: "Add Member by #ID", add: "Add",
+        leaveHub: "Leave", communities: "Communities", video: "Video",
+        groupSettings: "⚙️ Settings", addPhoto: "Choose Photo"
+      },
+      ru: {
+        online: "В сети", offline: "Не в сети", login: "Войти", signup: "Регистрация",
+        displayName: "Имя", email: "Эл. почта", password: "Пароль",
+        authSubtitle: "Личные чаты, группы, серверы, сообщества и статусы",
+        status: "Статус", stories24h: "Статусы (24ч)", share: "Поделиться", myStatus: "Мой статус",
+        find: "+ Найти", createGroup: "Создать группу", serverCommunity: "Сервер / Сообщество",
+        groups: "Группы", directMessages: "Личные сообщения",
+        noChatsYet: "Чатов пока нет. Введите #ID друга выше.",
+        textChannels: "Текстовые каналы", voiceRoom: "Голос и видео", voiceChannel: "Голосовой канал",
+        join: "Войти", welcomeTitle: "Добро пожаловать в HexaChat!",
+        welcomeDesc: "Выберите друга, создайте группу или сервер / сообщество.",
+        explore: "Обзор", copyCode: "Копировать код", typing: "Печатает...",
+        replyingTo: "Ответ: ", stickers: "Стикеры", emojis: "Эмодзи",
+        send: "Отправить", generalSettings: "Общие настройки", choosePhoto: "Выбрать фото",
+        removePhoto: "Удалить", language: "Язык", soundNotifications: "🔔 Звук уведомлений",
+        theme: "Тема", themeDark: "Тёмная", themeLight: "Светлая", themeCyber: "Неон",
+        themeEmerald: "Изумруд", saveChanges: "Сохранить", logout: "Выйти",
+        type: "Тип", name: "Название", description: "Описание", create: "Создать",
+        joinByCode: "Войти по коду", hubSettings: "Настройки",
+        manageChannels: "Каналы и удаление", newChannel: "Новый канал",
+        addMemberById: "Добавить по #ID", add: "Добавить",
+        leaveHub: "Выйти", communities: "Сообщества", video: "Видео",
+        groupSettings: "⚙️ Настройки", addPhoto: "Выбрать фото"
+      },
+      es: {
+        online: "En línea", offline: "Desconectado", login: "Iniciar sesión", signup: "Registrarse",
+        displayName: "Nombre visible", email: "Correo", password: "Contraseña",
+        authSubtitle: "Mensajes directos, grupos, servidores, comunidades y estados",
+        status: "Estado", stories24h: "Estados (24h)", share: "Compartir", myStatus: "Mi estado",
+        find: "+ Buscar", createGroup: "Crear grupo", serverCommunity: "Servidor / Comunidad",
+        groups: "Grupos", directMessages: "Mensajes directos",
+        noChatsYet: "Aún no hay chats. Escribe el #ID de un amigo arriba.",
+        textChannels: "Canales de texto", voiceRoom: "Voz y video en vivo", voiceChannel: "Canal de voz",
+        join: "Unirse", welcomeTitle: "¡Bienvenido a HexaChat!",
+        welcomeDesc: "Elige un amigo, crea un grupo o un servidor / comunidad.",
+        explore: "Explorar", copyCode: "Copiar código", typing: "Escribiendo...",
+        replyingTo: "Respondiendo a: ", stickers: "Stickers", emojis: "Emojis",
+        send: "Enviar", generalSettings: "Ajustes generales", choosePhoto: "Elegir foto",
+        removePhoto: "Eliminar", language: "Idioma", soundNotifications: "🔔 Sonido de notificación",
+        theme: "Tema", themeDark: "Oscuro", themeLight: "Claro", themeCyber: "Neón",
+        themeEmerald: "Esmeralda", saveChanges: "Guardar cambios", logout: "Cerrar sesión",
+        type: "Tipo", name: "Nombre", description: "Descripción", create: "Crear",
+        joinByCode: "Unirse por código", hubSettings: "Ajustes avanzados",
+        manageChannels: "Gestionar y eliminar canales", newChannel: "Nuevo canal",
+        addMemberById: "Añadir por #ID", add: "Añadir",
+        leaveHub: "Salir", communities: "Comunidades", video: "Video",
+        groupSettings: "⚙️ Ajustes", addPhoto: "Elegir foto"
+      }
+    };
+
+    let currentLang = localStorage.getItem("hexachat_lang") || "az";
+    document.getElementById("language-select").value = currentLang;
+
+    function t(key) {
+      return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.az[key] || key;
+    }
+
+    window.setLanguage = (lang) => {
+      currentLang = TRANSLATIONS[lang] ? lang : "az";
+      localStorage.setItem("hexachat_lang", currentLang);
+      document.documentElement.setAttribute("lang", currentLang);
+      applyTranslations();
+      showToast(t("saveChanges"));
+    };
+
+    function applyTranslations() {
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        el.textContent = t(key);
+      });
+    }
+    applyTranslations();
+
     let authMode = "login";
     let currentUserData = null;
     let currentRoom = null;
     let activeServer = null;
     let unsubscribeActiveMessages = null;
     let unsubscribeUserDoc = null;
+    let unsubscribeTyping = null;
+    let unsubscribePeerPresence = null;
     const roomListeners = {};
     const unreadByRoom = {};
     let pendingAvatarBase64 = "";
     let pendingStatusImage = "";
     let replyToMessage = null;
+    let heartbeatTimer = null;
+    let typingStopTimer = null;
 
-    // Səs ayarı
     let soundEnabled = localStorage.getItem("hexachat_sound") !== "false";
     document.getElementById("sound-toggle-checkbox").checked = soundEnabled;
 
     window.toggleSoundSetting = (checked) => {
       soundEnabled = Boolean(checked);
       localStorage.setItem("hexachat_sound", String(soundEnabled));
-      showToast(soundEnabled ? "Bildiriş səsi açıldı" : "Bildiriş səsi söndürüldü");
     };
 
     function playNotificationSound() {
@@ -779,6 +996,88 @@
         osc.start();
         osc.stop(ctx.currentTime + 0.18);
       } catch (e) {}
+    }
+
+    function isUserTrulyOnline(userObj) {
+      if (!userObj || userObj.isOnline === false) return false;
+      const last = Number(userObj.lastSeen || 0);
+      return Date.now() - last < 45000;
+    }
+
+    async function setPresence(online) {
+      if (!auth.currentUser) return;
+      await updateDoc(doc(db, "users", auth.currentUser.uid), {
+        isOnline: Boolean(online),
+        lastSeen: Date.now()
+      }).catch(() => {});
+    }
+
+    function startPresenceHeartbeat() {
+      stopPresenceHeartbeat();
+      setPresence(true);
+      heartbeatTimer = setInterval(() => {
+        if (!document.hidden) setPresence(true);
+      }, 20000);
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+      window.addEventListener("beforeunload", handleBeforeUnload);
+    }
+
+    function handleVisibilityChange() {
+      setPresence(!document.hidden);
+    }
+
+    function handleBeforeUnload() {
+      if (!auth.currentUser) return;
+      updateDoc(doc(db, "users", auth.currentUser.uid), {
+        isOnline: false,
+        lastSeen: Date.now()
+      }).catch(() => {});
+    }
+
+    function stopPresenceHeartbeat() {
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    }
+
+    window.handleTypingInput = async () => {
+      if (!currentRoom || !currentUserData) return;
+      const typingRef = doc(db, "chats", currentRoom.id, "typing", currentUserData.uid);
+      await setDoc(typingRef, {
+        uid: currentUserData.uid,
+        username: currentUserData.username,
+        updatedAt: Date.now()
+      }).catch(() => {});
+
+      clearTimeout(typingStopTimer);
+      typingStopTimer = setTimeout(async () => {
+        await deleteDoc(typingRef).catch(() => {});
+      }, 2200);
+    };
+
+    function listenToRoomTyping(roomId) {
+      if (unsubscribeTyping) unsubscribeTyping();
+      const typingCol = collection(db, "chats", roomId, "typing");
+      unsubscribeTyping = onSnapshot(typingCol, (snap) => {
+        const bar = document.getElementById("typing-indicator-bar");
+        const txt = document.getElementById("typing-indicator-text");
+        const activeTypers = [];
+
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data.uid !== currentUserData.uid && Date.now() - Number(data.updatedAt || 0) < 3500) {
+            activeTypers.push(data.username || t("typing"));
+          }
+        });
+
+        if (activeTypers.length > 0) {
+          txt.textContent = `${activeTypers.join(", ")} ${t("typing")}`;
+          bar.classList.remove("hidden");
+        } else {
+          bar.classList.add("hidden");
+        }
+      });
     }
 
     function getLastSeen(roomId) {
@@ -842,7 +1141,7 @@
           if (newest && newest.senderId !== currentUserData.uid) {
             if (currentRoom?.id !== roomId || document.hidden) {
               playNotificationSound();
-              showToast(`${newest.senderName || "Yeni mesaj"}: ${newest.text || "[Media]"}`);
+              showToast(`${newest.senderName}: ${newest.text || "[Media]"}`);
             }
           }
         }
@@ -850,19 +1149,16 @@
       });
     }
 
-    // Stiker & Emoji
     const STICKERS = [
       { label: "Salam!", emoji: "👋✨", bg: "from-indigo-500 to-purple-600" },
       { label: "Super!", emoji: "🔥🚀", bg: "from-orange-500 to-rose-600" },
-      { label: "Gülürəm", emoji: "😂🤣", bg: "from-amber-400 to-orange-500" },
-      { label: "Sevgi", emoji: "❤️🥰", bg: "from-pink-500 to-rose-500" },
       { label: "GG WP", emoji: "🎮🏆", bg: "from-emerald-500 to-teal-600" },
-      { label: "Düşünürəm", emoji: "🤔💭", bg: "from-sky-500 to-indigo-600" },
+      { label: "Sevgi", emoji: "❤️🥰", bg: "from-pink-500 to-rose-500" },
       { label: "Parti!", emoji: "🎉🥳", bg: "from-fuchsia-500 to-purple-600" },
       { label: "Əla!", emoji: "😎👌", bg: "from-cyan-500 to-blue-600" }
     ];
 
-    const EMOJIS = ["😀","😂","🤣","😍","🥰","😎","🤩","🥳","🤔","😅","😭","😤","🔥","❤️","💯","👍","👎","👏","🙏","🎉","🚀","⚡","🎮","🎧","🎬","📸","💎","🌟"];
+    const EMOJIS = ["😀","😂","🤣","😍","🥰","😎","🤩","🥳","🤔","😅","😭","🔥","❤️","💯","👍","👏","🙏","🎉","🚀","⚡","🎮","🎧","🎬","📸"];
 
     function initMediaPickers() {
       const sGrid = document.getElementById("stickers-grid");
@@ -887,6 +1183,7 @@
           const inp = document.getElementById("message-input");
           inp.value += em;
           inp.focus();
+          handleTypingInput();
         };
         eGrid.appendChild(btn);
       });
@@ -899,7 +1196,6 @@
     window.setTheme = (theme) => {
       document.documentElement.setAttribute("data-theme", theme);
       localStorage.setItem("hexachat_theme", theme);
-      showToast("Tema yeniləndi");
     };
 
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
@@ -934,12 +1230,12 @@
         loginBtn.className = "py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition";
         signupBtn.className = "py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition";
         userWrap.classList.add("hidden");
-        submitBtn.textContent = "Daxil ol";
+        submitBtn.textContent = t("login");
       } else {
         signupBtn.className = "py-2.5 text-xs font-semibold rounded-xl bg-app-accent text-white shadow transition";
         loginBtn.className = "py-2.5 text-xs font-semibold rounded-xl text-app-muted hover:text-app-main transition";
         userWrap.classList.remove("hidden");
-        submitBtn.textContent = "Hesab Yarat";
+        submitBtn.textContent = t("signup");
       }
     };
 
@@ -962,7 +1258,9 @@
             avatar: "",
             contacts: [],
             groups: [],
-            servers: []
+            servers: [],
+            isOnline: true,
+            lastSeen: Date.now()
           });
         } else {
           await signInWithEmailAndPassword(auth, email, password);
@@ -975,6 +1273,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (unsubscribeUserDoc) unsubscribeUserDoc();
+      stopPresenceHeartbeat();
 
       if (user) {
         const userRef = doc(db, "users", user.uid);
@@ -988,9 +1287,13 @@
             avatar: "",
             contacts: [],
             groups: [],
-            servers: []
+            servers: [],
+            isOnline: true,
+            lastSeen: Date.now()
           });
         }
+
+        startPresenceHeartbeat();
 
         unsubscribeUserDoc = onSnapshot(userRef, async (docSnap) => {
           if (!docSnap.exists()) return;
@@ -1032,22 +1335,21 @@
 
     window.copyMyID = () => {
       navigator.clipboard.writeText(currentUserData.customId);
-      showToast("ID kopyalandı: " + currentUserData.customId);
+      showToast(currentUserData.customId);
     };
 
     window.copyInviteLink = () => {
       const clean = currentUserData.customId.replace("#", "");
       navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?chat=${clean}`);
-      showToast("Dəvət linki kopyalandı!");
+      showToast("Link");
     };
 
     window.copyActiveRoomCode = () => {
       if (!currentRoom?.code) return;
       navigator.clipboard.writeText(currentRoom.code);
-      showToast("Kod kopyalandı: " + currentRoom.code);
+      showToast(currentRoom.code);
     };
 
-    // STATUSLAR
     window.openStatusCreator = () => {
       pendingStatusImage = "";
       document.getElementById("status-text-input").value = "";
@@ -1068,7 +1370,7 @@
 
     window.publishStatus = async () => {
       const text = document.getElementById("status-text-input").value.trim();
-      if (!text && !pendingStatusImage) return showToast("Mətn və ya şəkil əlavə edin.");
+      if (!text && !pendingStatusImage) return;
       await addDoc(collection(db, "statuses"), {
         uid: currentUserData.uid,
         username: currentUserData.username,
@@ -1077,7 +1379,6 @@
         createdAt: Date.now()
       });
       closeModal("status-creator-modal");
-      showToast("Status paylaşıldı!");
       loadStories();
     };
 
@@ -1121,7 +1422,6 @@
       });
     }
 
-    // SUNUCU & TOPLULUQ
     window.switchRailMode = () => {
       activeServer = null;
       document.getElementById("rail-dm-btn").classList.add("active-rail");
@@ -1136,25 +1436,21 @@
     window.createServerOrCommunity = async () => {
       const type = document.getElementById("hub-type-select").value;
       const name = document.getElementById("hub-name-input").value.trim();
-      const desc = document.getElementById("hub-desc-input").value.trim() || "HexaChat icması";
-      if (!name) return showToast("Ad daxil edin.");
+      const desc = document.getElementById("hub-desc-input").value.trim() || "HexaChat";
+      if (!name) return;
 
       const code = generateRandomCode("SRV-", 5).toUpperCase();
       const serverRef = await addDoc(collection(db, "servers"), {
-        name,
-        desc,
-        type,
-        code,
+        name, desc, type, code,
         ownerId: currentUserData.uid,
         members: [currentUserData.uid],
-        channels: ["ümumi", "elanlar", "media-paylaşım"]
+        channels: ["general", "announcements", "media"]
       });
 
       await updateDoc(doc(db, "users", currentUserData.uid), { servers: arrayUnion(serverRef.id) });
       document.getElementById("hub-name-input").value = "";
       document.getElementById("hub-desc-input").value = "";
       closeModal("create-hub-modal");
-      showToast(`${type === "community" ? "Topluluq" : "Sunucu"} yaradıldı! Kod: ${code}`);
     };
 
     window.joinServerByCode = async () => {
@@ -1162,13 +1458,12 @@
       if (!code) return;
       const q = query(collection(db, "servers"), where("code", "==", code));
       const snap = await getDocs(q);
-      if (snap.empty) return showToast("Bu kodla sunucu tapılmadı.");
+      if (snap.empty) return;
 
       const srvDoc = snap.docs[0];
       await updateDoc(doc(db, "servers", srvDoc.id), { members: arrayUnion(currentUserData.uid) });
       await updateDoc(doc(db, "users", currentUserData.uid), { servers: arrayUnion(srvDoc.id) });
       closeModal("create-hub-modal");
-      showToast("Sunucuya qoşuldunuz!");
     };
 
     async function loadServersRail() {
@@ -1180,11 +1475,16 @@
         const snap = await getDoc(doc(db, "servers", id));
         if (!snap.exists()) continue;
         const srv = { id: snap.id, ...snap.data() };
-        (srv.channels || ["ümumi"]).forEach((ch) => watchRoomForNotifications(`srv_${srv.id}_${ch}`));
+        (srv.channels || []).forEach((ch) => watchRoomForNotifications(`srv_${srv.id}_${ch}`));
+
+        if (activeServer && activeServer.id === srv.id) {
+          activeServer = srv;
+          renderServerChannels();
+        }
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.title = `${srv.name}`;
+        btn.title = srv.name;
         btn.className = `server-pill server-rail-item w-12 h-12 rounded-3xl hover:rounded-2xl bg-app-card border border-app text-xs font-bold flex items-center justify-center shrink-0 ${
           activeServer?.id === srv.id ? "active-rail" : ""
         }`;
@@ -1201,7 +1501,7 @@
       if (btnEl) btnEl.classList.add("active-rail");
 
       document.getElementById("sidebar-title").textContent = srv.name;
-      document.getElementById("active-server-badge").textContent = srv.type === "community" ? "🌐 Topluluq" : "🖥️ Sunucu";
+      document.getElementById("active-server-badge").textContent = srv.type === "community" ? "🌐" : "🖥️";
       document.getElementById("active-server-code").textContent = srv.code;
       document.getElementById("active-server-desc").textContent = srv.desc;
 
@@ -1213,39 +1513,69 @@
     function renderServerChannels() {
       const list = document.getElementById("server-channels-list");
       list.innerHTML = "";
-      (activeServer.channels || ["ümumi"]).forEach((ch) => {
+      (activeServer.channels || []).forEach((ch) => {
         const roomId = `srv_${activeServer.id}_${ch}`;
         watchRoomForNotifications(roomId);
         const unread = unreadByRoom[roomId] || 0;
         const isSelected = currentRoom?.id === roomId;
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-left text-xs font-medium transition ${
+        const wrap = document.createElement("div");
+        wrap.className = `w-full px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-1 text-xs font-medium transition ${
           isSelected ? "bg-app-accent-soft text-app-accent font-semibold" : "text-app-muted hover:bg-app-elevated/60 hover:text-app-main"
         }`;
-        btn.innerHTML = `
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "flex-1 flex items-center justify-between gap-2 text-left min-w-0";
+        openBtn.innerHTML = `
           <span class="flex items-center gap-2 truncate"><span class="text-sm font-mono">#</span><span class="truncate">${ch}</span></span>
           <span data-unread-badge="${roomId}" class="${unread > 0 ? "" : "hidden"} px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white shrink-0">${unread}</span>
         `;
-        btn.onclick = () => {
+        openBtn.onclick = () => {
           openRoom({
             type: "channel",
             id: roomId,
             title: `# ${ch}`,
-            subtitle: `${activeServer.name} • Kod: ${activeServer.code}`,
+            subtitle: `${activeServer.name} • ${activeServer.code}`,
             code: activeServer.code
           });
           renderServerChannels();
         };
-        list.appendChild(btn);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.title = "Delete Channel";
+        delBtn.className = "p-1 rounded-lg text-rose-400/80 hover:text-rose-400 hover:bg-rose-500/10 shrink-0";
+        delBtn.textContent = "🗑️";
+        delBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          deleteChannelFromServer(ch);
+        };
+
+        wrap.appendChild(openBtn);
+        wrap.appendChild(delBtn);
+        list.appendChild(wrap);
       });
+    }
+
+    async function deleteChannelFromServer(chName) {
+      if (!activeServer) return;
+      const updated = (activeServer.channels || []).filter((c) => c !== chName);
+      await updateDoc(doc(db, "servers", activeServer.id), { channels: updated });
+      activeServer.channels = updated;
+      if (currentRoom?.id === `srv_${activeServer.id}_${chName}`) {
+        currentRoom = null;
+        document.getElementById("active-chat-container").classList.add("hidden");
+        document.getElementById("empty-chat-state").classList.remove("hidden");
+      }
+      renderServerChannels();
+      renderSettingsChannelsList();
     }
 
     window.copyServerCode = () => {
       if (!activeServer) return;
       navigator.clipboard.writeText(activeServer.code);
-      showToast("Sunucu kodu kopyalandı: " + activeServer.code);
+      showToast(activeServer.code);
     };
 
     window.openAddChannelModal = () => document.getElementById("add-channel-modal").classList.remove("hidden");
@@ -1260,22 +1590,107 @@
       document.getElementById("new-channel-name").value = "";
       closeModal("add-channel-modal");
       renderServerChannels();
-      showToast(`#${chName} kanalı yaradıldı!`);
+    };
+
+    let hubSettingsMode = "server";
+    window.openHubSettingsModal = async (mode) => {
+      hubSettingsMode = mode;
+      document.getElementById("hub-settings-modal").classList.remove("hidden");
+
+      if (mode === "server" && activeServer) {
+        document.getElementById("hub-settings-title").textContent = `${activeServer.name} — ${t("hubSettings")}`;
+        document.getElementById("edit-hub-name").value = activeServer.name;
+        document.getElementById("edit-hub-desc").value = activeServer.desc || "";
+        document.getElementById("edit-hub-desc-wrap").classList.remove("hidden");
+        document.getElementById("manage-channels-box").classList.remove("hidden");
+        document.getElementById("manage-group-members-box").classList.add("hidden");
+        renderSettingsChannelsList();
+      } else if (mode === "group" && currentRoom?.type === "group") {
+        const snap = await getDoc(doc(db, "groups", currentRoom.groupId));
+        const grp = snap.data() || {};
+        document.getElementById("hub-settings-title").textContent = `${grp.name || currentRoom.title} — ${t("hubSettings")}`;
+        document.getElementById("edit-hub-name").value = grp.name || currentRoom.title;
+        document.getElementById("edit-hub-desc-wrap").classList.add("hidden");
+        document.getElementById("manage-channels-box").classList.add("hidden");
+        document.getElementById("manage-group-members-box").classList.remove("hidden");
+      }
+    };
+
+    function renderSettingsChannelsList() {
+      const box = document.getElementById("settings-channels-list");
+      box.innerHTML = "";
+      (activeServer?.channels || []).forEach((ch) => {
+        const item = document.createElement("div");
+        item.className = "px-3 py-2 rounded-xl bg-app-input border border-app flex items-center justify-between text-xs";
+        item.innerHTML = `<span class="font-mono">#${ch}</span>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-2 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-[11px] font-semibold";
+        btn.textContent = "🗑️";
+        btn.onclick = () => deleteChannelFromServer(ch);
+        item.appendChild(btn);
+        box.appendChild(item);
+      });
+    }
+
+    window.saveHubEdits = async () => {
+      const newName = document.getElementById("edit-hub-name").value.trim();
+      if (!newName) return;
+
+      if (hubSettingsMode === "server" && activeServer) {
+        const newDesc = document.getElementById("edit-hub-desc").value.trim();
+        await updateDoc(doc(db, "servers", activeServer.id), { name: newName, desc: newDesc });
+        activeServer.name = newName;
+        activeServer.desc = newDesc;
+        document.getElementById("sidebar-title").textContent = newName;
+        document.getElementById("active-server-desc").textContent = newDesc;
+      } else if (hubSettingsMode === "group" && currentRoom?.type === "group") {
+        await updateDoc(doc(db, "groups", currentRoom.groupId), { name: newName });
+        currentRoom.title = newName;
+        document.getElementById("peer-username").textContent = newName;
+      }
+      closeModal("hub-settings-modal");
+    };
+
+    window.addMemberFromSettings = async () => {
+      if (currentRoom?.type !== "group") return;
+      let code = document.getElementById("add-group-member-code").value.trim();
+      if (!code) return;
+      if (!code.startsWith("#")) code = "#" + code;
+
+      const q = query(collection(db, "users"), where("customId", "==", code));
+      const snap = await getDocs(q);
+      if (snap.empty) return;
+
+      const peer = snap.docs[0].data();
+      await updateDoc(doc(db, "groups", currentRoom.groupId), { members: arrayUnion(peer.uid) });
+      await updateDoc(doc(db, "users", peer.uid), { groups: arrayUnion(currentRoom.groupId) });
+      document.getElementById("add-group-member-code").value = "";
+      showToast(peer.username);
+    };
+
+    window.leaveCurrentHub = async () => {
+      if (hubSettingsMode === "server" && activeServer) {
+        await updateDoc(doc(db, "users", currentUserData.uid), { servers: arrayRemove(activeServer.id) });
+        await updateDoc(doc(db, "servers", activeServer.id), { members: arrayRemove(currentUserData.uid) }).catch(() => {});
+        closeModal("hub-settings-modal");
+        switchRailMode("dm");
+      } else if (hubSettingsMode === "group" && currentRoom?.type === "group") {
+        await updateDoc(doc(db, "users", currentUserData.uid), { groups: arrayRemove(currentRoom.groupId) });
+        await updateDoc(doc(db, "groups", currentRoom.groupId), { members: arrayRemove(currentUserData.uid) }).catch(() => {});
+        closeModal("hub-settings-modal");
+        closeMobileChat();
+      }
     };
 
     window.openCommunityExplorer = async () => {
       document.getElementById("explorer-modal").classList.remove("hidden");
       const list = document.getElementById("public-communities-list");
-      list.innerHTML = `<p class="text-xs text-app-muted text-center py-6">Topluluqlar yüklənir...</p>`;
+      list.innerHTML = `<p class="text-xs text-app-muted text-center py-6">...</p>`;
 
       const q = query(collection(db, "servers"), where("type", "==", "community"));
       const snap = await getDocs(q);
       list.innerHTML = "";
-
-      if (snap.empty) {
-        list.innerHTML = `<p class="text-xs text-app-muted text-center py-6">Hələ açıq topluluq yaradılmayıb.</p>`;
-        return;
-      }
 
       snap.forEach((docSnap) => {
         const c = docSnap.data();
@@ -1286,17 +1701,14 @@
           <div class="min-w-0">
             <div class="font-bold text-sm truncate">${c.name}</div>
             <p class="text-xs text-app-muted truncate">${c.desc}</p>
-            <span class="text-[10px] font-mono text-app-accent">${c.members?.length || 1} üzv • ${c.code}</span>
+            <span class="text-[10px] font-mono text-app-accent">${c.members?.length || 1} • ${c.code}</span>
           </div>
-          <button type="button" class="px-3.5 py-1.5 rounded-xl ${isJoined ? "bg-app-card text-app-muted" : "bg-app-accent text-white"} text-xs font-semibold shrink-0">
-            ${isJoined ? "Qoşulmusan" : "Qoşul"}
-          </button>
+          <button type="button" class="px-3.5 py-1.5 rounded-xl bg-app-accent text-white text-xs font-semibold shrink-0">${t("join")}</button>
         `;
         card.querySelector("button").onclick = async () => {
           if (!isJoined) {
             await updateDoc(doc(db, "servers", docSnap.id), { members: arrayUnion(currentUserData.uid) });
             await updateDoc(doc(db, "users", currentUserData.uid), { servers: arrayUnion(docSnap.id) });
-            showToast(`${c.name} topluluğuna qoşuldunuz!`);
           }
           closeModal("explorer-modal");
         };
@@ -1309,13 +1721,12 @@
       window.open(`https://meet.jit.si/HexaChat_${activeServer.code}`, "_blank");
     };
 
-    // QRUPLAR
     window.openCreateGroupModal = () => document.getElementById("create-group-modal").classList.remove("hidden");
 
     window.createGroupChat = async () => {
       const name = document.getElementById("new-group-name").value.trim();
       let memberCode = document.getElementById("new-group-member-id").value.trim();
-      if (!name) return showToast("Qrup adı yazın.");
+      if (!name) return;
 
       const members = [currentUserData.uid];
       if (memberCode) {
@@ -1335,7 +1746,6 @@
       document.getElementById("new-group-name").value = "";
       document.getElementById("new-group-member-id").value = "";
       closeModal("create-group-modal");
-      showToast("Qrup yaradıldı!");
     };
 
     async function loadGroups() {
@@ -1370,7 +1780,7 @@
             <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-bold flex items-center justify-center shrink-0">👥</div>
             <div class="min-w-0">
               <div class="font-semibold text-sm truncate">${grp.name}</div>
-              <div class="text-[11px] font-mono text-app-muted">${grp.members.length} üzv • ${grp.code}</div>
+              <div class="text-[11px] font-mono text-app-muted">${grp.members.length} • ${grp.code}</div>
             </div>
           </div>
           <span data-unread-badge="${roomId}" class="${unread > 0 ? "" : "hidden"} px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white shrink-0">${unread}</span>
@@ -1380,30 +1790,13 @@
           id: roomId,
           groupId: grp.id,
           title: grp.name,
-          subtitle: `Qrup • ${grp.members.length} üzv`,
+          subtitle: `${grp.members.length} • ${grp.code}`,
           code: grp.code
         });
         list.appendChild(btn);
       }
     }
 
-    window.openAddMemberToGroup = async () => {
-      if (currentRoom?.type !== "group") return;
-      let code = prompt("Qrupa əlavə etmək istədiyiniz dostun #ID kodunu yazın:");
-      if (!code) return;
-      if (!code.startsWith("#")) code = "#" + code;
-
-      const q = query(collection(db, "users"), where("customId", "==", code));
-      const snap = await getDocs(q);
-      if (snap.empty) return showToast("Bu #ID tapılmadı.");
-
-      const peer = snap.docs[0].data();
-      await updateDoc(doc(db, "groups", currentRoom.groupId), { members: arrayUnion(peer.uid) });
-      await updateDoc(doc(db, "users", peer.uid), { groups: arrayUnion(currentRoom.groupId) });
-      showToast(`${peer.username} qrupa əlavə edildi!`);
-    };
-
-    // DM KONTAKTLAR
     async function loadContacts() {
       const listEl = document.getElementById("contacts-list");
       const countEl = document.getElementById("contacts-count");
@@ -1416,6 +1809,7 @@
         const snap = await getDoc(doc(db, "users", uid));
         if (!snap.exists()) continue;
         const peer = snap.data();
+        const online = isUserTrulyOnline(peer);
         const roomId = [currentUserData.customId, peer.customId].sort().join("_");
         watchRoomForNotifications(roomId);
         const unread = unreadByRoom[roomId] || 0;
@@ -1429,7 +1823,7 @@
           type: "dm",
           id: roomId,
           title: peer.username,
-          subtitle: `${peer.customId} • Aktiv`,
+          subtitle: peer.customId,
           avatar: peer.avatar,
           peerUid: peer.uid,
           code: peer.customId
@@ -1439,15 +1833,18 @@
           ? `<img src="${peer.avatar}" class="w-10 h-10 rounded-full object-cover border border-app shrink-0" />`
           : `<div class="w-10 h-10 rounded-full bg-app-accent text-white font-bold flex items-center justify-center shrink-0">${peer.username.charAt(0).toUpperCase()}</div>`;
 
+        const dotColor = online ? "bg-emerald-400" : "bg-slate-500";
+        const statusLabel = online ? t("online") : t("offline");
+
         btn.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
             <div class="relative shrink-0">
               ${avatarHtml}
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#111827] absolute bottom-0 right-0"></span>
+              <span class="w-2.5 h-2.5 rounded-full ${dotColor} border-2 border-[#111827] absolute bottom-0 right-0"></span>
             </div>
             <div class="min-w-0">
               <div class="font-semibold text-sm truncate">${peer.username}</div>
-              <div class="text-[10px] font-mono text-app-accent truncate">${peer.customId}</div>
+              <div class="text-[10px] ${online ? "text-emerald-400" : "text-app-muted"} truncate">${statusLabel} • <span class="font-mono">${peer.customId}</span></div>
             </div>
           </div>
           <span data-unread-badge="${roomId}" class="${unread > 0 ? "" : "hidden"} px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white shrink-0">${unread}</span>
@@ -1463,12 +1860,11 @@
       let raw = document.getElementById("search-id-input").value.trim();
       if (!raw || !currentUserData) return;
       const code = raw.startsWith("#") ? raw : "#" + raw;
-
-      if (code === currentUserData.customId) return showToast("Öz ID kodunuza yaza bilməzsiniz!");
+      if (code === currentUserData.customId) return;
 
       const q = query(collection(db, "users"), where("customId", "==", code));
       const snap = await getDocs(q);
-      if (snap.empty) return showToast("Bu #ID tapılmadı.");
+      if (snap.empty) return;
 
       const peer = snap.docs[0].data();
       await updateDoc(doc(db, "users", currentUserData.uid), { contacts: arrayUnion(peer.uid) });
@@ -1479,18 +1875,38 @@
         type: "dm",
         id: roomId,
         title: peer.username,
-        subtitle: `${peer.customId} • Aktiv`,
+        subtitle: peer.customId,
         avatar: peer.avatar,
         peerUid: peer.uid,
         code: peer.customId
       });
     };
 
-    // OTAQ AÇMA & MESAJLAR
     function openRoom(room) {
       currentRoom = room;
       clearReply();
       markRoomAsRead(room.id);
+      listenToRoomTyping(room.id);
+
+      if (unsubscribePeerPresence) unsubscribePeerPresence();
+      const dotEl = document.getElementById("peer-status-dot");
+      const presTextEl = document.getElementById("peer-presence-text");
+
+      if (room.type === "dm" && room.peerUid) {
+        dotEl.classList.remove("hidden");
+        unsubscribePeerPresence = onSnapshot(doc(db, "users", room.peerUid), (snap) => {
+          if (!snap.exists()) return;
+          const pData = snap.data();
+          const online = isUserTrulyOnline(pData);
+          dotEl.className = `w-2.5 h-2.5 rounded-full ${online ? "bg-emerald-400" : "bg-slate-500"} border-2 border-[#111827] absolute bottom-0 right-0`;
+          presTextEl.textContent = `• ${online ? t("online") : t("offline")}`;
+          presTextEl.className = online ? "text-emerald-400" : "text-app-muted";
+          document.getElementById("peer-username").textContent = pData.username;
+        });
+      } else {
+        dotEl.classList.add("hidden");
+        presTextEl.textContent = "";
+      }
 
       document.body.classList.add("mobile-chat-open");
       document.getElementById("empty-chat-state").classList.add("hidden");
@@ -1499,9 +1915,9 @@
       document.getElementById("peer-username").textContent = room.title;
       document.getElementById("peer-custom-id").textContent = room.subtitle;
 
-      const addMemBtn = document.getElementById("add-member-btn");
-      if (room.type === "group") addMemBtn.classList.remove("hidden");
-      else addMemBtn.classList.add("hidden");
+      const grpBtn = document.getElementById("group-settings-btn");
+      if (room.type === "group") grpBtn.classList.remove("hidden");
+      else grpBtn.classList.add("hidden");
 
       const img = document.getElementById("peer-avatar-img");
       const fb = document.getElementById("peer-avatar-fallback");
@@ -1523,17 +1939,6 @@
         const box = document.getElementById("messages-box");
         box.innerHTML = "";
 
-        if (snapshot.empty) {
-          box.innerHTML = `
-            <div class="h-full flex items-center justify-center text-center">
-              <div class="px-4 py-2 rounded-xl bg-app-card border border-app text-xs text-app-muted">
-                İlk mesajı, şəkli, videonu və ya stikeri göndərin ✨
-              </div>
-            </div>
-          `;
-          return;
-        }
-
         snapshot.forEach((docSnap) => {
           const m = docSnap.data();
           const isMe = m.senderId === currentUserData.uid;
@@ -1547,7 +1952,7 @@
           if (!isMe && currentRoom.type !== "dm") {
             const senderTag = document.createElement("span");
             senderTag.className = "text-[11px] font-semibold text-app-accent mb-0.5 px-1";
-            senderTag.textContent = m.senderName || "İstifadəçi";
+            senderTag.textContent = m.senderName || "";
             row.appendChild(senderTag);
           }
 
@@ -1596,11 +2001,7 @@
 
           const footer = document.createElement("div");
           footer.className = "flex items-center gap-2 mt-1 px-1 text-[10px] text-app-muted";
-          footer.innerHTML = `
-            <span>${timeStr}</span>
-            <button type="button" class="opacity-0 group-hover:opacity-100 hover:text-app-accent transition">Cavabla</button>
-          `;
-          footer.querySelector("button").onclick = () => setReply(m.text || "[Media]");
+          footer.innerHTML = `<span>${timeStr}</span>`;
           row.appendChild(footer);
 
           box.appendChild(row);
@@ -1612,19 +2013,11 @@
 
     window.closeMobileChat = () => document.body.classList.remove("mobile-chat-open");
 
-    function setReply(text) {
-      replyToMessage = text;
-      document.getElementById("reply-preview-text").textContent = text;
-      document.getElementById("reply-preview-bar").classList.remove("hidden");
-      document.getElementById("message-input").focus();
-    }
-
     window.clearReply = () => {
       replyToMessage = null;
       document.getElementById("reply-preview-bar").classList.add("hidden");
     };
 
-    // MEDİA & STİKER
     window.toggleStickerPanel = () => document.getElementById("sticker-emoji-panel").classList.toggle("hidden");
 
     window.switchMediaPickerTab = (tab) => {
@@ -1650,6 +2043,7 @@
         createdAt: serverTimestamp(),
         ...payload
       });
+      await deleteDoc(doc(db, "chats", currentRoom.id, "typing", currentUserData.uid)).catch(() => {});
       clearReply();
 
       if (currentRoom.type === "dm" && currentRoom.peerUid) {
@@ -1671,19 +2065,14 @@
 
     async function sendSticker(st) {
       document.getElementById("sticker-emoji-panel").classList.add("hidden");
-      await dispatchPayload({
-        type: "sticker",
-        text: st.label,
-        stickerEmoji: st.emoji,
-        stickerBg: st.bg
-      });
+      await dispatchPayload({ type: "sticker", text: st.label, stickerEmoji: st.emoji, stickerBg: st.bg });
     }
 
     window.handleSendImage = (e) => {
       const file = e.target.files[0];
       if (!file) return;
       compressImage(file, 720, async (base64) => {
-        await dispatchPayload({ type: "image", text: "🖼️ Şəkil", mediaUrl: base64 });
+        await dispatchPayload({ type: "image", text: "🖼️", mediaUrl: base64 });
       });
     };
 
@@ -1694,7 +2083,7 @@
       if (!url) return;
       document.getElementById("video-url-input").value = "";
       closeModal("video-modal");
-      await dispatchPayload({ type: "video", text: "🎬 Video", mediaUrl: url });
+      await dispatchPayload({ type: "video", text: "🎬", mediaUrl: url });
     };
 
     function compressImage(file, maxWidth, callback) {
@@ -1714,10 +2103,10 @@
       reader.readAsDataURL(file);
     }
 
-    // AYARLAR
     window.openSettings = () => {
       pendingAvatarBase64 = currentUserData.avatar || "";
       document.getElementById("settings-username-input").value = currentUserData.username;
+      document.getElementById("language-select").value = currentLang;
       document.getElementById("sound-toggle-checkbox").checked = soundEnabled;
       updateSettingsAvatarPreview();
       document.getElementById("settings-modal").classList.remove("hidden");
@@ -1753,18 +2142,21 @@
 
     window.saveProfileSettings = async () => {
       const newName = document.getElementById("settings-username-input").value.trim();
-      if (!newName) return showToast("Ad boş ola bilməz.");
+      if (!newName) return;
       await updateDoc(doc(db, "users", currentUserData.uid), {
         username: newName,
         avatar: pendingAvatarBase64
       });
       closeModal("settings-modal");
-      showToast("Profil yeniləndi!");
     };
 
     window.logoutUser = async () => {
+      await setPresence(false);
+      stopPresenceHeartbeat();
       if (unsubscribeActiveMessages) unsubscribeActiveMessages();
       if (unsubscribeUserDoc) unsubscribeUserDoc();
+      if (unsubscribeTyping) unsubscribeTyping();
+      if (unsubscribePeerPresence) unsubscribePeerPresence();
       await signOut(auth);
       closeModal("settings-modal");
     };
