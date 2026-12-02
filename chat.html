@@ -170,6 +170,34 @@
       background-color: var(--accent);
       color: #ffffff;
     }
+  
+    /* Responsive call media and touch controls. */
+    #call-stage { position:relative; max-height:min(58dvh,620px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding-bottom:max(12px,env(safe-area-inset-bottom)); }
+    .call-action-row { flex-wrap:wrap; }
+    .call-control-btn { min-height:42px; }
+    .call-video-card { min-height:180px; height:clamp(190px,32dvh,340px); }
+    .call-video-grid.hidden, .call-video-card.hidden { display:none !important; }
+    .call-remote-audio { position:fixed; width:1px; height:1px; left:-10px; bottom:0; opacity:0; pointer-events:none; }
+    .voice-note-audio { display:block; width:min(100%,320px); min-height:40px; }
+    @media (max-width:767px) {
+      #call-stage { max-height:min(58dvh,560px); padding-left:max(10px,env(safe-area-inset-left)); padding-right:max(10px,env(safe-area-inset-right)); }
+      .call-stage-header { align-items:flex-start; gap:8px; flex-direction:column; }
+      .call-action-row { width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+      .call-control-btn { min-width:0; min-height:46px; padding:7px 4px !important; justify-content:center; border-radius:14px; }
+      .call-control-label { display:none; }
+      .call-video-grid { display:block; position:relative; min-height:0; }
+      .call-video-grid.local-only { min-height:190px; }
+      .call-video-grid.local-only .call-local-card { position:relative; inset:auto; width:100%; min-height:190px; height:auto; aspect-ratio:16/9; }
+      .call-video-card.call-remote-card { min-height:190px; height:min(40dvh,340px); }
+      .call-video-card.call-local-card { position:absolute; z-index:2; top:9px; right:9px; width:clamp(86px,28vw,132px); min-height:0; height:auto; aspect-ratio:3/4; border:2px solid rgba(255,255,255,.78); box-shadow:0 8px 24px rgba(0,0,0,.4); }
+      #call-stage video { object-fit:contain; }
+      #message-input,#voice-rec-btn,#message-send-btn { min-height:44px; }
+    }
+    @media (max-height:620px) and (max-width:767px) {
+      #call-stage { max-height:49dvh; }
+      .call-video-card.call-remote-card { min-height:150px; height:31dvh; }
+    }
+
   </style>
 </head>
 <body class="flex flex-col">
@@ -211,7 +239,7 @@
         </div>
         <div class="flex items-center gap-2">
           <h1 class="text-2xl font-bold tracking-tight">HexaChat</h1>
-          <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" data-i18n="online">Onlayn</span>
+          
         </div>
         <p class="text-xs text-app-muted mt-1.5 max-w-xs" data-i18n="authSubtitle">
           Şəxsi mesajlar, qruplar, sunucular, topluluqlar, zəng & ekran yayımı
@@ -264,7 +292,7 @@
           <span id="total-unread-rail" class="hidden -top-1 -right-1 absolute px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
         </button>
 
-        <button type="button" id="rail-explore-btn" onclick="openCommunityExplorer()" title="Communities" class="server-pill w-12 h-12 rounded-3xl hover:rounded-2xl bg-app-card border border-app text-emerald-400 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition">
+        <button type="button" id="rail-explore-btn" onclick="openCommunityExplorer()" title="Kəşf et" class="server-pill w-12 h-12 rounded-3xl hover:rounded-2xl bg-app-card border border-app text-emerald-400 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="10"/>
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
@@ -447,6 +475,22 @@
             </div>
           </div>
         </div>
+
+        <div id="explore-sidebar-content" class="hidden flex-1 flex-col min-h-0 overflow-hidden">
+          <div class="p-3 border-b border-app">
+            <h2 class="font-bold text-sm mb-3">Kəşf et</h2>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-app-input border border-app">
+              <button id="explore-tab-communities" type="button" onclick="loadExploreCatalog('community')" class="py-2 rounded-lg bg-app-accent text-white text-[11px] font-semibold">Topluluqlar</button>
+              <button id="explore-tab-servers" type="button" onclick="loadExploreCatalog('server')" class="py-2 rounded-lg text-app-muted hover:text-app-main text-[11px] font-semibold">Açıq sunucular</button>
+            </div>
+          </div>
+          <div id="explore-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-2.5 space-y-2.5">
+            <p class="text-xs text-app-muted text-center py-6">Topluluqlar və açıq sunucular burada görünəcək.</p>
+          </div>
+          <div class="p-3 border-t border-app">
+            <button type="button" onclick="openCreateHubModal()" class="w-full py-2 rounded-xl bg-app-elevated border border-app text-xs font-semibold">+ Sunucu / Topluluq yarat</button>
+          </div>
+        </div>
       </aside>
     </div>
 
@@ -461,31 +505,33 @@
             <span id="call-status-label" class="text-xs font-bold text-white">Canlı Zəng</span>
             <span id="call-timer" class="text-xs font-mono text-app-muted">00:00</span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="toggle-mic-btn" onclick="toggleCallMic()" class="px-3 py-1.5 rounded-xl bg-app-card border border-app text-xs font-medium text-white flex items-center gap-1.5">
+          <div class="call-action-row flex items-center gap-1.5">
+            <button type="button" id="toggle-mic-btn" aria-label="Mikrofonu söndür və ya yandır" title="Mikrofon" onclick="toggleCallMic()" class="call-control-btn px-3 py-1.5 rounded-xl bg-app-card border border-app text-xs font-medium text-white flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
-              <span data-i18n="mic">Mikrofon</span>
+              <span class="call-control-label" data-i18n="mic">Mikrofon</span>
             </button>
-            <button type="button" id="toggle-cam-btn" onclick="toggleCallCamera()" class="px-3 py-1.5 rounded-xl bg-app-card border border-app text-xs font-medium text-white flex items-center gap-1.5">
+            <button type="button" id="toggle-cam-btn" aria-label="Kameranı söndür və ya yandır" title="Kamera" onclick="toggleCallCamera()" class="call-control-btn px-3 py-1.5 rounded-xl bg-app-card border border-app text-xs font-medium text-white flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-              <span data-i18n="camera">Kamera</span>
+              <span class="call-control-label" data-i18n="camera">Kamera</span>
             </button>
-            <button type="button" id="toggle-screen-btn" onclick="toggleScreenShare()" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" id="toggle-screen-btn" aria-label="Ekran paylaşımını başlad və ya dayandır" title="Ekran paylaşımı" onclick="toggleScreenShare()" class="call-control-btn px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-              <span data-i18n="screenShare">Ekran</span>
+              <span class="call-control-label" data-i18n="screenShare">Ekran</span>
             </button>
-            <button type="button" onclick="endActiveCall()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold" data-i18n="hangup">Bitir</button>
+            <button type="button" onclick="endActiveCall()" aria-label="Zəngi bitir" title="Zəngi bitir" class="call-control-btn px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold" data-i18n="hangup">Bitir</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="relative rounded-2xl bg-app-card border border-app overflow-hidden h-44 sm:h-52 flex items-center justify-center">
-            <video id="remote-video" autoplay playsinline class="w-full h-full object-contain bg-black"></video>
+        <button type="button" id="enable-call-audio" class="hidden mx-auto mb-2 px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold" onclick="enableCallAudio()">Səsi aç</button>
+        <audio id="remote-audio" class="call-remote-audio" autoplay playsinline></audio>
+        <div id="call-media-grid" class="call-video-grid hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div id="remote-video-card" class="call-video-card call-remote-card relative rounded-2xl bg-app-card border border-app overflow-hidden flex items-center justify-center">
+            <video id="remote-video" autoplay playsinline webkit-playsinline muted class="w-full h-full object-contain bg-black"></video>
             <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/60 text-[10px] font-mono text-white" data-i18n="remoteStream">Qarşı Tərəf</span>
           </div>
-          <div class="relative rounded-2xl bg-app-card border border-app overflow-hidden h-44 sm:h-52 flex items-center justify-center">
-            <video id="local-video" autoplay playsinline muted class="w-full h-full object-contain bg-black"></video>
-            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/60 text-[10px] font-mono text-white" data-i18n="yourStream">Sənin Yayımın</span>
+          <div id="local-video-card" class="call-video-card call-local-card relative rounded-2xl bg-app-card border border-app overflow-hidden flex items-center justify-center">
+            <video id="local-video" autoplay playsinline webkit-playsinline muted class="w-full h-full object-contain bg-black"></video>
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/60 text-[10px] font-mono text-white" data-i18n="yourStream">Sənin yayımın</span>
           </div>
         </div>
       </div>
@@ -506,7 +552,7 @@
         <div class="flex flex-wrap items-center justify-center gap-2 mt-5">
           <button type="button" onclick="openCreateGroupModal()" class="px-3.5 py-2 rounded-xl bg-app-card border border-app text-xs font-medium hover:border-indigo-500/50 transition"><span data-i18n="createGroup">Qrup Yarat</span></button>
           <button type="button" onclick="openCreateHubModal()" class="px-3.5 py-2 rounded-xl bg-app-card border border-app text-xs font-medium hover:border-indigo-500/50 transition"><span data-i18n="serverCommunity">Sunucu / Topluluq</span></button>
-          <button type="button" onclick="openCommunityExplorer()" class="px-3.5 py-2 rounded-xl bg-app-accent-soft text-app-accent text-xs font-semibold transition"><span data-i18n="explore">Kəşf Et</span></button>
+        <button type="button" onclick="openCommunityExplorer()" class="px-3.5 py-2 rounded-xl bg-app-accent-soft text-app-accent text-xs font-semibold transition"><span data-i18n="explore">Kəşf Et</span></button>
         </div>
       </div>
 
@@ -589,7 +635,14 @@
           <div id="emojis-grid" class="hidden flex flex-wrap gap-2.5 max-h-36 overflow-y-auto custom-scroll text-xl"></div>
         </div>
 
-        <!-- Mesaj Yazma Formu (Peşəkar SVG İkonlarla) -->
+        <div id="voice-recording-bar" role="status" aria-live="polite" class="hidden items-center gap-3 px-3 py-2.5 bg-rose-500/10 border-t border-rose-500/25">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+          <span class="text-xs font-semibold text-rose-300">Səs yazılır</span>
+          <span id="voice-rec-timer" class="text-xs font-mono text-app-main">00:00</span><span class="flex-1"></span>
+          <button type="button" onclick="cancelVoiceRecording()" aria-label="Yazını ləğv et" title="Ləğv et" class="w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <button type="button" onclick="stopAndSendVoiceNote()" aria-label="Səsli mesajı göndər" title="Səsli mesajı göndər" class="w-10 h-10 rounded-xl bg-app-accent text-white flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg></button>
+        </div>
+        <!-- Mesaj Yazma Formu -->
         <form onsubmit="sendMessage(event)" class="p-2.5 sm:p-3 bg-app-sidebar border-t border-app flex items-center gap-1.5 sm:gap-2 shrink-0">
           <label title="Image" class="w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted hover:text-indigo-400 hover:border-indigo-500/40 cursor-pointer transition flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -604,10 +657,13 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
           </button>
 
+          <button type="button" id="voice-rec-btn" onclick="toggleVoiceNoteRecording()" title="Səsli mesaj yaz" aria-label="Səsli mesaj yaz" class="w-10 h-10 rounded-xl bg-app-input border border-app text-app-muted hover:text-rose-400 hover:border-rose-500/40 transition flex items-center justify-center shrink-0">
+            <svg id="voice-rec-mic-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.5a6.5 6.5 0 006.5-6.5v-1m-13 0v1a6.5 6.5 0 006.5 6.5m0 0V22m-4 0h8m-4-3.5V22m0-12V4a3 3 0 116 0v6a3 3 0 11-6 0z"/></svg>
+            <svg id="voice-rec-stop-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
           <input type="text" id="message-input" oninput="handleTypingInput()" autocomplete="off" placeholder="..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none focus:border-indigo-500 transition" />
 
-          <button type="submit" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow shrink-0 transition flex items-center gap-1.5">
-            <span class="hidden sm:inline" data-i18n="send">Göndər</span>
+          <button id="message-send-btn" type="submit" aria-label="Mesajı göndər" title="Mesajı göndər" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow shrink-0 transition flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           </button>
         </form>
@@ -657,6 +713,7 @@
           <button type="button" id="view-prof-dm-btn" class="flex-1 py-2.5 rounded-xl bg-app-accent text-white text-xs font-semibold shadow" data-i18n="messageUser">Mesaj Yaz</button>
           <button type="button" id="view-prof-call-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow" data-i18n="callUser">Zəng Et</button>
         </div>
+        <button type="button" id="view-prof-block-btn" class="hidden w-full py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-400 text-xs font-semibold">Blokla</button>
       </div>
     </div>
   </div>
@@ -774,7 +831,7 @@
       <div class="space-y-4">
         <div>
           <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1" data-i18n="type">Növ</label>
-          <select id="hub-type-select" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none">
+          <select id="hub-type-select" onchange="syncDiscoverability()" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none">
             <option value="server">Sunucu (Server)</option>
             <option value="community">Topluluq (Community)</option>
           </select>
@@ -787,6 +844,10 @@
           <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1" data-i18n="description">Açıqlama</label>
           <input type="text" id="hub-desc-input" placeholder="..." class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
         </div>
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-app-input border border-app text-xs text-app-muted">
+          <input id="hub-public-listing" type="checkbox" class="mt-0.5 accent-indigo-500" />
+          <span><strong class="text-app-main">Kəşf bölməsində göstər</strong><br />Aktiv olduqda bu icma və ya sunucunun adı Kəşf tabında görünəcək.</span>
+        </label>
         <button type="button" onclick="createServerOrCommunity()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold shadow-lg" data-i18n="create">Yarat</button>
         <div class="pt-3 border-t border-app">
           <label class="block text-[11px] font-semibold uppercase text-app-muted mb-1.5" data-i18n="joinByCode">Kod ilə Qoşul</label>
@@ -833,11 +894,25 @@
       </div>
       <div class="space-y-4">
         <textarea id="status-text-input" rows="3" class="w-full p-3.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none"></textarea>
-        <label class="block w-full p-3 rounded-xl bg-app-input border border-dashed border-app text-center text-xs text-app-muted cursor-pointer">
-          <span data-i18n="addPhoto">Şəkil Seç</span>
-          <input type="file" accept="image/*" onchange="handleStatusImageSelect(event)" class="hidden" />
-        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block p-3 rounded-xl bg-app-input border border-dashed border-app text-center text-xs text-app-muted cursor-pointer">
+            Şəkil seç
+            <input id="status-image-file" type="file" accept="image/*" onchange="handleStatusImageSelect(event)" class="hidden" />
+          </label>
+          <label class="block p-3 rounded-xl bg-app-input border border-dashed border-app text-center text-xs text-app-muted cursor-pointer">
+            MP4 video seç
+            <input id="status-video-file" type="file" accept="video/mp4,.mp4" onchange="handleStatusVideoSelect(event)" class="hidden" />
+          </label>
+        </div>
         <img id="status-preview-img" class="hidden w-full max-h-48 object-cover rounded-xl border border-app" />
+        <video id="status-preview-video" class="hidden w-full max-h-56 rounded-xl border border-app bg-black" controls playsinline></video>
+        <label class="block text-xs text-app-muted">
+          Kimlər görsün?
+          <select id="status-visibility" class="mt-1 w-full p-2.5 rounded-xl bg-app-input border border-app text-app-main">
+            <option value="contacts">Yalnız kontaktlarım</option>
+            <option value="public">Bütün HexaChat istifadəçiləri</option>
+          </select>
+        </label>
         <button type="button" onclick="publishStatus()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold" data-i18n="share">Paylaş</button>
       </div>
     </div>
@@ -847,12 +922,13 @@
     <div class="w-full max-w-md bg-app-card border border-app rounded-3xl p-6 text-center space-y-4" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between border-b border-app pb-3">
         <div class="text-left">
-          <div id="viewer-status-user" class="font-bold text-sm"></div>
+          <button id="viewer-status-user" type="button" onclick="openStatusOwnerProfile()" class="font-bold text-sm hover:text-app-accent"></button>
           <div id="viewer-status-time" class="text-[10px] text-app-muted"></div>
         </div>
         <button type="button" onclick="closeModal('status-viewer-modal')" class="p-1.5 rounded-xl bg-app-input text-xs">✕</button>
       </div>
       <img id="viewer-status-img" class="hidden w-full max-h-80 object-contain rounded-2xl mx-auto" />
+      <video id="viewer-status-video" class="hidden w-full max-h-[55dvh] rounded-2xl mx-auto bg-black" controls playsinline></video>
       <p id="viewer-status-text" class="text-base font-medium leading-relaxed py-4"></p>
     </div>
   </div>
@@ -865,8 +941,13 @@
         <button type="button" onclick="closeModal('video-modal')" class="p-1.5 rounded-xl bg-app-input border border-app text-xs">✕</button>
       </div>
       <div class="space-y-4">
-        <input type="url" id="video-url-input" placeholder="https://youtube.com/watch?v=... / .mp4" class="w-full px-3.5 py-2.5 rounded-xl bg-app-input border border-app text-sm focus:outline-none" />
-        <button type="button" onclick="sendVideoLink()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold" data-i18n="send">Göndər</button>
+        <label class="block w-full p-4 rounded-xl bg-app-input border border-dashed border-app text-center text-sm text-app-muted cursor-pointer">
+          Cihazdan MP4 video seç
+          <input id="chat-video-file" type="file" accept="video/mp4,.mp4" onchange="updateSelectedVideoName(event)" class="block w-full mt-3 text-xs" />
+        </label>
+        <p id="selected-video-name" class="text-xs text-app-muted break-all"></p>
+        <p class="text-[11px] text-app-muted">Maksimum ölçü: 25 MB. Link əlavə edilmir; video Firebase Storage-a yüklənir.</p>
+        <button type="button" onclick="sendVideoFile()" class="w-full py-2.5 rounded-xl bg-app-accent text-white text-sm font-semibold">Videonu göndər</button>
       </div>
     </div>
   </div>
@@ -982,6 +1063,7 @@
   </div>
 
   <!-- ================= FIREBASE SDK + WEBRTC ZƏNG + EKRAN PAYLAŞMA ================= -->
+  <script src="firebase-config.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1009,24 +1091,15 @@
       arrayUnion,
       arrayRemove
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBfqw5Z9394hyYwP4vHXuimhrvmtYu4WYc",
-      authDomain: "hexachat-aad3b.firebaseapp.com",
-      projectId: "hexachat-aad3b",
-      storageBucket: "hexachat-aad3b.firebasestorage.app",
-      messagingSenderId: "683207964836",
-      appId: "1:683207964836:web:a5e7b4cbfc82744e764e31",
-      measurementId: "G-VT5H8N9L9Q"
-    };
-
-    const firebaseConfigured =
-      typeof firebaseConfig.apiKey === "string" &&
-      firebaseConfig.apiKey.trim() !== "" &&
-      firebaseConfig.apiKey !== "YOUR_FIREBASE_WEB_API_KEY";
-    const app = firebaseConfigured ? initializeApp(firebaseConfig) : null;
-    const auth = app ? getAuth(app) : null;
-    const db = app ? getFirestore(app) : null;
+    const firebaseConfig = window.HEXACHAT_FIREBASE_CONFIG || {};
+    const firebaseConfigFields = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+    const firebaseConfigured = firebaseConfigFields.every((field) => firebaseConfig[field] && !String(firebaseConfig[field]).includes("YOUR_"));
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
 
     // ================= 5 DİL =================
     const TRANSLATIONS = {
@@ -1324,6 +1397,10 @@
     const unreadByRoom = {};
     let pendingAvatarBase64 = "";
     let pendingStatusImage = "";
+    let pendingStatusVideoFile = null;
+    let pendingStatusVideoObjectUrl = "";
+    let selectedChatVideoFile = null;
+    let viewedStatusOwnerUid = null;
     let replyToMessage = null;
     let heartbeatTimer = null;
     let typingStopTimer = null;
@@ -1341,12 +1418,28 @@
     let micMuted = false;
     let camOff = false;
     let isSharingScreen = false;
+    let hasRemoteVideoTrack = false;
+    let remoteAudioStream = null;
+    let unsubscribeIceCandidates = null;
+    let callConnectionWarningShown = false;
+    let voiceNoteRecorder = null;
+    let voiceNoteStream = null;
+    let voiceNoteChunks = [];
+    let voiceNoteTimer = null;
+    let voiceNoteTimeout = null;
+    let voiceNoteStartedAt = 0;
+    let voiceNoteRoomId = null;
+    let discardVoiceNote = false;
 
+    // Use authenticated, short-lived TURN entries in window.HEXACHAT_TURN_SERVERS for restrictive networks.
+    const TURN_ICE_SERVERS = Array.isArray(window.HEXACHAT_TURN_SERVERS) ? window.HEXACHAT_TURN_SERVERS : [];
     const RTC_CONFIG = {
       iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" }
-      ]
+        { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+        ...TURN_ICE_SERVERS
+      ],
+      iceCandidatePoolSize: 8,
+      bundlePolicy: "max-bundle"
     };
 
     // ================= TELEFON / MOBİL / WEB BİLDİRİŞ + SƏS =================
@@ -1614,7 +1707,18 @@
       localStorage.setItem("hexachat_theme", theme);
     };
 
-    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+    window.closeModal = (id) => {
+      document.getElementById(id)?.classList.add("hidden");
+      if (id === "status-viewer-modal") {
+        const video = document.getElementById("viewer-status-video");
+        video.pause(); video.removeAttribute("src"); video.load();
+      }
+      if (id === "video-modal") {
+        selectedChatVideoFile = null;
+        const input = document.getElementById("chat-video-file");
+        if (input) input.value = "";
+      }
+    };
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -1663,7 +1767,7 @@
       e.preventDefault();
       if (!firebaseConfigured) {
         const errBox = document.getElementById("auth-error");
-        errBox.textContent = "Firebase konfiqurasiyası tamamlanmayıb. chat.html faylında YOUR_FIREBASE_WEB_API_KEY yerinə bu Firebase layihəsinin Web API açarını daxil edin.";
+        errBox.textContent = "Firebase bağlantısı hazır deyil. Əvvəlcə firebase-config.js faylındakı YOUR_ nümunələrini öz Firebase layihənizin Web konfiqurasiyası ilə əvəz edin.";
         errBox.classList.remove("hidden");
         return;
       }
@@ -1688,6 +1792,7 @@
             customId: generateRandomCode("#", 6),
             avatar: "",
             contacts: [],
+            blockedUsers: [],
             groups: [],
             servers: [],
             isOnline: true,
@@ -1702,7 +1807,13 @@
       }
     };
 
-    if (auth) onAuthStateChanged(auth, async (user) => {
+    if (!firebaseConfigured) {
+      const errBox = document.getElementById("auth-error");
+      errBox.textContent = "İlk istifadədən əvvəl firebase-config.js faylını öz Firebase Web konfiqurasiyanızla doldurun.";
+      errBox.classList.remove("hidden");
+    }
+
+    if (firebaseConfigured) onAuthStateChanged(auth, async (user) => {
       if (unsubscribeUserDoc) unsubscribeUserDoc();
       if (unsubscribeIncomingCalls) unsubscribeIncomingCalls();
       stopPresenceHeartbeat();
@@ -1723,6 +1834,7 @@
             customId: generateRandomCode("#", 6),
             avatar: "",
             contacts: [],
+            blockedUsers: [],
             groups: [],
             servers: [],
             isOnline: true,
@@ -1838,7 +1950,9 @@
 
       const dmBtn = document.getElementById("view-prof-dm-btn");
       const callBtn = document.getElementById("view-prof-call-btn");
+      const blockBtn = document.getElementById("view-prof-block-btn");
       if (u.uid === currentUserData.uid) {
+        blockBtn.classList.add("hidden");
         dmBtn.textContent = t("profileTab");
         dmBtn.onclick = () => {
           closeModal("profile-view-modal");
@@ -1846,10 +1960,44 @@
         };
         callBtn.classList.add("hidden");
       } else {
-        dmBtn.textContent = t("messageUser");
-        callBtn.classList.remove("hidden");
+        const blockedUsers = currentUserData.blockedUsers || [];
+        const isBlocked = blockedUsers.includes(u.uid);
+        blockBtn.classList.remove("hidden");
+        blockBtn.textContent = isBlocked ? "Blokdan çıxar" : "Blokla";
+        dmBtn.textContent = isBlocked ? "Bloklanıb" : t("messageUser");
+        dmBtn.disabled = isBlocked;
+        callBtn.classList.toggle("hidden", isBlocked);
+        blockBtn.onclick = async () => {
+          const nextBlocked = !((currentUserData.blockedUsers || []).includes(u.uid));
+          await updateDoc(doc(db, "users", currentUserData.uid), {
+            blockedUsers: nextBlocked ? arrayUnion(u.uid) : arrayRemove(u.uid)
+          });
+          const set = new Set(currentUserData.blockedUsers || []);
+          if (nextBlocked) set.add(u.uid); else set.delete(u.uid);
+          currentUserData.blockedUsers = [...set];
+          const isNowBlocked = currentUserData.blockedUsers.includes(u.uid);
+          dmBtn.disabled = isNowBlocked;
+          dmBtn.textContent = isNowBlocked ? "Bloklanıb" : t("messageUser");
+          callBtn.classList.toggle("hidden", isNowBlocked);
+          blockBtn.textContent = isNowBlocked ? "Blokdan çıxar" : "Blokla";
+          if (isNowBlocked && currentRoom?.type === "dm" && currentRoom.peerUid === u.uid) {
+            currentRoom = null;
+            if (unsubscribeActiveMessages) unsubscribeActiveMessages();
+            if (unsubscribeTyping) unsubscribeTyping();
+            if (unsubscribePeerPresence) unsubscribePeerPresence();
+            unsubscribeActiveMessages = unsubscribeTyping = unsubscribePeerPresence = null;
+            document.body.classList.remove("mobile-chat-open");
+            document.getElementById("active-chat-container").classList.add("hidden");
+            document.getElementById("empty-chat-state").classList.remove("hidden");
+          }
+          await loadContacts();
+          await loadStories();
+          showToast(isNowBlocked ? "İstifadəçi bloklandı." : "Blok götürüldü.");
+        };
         dmBtn.onclick = async () => {
+          if ((currentUserData.blockedUsers || []).includes(u.uid)) { showToast("Bloklanmış istifadəçiyə yaza bilməzsiniz."); return; }
           await updateDoc(doc(db, "users", currentUserData.uid), { contacts: arrayUnion(u.uid) });
+          currentUserData.contacts = [...new Set([...(currentUserData.contacts || []), u.uid])];
           closeModal("profile-view-modal");
           const roomId = [currentUserData.customId, u.customId].sort().join("_");
           openRoom({
@@ -1863,6 +2011,7 @@
           });
         };
         callBtn.onclick = () => {
+          if ((currentUserData.blockedUsers || []).includes(u.uid)) { showToast("Bloklanmış istifadəçiyə zəng edə bilməzsiniz."); return; }
           closeModal("profile-view-modal");
           startDirectCall(u.uid, u.username, "voice");
         };
@@ -1887,13 +2036,18 @@
       const q = query(collection(db, "calls"), where("calleeId", "==", myUid), where("status", "==", "ringing"));
       unsubscribeIncomingCalls = onSnapshot(q, (snap) => {
         const banner = document.getElementById("incoming-call-banner");
-        if (snap.empty) {
+        const blocked = new Set(currentUserData?.blockedUsers || []);
+        const allowedCalls = snap.docs.filter((callSnap) => !blocked.has(callSnap.data().callerId));
+        snap.docs.filter((callSnap) => blocked.has(callSnap.data().callerId)).forEach((callSnap) => {
+          updateDoc(doc(db, "calls", callSnap.id), { status: "declined" }).catch(() => {});
+        });
+        if (!allowedCalls.length) {
           incomingCallData = null;
           banner.classList.add("hidden");
           banner.classList.remove("flex");
           return;
         }
-        const docSnap = snap.docs[0];
+        const docSnap = allowedCalls[0];
         incomingCallData = { id: docSnap.id, ...docSnap.data() };
         document.getElementById("incoming-caller-name").textContent = incomingCallData.callerName || "HexaChat";
         document.getElementById("incoming-call-type").textContent = `${(incomingCallData.mode || "voice").toUpperCase()}`;
@@ -1903,70 +2057,138 @@
       });
     }
 
+    function ensureCallMediaSupport() {
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error("Zəng üçün saytı HTTPS üzərindən və ya localhost-da aç.");
+    }
+
+    function getCallAudioConstraints() {
+      return { echoCancellation: gOpt("g27_echo_cancel"), noiseSuppression: gOpt("g28_noise_supp"), autoGainControl: gOpt("g29_auto_gain") };
+    }
+
+    function getCallVideoConstraints() {
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      return { facingMode: { ideal: "user" }, width: { ideal: mobile ? 640 : 1280, max: mobile ? 1280 : 1920 }, height: { ideal: mobile ? 480 : 720, max: mobile ? 720 : 1080 }, frameRate: { ideal: 24, max: 30 } };
+    }
+
     async function setupLocalMedia(mode) {
+      ensureCallMediaSupport();
       if (mode === "screen") {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-          showToast("Screen share unsupported on this device");
-          return null;
-        }
-        screenStream = await navigator.mediaDevices.getDisplayMedia({
-          video: true,
-          audio: gOpt("g30_screen_audio")
-        });
-        try {
-          const micOnly = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-          micOnly.getAudioTracks().forEach((tr) => screenStream.addTrack(tr));
-        } catch (e) {}
+        if (!navigator.mediaDevices.getDisplayMedia) throw new Error("Bu brauzer telefondan ekran paylaşımını dəstəkləmir.");
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 30 } }, audio: Boolean(gOpt("g30_screen_audio")) });
+        try { localStream = await navigator.mediaDevices.getUserMedia({ audio: getCallAudioConstraints(), video: false }); }
+        catch (error) { screenStream.getTracks().forEach((track) => track.stop()); screenStream = null; throw error; }
         isSharingScreen = true;
         document.getElementById("local-video").srcObject = screenStream;
-        return screenStream;
+        const displayTrack = screenStream.getVideoTracks()[0];
+        if (displayTrack) displayTrack.onended = () => { void stopScreenShareTrack(); };
+        updateCallMediaLayout();
+        return localStream;
       }
-
-      const constraints = {
-        audio: {
-          echoCancellation: gOpt("g27_echo_cancel"),
-          noiseSuppression: gOpt("g28_noise_supp"),
-          autoGainControl: gOpt("g29_auto_gain")
-        },
-        video: mode === "video"
-      };
-      localStream = await navigator.mediaDevices.getUserMedia(constraints);
+      const constraints = { audio: getCallAudioConstraints(), video: mode === "video" ? getCallVideoConstraints() : false };
+      try { localStream = await navigator.mediaDevices.getUserMedia(constraints); }
+      catch (error) {
+        if (mode !== "video" || !["OverconstrainedError", "ConstraintNotSatisfiedError"].includes(error.name)) throw error;
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: getCallAudioConstraints(), video: { facingMode: { ideal: "user" } } });
+      }
       document.getElementById("local-video").srcObject = localStream;
+      updateCallMediaLayout();
       return localStream;
     }
 
-    function createPeerConnection(callDocId, isCaller) {
-      const pc = new RTCPeerConnection(RTC_CONFIG);
-      const stream = screenStream || localStream;
-      if (stream) {
-        stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+    function getVideoSender(pc = peerConnection) {
+      if (!pc) return null;
+      return pc.getSenders().find((sender) => sender.track?.kind === "video") || pc.getTransceivers().find((item) => item.receiver?.track?.kind === "video")?.sender || null;
+    }
+
+    function updateCallMediaLayout() {
+      const grid = document.getElementById("call-media-grid");
+      const remoteCard = document.getElementById("remote-video-card");
+      const localCard = document.getElementById("local-video-card");
+      if (!grid || !remoteCard || !localCard) return;
+      const showRemote = Boolean(hasRemoteVideoTrack);
+      const showLocal = Boolean(isSharingScreen || localStream?.getVideoTracks().some((track) => track.readyState === "live" && track.enabled));
+      remoteCard.classList.toggle("hidden", !showRemote); remoteCard.classList.toggle("flex", showRemote);
+      localCard.classList.toggle("hidden", !showLocal); localCard.classList.toggle("flex", showLocal);
+      grid.classList.toggle("hidden", !showRemote && !showLocal); grid.classList.toggle("grid", showRemote || showLocal);
+      grid.classList.toggle("local-only", showLocal && !showRemote);
+    }
+
+    async function flushPendingRemoteCandidates(pc) {
+      if (!pc?.remoteDescription || pc.signalingState === "closed") return;
+      const pending = pc._hexachatPendingCandidates || [];
+      pc._hexachatPendingCandidates = [];
+      for (const data of pending) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(data)); }
+        catch (error) { console.warn("Could not apply queued ICE candidate", error); }
       }
+    }
+
+    function createPeerConnection(callDocId, isCaller, mode = "voice") {
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      pc._hexachatPendingCandidates = [];
+      if (localStream) localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+      if (screenStream) screenStream.getTracks().forEach((track) => pc.addTrack(track, screenStream));
+      if (mode === "voice" && !pc.getTransceivers().some((item) => item.receiver?.track?.kind === "video")) pc.addTransceiver("video", { direction: "sendrecv" });
 
       pc.ontrack = (event) => {
-        const [remoteStream] = event.streams;
-        if (remoteStream) {
-          document.getElementById("remote-video").srcObject = remoteStream;
+        const track = event.track;
+        if (track.kind === "audio") {
+          const audio = document.getElementById("remote-audio");
+          if (!remoteAudioStream) remoteAudioStream = new MediaStream();
+          if (!remoteAudioStream.getTracks().some((item) => item.id === track.id)) remoteAudioStream.addTrack(track);
+          audio.srcObject = remoteAudioStream;
+          const playAudio = () => audio.play().then(() => document.getElementById("enable-call-audio").classList.add("hidden")).catch(() => document.getElementById("enable-call-audio").classList.remove("hidden"));
+          track.onunmute = () => { void playAudio(); }; track.onended = () => remoteAudioStream?.removeTrack(track); void playAudio();
+          return;
+        }
+        if (track.kind === "video") {
+          const video = document.getElementById("remote-video");
+          video.srcObject = new MediaStream([track]); video.muted = true;
+          const showVideo = () => { hasRemoteVideoTrack = true; updateCallMediaLayout(); video.play().catch(() => {}); };
+          track.onunmute = showVideo;
+          track.onmute = () => { hasRemoteVideoTrack = false; updateCallMediaLayout(); };
+          track.onended = () => { hasRemoteVideoTrack = false; video.srcObject = null; updateCallMediaLayout(); };
+          if (!track.muted) showVideo();
         }
       };
 
-      const candidatesCol = collection(db, "calls", callDocId, isCaller ? "callerCandidates" : "calleeCandidates");
+      const ownCandidates = collection(db, "calls", callDocId, isCaller ? "callerCandidates" : "calleeCandidates");
       pc.onicecandidate = async (event) => {
-        if (event.candidate) {
-          await addDoc(candidatesCol, event.candidate.toJSON()).catch(() => {});
+        if (!event.candidate) return;
+        try { await addDoc(ownCandidates, event.candidate.toJSON()); }
+        catch (error) {
+          console.error("ICE candidate write failed", error);
+          if (!callConnectionWarningShown) { callConnectionWarningShown = true; showToast("Zəng siqnalları göndərilmədi. Firestore calls qaydalarını yoxla."); }
+        }
+      };
+      pc.onicecandidateerror = (event) => console.warn("ICE server error", event.errorCode, event.errorText);
+      pc.onconnectionstatechange = () => {
+        if (peerConnection !== pc) return;
+        const state = pc.connectionState || pc.iceConnectionState;
+        const label = document.getElementById("call-status-label");
+        if (state === "connected" || state === "completed") { label.textContent = "Canlı zəng • bağlantı quruldu"; callConnectionWarningShown = false; }
+        else if (state === "connecting" || state === "checking") label.textContent = "Bağlantı qurulur…";
+        else if (state === "disconnected") label.textContent = "Əlaqə yenidən qurulur…";
+        else if (state === "failed") {
+          label.textContent = "Bağlantı qurulmadı";
+          if (!callConnectionWarningShown) { callConnectionWarningShown = true; showToast("Şəbəkələrarası zəng üçün TURN server və Firestore signaling qaydalarını yoxla."); }
         }
       };
 
-      const remoteCandidatesCol = collection(db, "calls", callDocId, isCaller ? "calleeCandidates" : "callerCandidates");
-      onSnapshot(remoteCandidatesCol, (snap) => {
-        snap.docChanges().forEach(async (change) => {
-          if (change.type === "added") {
-            try {
-              await pc.addIceCandidate(new RTCIceCandidate(change.doc.data()));
-            } catch (e) {}
-          }
-        });
+      const remoteCandidates = collection(db, "calls", callDocId, isCaller ? "calleeCandidates" : "callerCandidates");
+      if (unsubscribeIceCandidates) unsubscribeIceCandidates();
+      unsubscribeIceCandidates = onSnapshot(remoteCandidates, async (snapshot) => {
+        for (const change of snapshot.docChanges()) {
+          if (change.type !== "added") continue;
+          const data = change.doc.data();
+          if (!pc.remoteDescription) { pc._hexachatPendingCandidates.push(data); continue; }
+          try { await pc.addIceCandidate(new RTCIceCandidate(data)); }
+          catch (error) { console.warn("Remote ICE candidate failed", error); }
+        }
+      }, (error) => {
+        console.error("ICE signaling listener failed", error);
+        if (!callConnectionWarningShown) { callConnectionWarningShown = true; showToast("Zəng siqnalları oxunmadı. Firestore calls qaydalarını yoxla."); }
       });
-
       return pc;
     }
 
@@ -1974,6 +2196,7 @@
       document.getElementById("call-stage").classList.remove("hidden");
       document.getElementById("call-stage").classList.add("flex");
       document.getElementById("call-status-label").textContent = label;
+      updateCallMediaLayout();
       callSeconds = 0;
       clearInterval(callTimerInterval);
       callTimerInterval = setInterval(() => {
@@ -2010,7 +2233,7 @@
           createdAt: Date.now()
         });
         activeCallDocId = callRef.id;
-        peerConnection = createPeerConnection(activeCallDocId, true);
+        peerConnection = createPeerConnection(activeCallDocId, true, mode);
 
         const offer = await peerConnection.createOffer();
         await peerConnection.setLocalDescription(offer);
@@ -2023,7 +2246,8 @@
           if (!data) return;
           if (data.answer && peerConnection && !peerConnection.currentRemoteDescription) {
             await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-            document.getElementById("call-status-label").textContent = `${targetName} • Live`;
+            await flushPendingRemoteCandidates(peerConnection);
+            document.getElementById("call-status-label").textContent = `${targetName} • Bağlanır…`;
           }
           if (data.status === "ended" || data.status === "declined") {
             cleanupCallUIOnly();
@@ -2044,10 +2268,11 @@
       try {
         activeCallDocId = callObj.id;
         await setupLocalMedia(callObj.mode || "voice");
-        peerConnection = createPeerConnection(activeCallDocId, false);
+        peerConnection = createPeerConnection(activeCallDocId, false, callObj.mode || "voice");
 
         const callRef = doc(db, "calls", activeCallDocId);
         await peerConnection.setRemoteDescription(new RTCSessionDescription(callObj.offer));
+        await flushPendingRemoteCandidates(peerConnection);
         const answer = await peerConnection.createAnswer();
         await peerConnection.setLocalDescription(answer);
         await updateDoc(callRef, {
@@ -2075,67 +2300,86 @@
       document.getElementById("incoming-call-banner").classList.remove("flex");
     };
 
+    window.enableCallAudio = async () => {
+      const audio = document.getElementById("remote-audio");
+      try { await audio.play(); document.getElementById("enable-call-audio").classList.add("hidden"); }
+      catch { showToast("Brauzerin səs icazəsini yoxla."); }
+    };
+
     window.toggleCallMic = () => {
       micMuted = !micMuted;
-      const activeStream = screenStream || localStream;
-      if (activeStream) {
-        activeStream.getAudioTracks().forEach((tr) => { tr.enabled = !micMuted; });
-      }
-      showToast(micMuted ? "Mic Off" : "Mic On");
+      localStream?.getAudioTracks().forEach((track) => { track.enabled = !micMuted; });
+      const button = document.getElementById("toggle-mic-btn");
+      button.classList.toggle("bg-rose-600", micMuted); button.setAttribute("aria-pressed", String(micMuted));
+      showToast(micMuted ? "Mikrofon söndürüldü" : "Mikrofon açıldı");
     };
 
     window.toggleCallCamera = async () => {
-      camOff = !camOff;
-      if (localStream) {
-        localStream.getVideoTracks().forEach((tr) => { tr.enabled = !camOff; });
-      }
-      showToast(camOff ? "Cam Off" : "Cam On");
+      if (isSharingScreen) { showToast("Əvvəl ekran paylaşımını dayandır."); return; }
+      try {
+        ensureCallMediaSupport();
+        let track = localStream?.getVideoTracks().find((item) => item.readyState === "live");
+        if (!track) {
+          const camera = await navigator.mediaDevices.getUserMedia({ audio: false, video: getCallVideoConstraints() });
+          track = camera.getVideoTracks()[0];
+          if (!localStream) localStream = new MediaStream();
+          localStream.addTrack(track);
+          const sender = getVideoSender();
+          if (sender) await sender.replaceTrack(track);
+          else if (peerConnection) peerConnection.addTrack(track, localStream);
+          document.getElementById("local-video").srcObject = localStream;
+          camOff = false;
+        } else {
+          camOff = !camOff; track.enabled = !camOff;
+        }
+        document.getElementById("toggle-cam-btn").setAttribute("aria-pressed", String(camOff));
+        updateCallMediaLayout(); showToast(camOff ? "Kamera söndürüldü" : "Kamera açıldı");
+      } catch (error) { showToast(error.message || "Kamera icazəsi alınmadı."); }
     };
+
+    async function startScreenCaptureInternal() {
+      ensureCallMediaSupport();
+      if (!navigator.mediaDevices.getDisplayMedia) throw new Error("Bu brauzerdə ekran paylaşımı dəstəklənmir.");
+      const display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 30 } }, audio: Boolean(gOpt("g30_screen_audio")) });
+      const videoTrack = display.getVideoTracks()[0];
+      if (!videoTrack) { display.getTracks().forEach((track) => track.stop()); throw new Error("Ekran paylaşımı video axını yaratmadı."); }
+      screenStream = display; isSharingScreen = true;
+      document.getElementById("local-video").srcObject = screenStream;
+      if (peerConnection) {
+        const sender = getVideoSender(peerConnection);
+        if (sender) await sender.replaceTrack(videoTrack); else peerConnection.addTrack(videoTrack, screenStream);
+      }
+      videoTrack.onended = () => { void stopScreenShareTrack(); };
+      updateCallMediaLayout();
+    }
 
     window.toggleScreenShare = async () => {
       try {
-        if (!isSharingScreen) {
-          const disp = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: gOpt("g30_screen_audio") });
-          screenStream = disp;
-          isSharingScreen = true;
-          document.getElementById("local-video").srcObject = screenStream;
-
-          if (peerConnection) {
-            const videoTrack = screenStream.getVideoTracks()[0];
-            const sender = peerConnection.getSenders().find((s) => s.track && s.track.kind === "video");
-            if (sender && videoTrack) sender.replaceTrack(videoTrack);
-          }
-
-          disp.getVideoTracks()[0].onended = () => {
-            stopScreenShareTrack();
-          };
-          showToast(t("screenShare"));
-        } else {
-          stopScreenShareTrack();
+        if (isSharingScreen) { await stopScreenShareTrack(); showToast("Ekran paylaşımı dayandırıldı"); return; }
+        if (!peerConnection && currentRoom?.type === "dm" && currentRoom.peerUid) {
+          await startDirectCall(currentRoom.peerUid, currentRoom.title, "screen"); return;
         }
-      } catch (e) {
-        showToast(e.message || "Screen share cancelled");
-      }
+        if (!peerConnection) { showToast("Ekran paylaşımı üçün şəxsi zəng başladın."); return; }
+        await startScreenCaptureInternal(); showToast("Ekran paylaşılır");
+      } catch (error) { showToast(error.message || "Ekran paylaşımı başlamadı."); }
     };
 
-    function stopScreenShareTrack() {
+    async function stopScreenShareTrack() {
       isSharingScreen = false;
-      if (screenStream) {
-        screenStream.getTracks().forEach((tr) => tr.stop());
-        screenStream = null;
-      }
-      document.getElementById("local-video").srcObject = localStream;
-      if (peerConnection && localStream) {
-        const camTrack = localStream.getVideoTracks()[0] || null;
-        const sender = peerConnection.getSenders().find((s) => s.track && s.track.kind === "video");
-        if (sender) sender.replaceTrack(camTrack);
-      }
+      if (screenStream) { screenStream.getTracks().forEach((track) => track.stop()); screenStream = null; }
+      const cameraTrack = localStream?.getVideoTracks().find((track) => track.readyState === "live") || null;
+      document.getElementById("local-video").srcObject = cameraTrack ? localStream : null;
+      const sender = getVideoSender();
+      if (sender) { try { await sender.replaceTrack(cameraTrack); } catch (error) { console.warn("Camera track restore failed", error); } }
+      updateCallMediaLayout();
     }
 
     function cleanupCallUIOnly() {
       clearInterval(callTimerInterval);
       if (unsubscribeCallDoc) unsubscribeCallDoc();
       unsubscribeCallDoc = null;
+      if (unsubscribeIceCandidates) unsubscribeIceCandidates();
+      unsubscribeIceCandidates = null;
       if (peerConnection) {
         peerConnection.close();
         peerConnection = null;
@@ -2149,11 +2393,19 @@
         screenStream = null;
       }
       isSharingScreen = false;
+      hasRemoteVideoTrack = false;
+      remoteAudioStream = null;
+      callConnectionWarningShown = false;
       micMuted = false;
       camOff = false;
       activeCallDocId = null;
       document.getElementById("local-video").srcObject = null;
       document.getElementById("remote-video").srcObject = null;
+      const remoteAudio = document.getElementById("remote-audio");
+      remoteAudio.pause();
+      remoteAudio.srcObject = null;
+      document.getElementById("enable-call-audio").classList.add("hidden");
+      updateCallMediaLayout();
       document.getElementById("call-stage").classList.add("hidden");
       document.getElementById("call-stage").classList.remove("flex");
     }
@@ -2168,14 +2420,27 @@
     // ================= STATUSLAR =================
     window.openStatusCreator = () => {
       pendingStatusImage = "";
+      pendingStatusVideoFile = null;
+      if (pendingStatusVideoObjectUrl) URL.revokeObjectURL(pendingStatusVideoObjectUrl);
+      pendingStatusVideoObjectUrl = "";
       document.getElementById("status-text-input").value = "";
+      document.getElementById("status-visibility").value = "contacts";
+      document.getElementById("status-image-file").value = "";
+      document.getElementById("status-video-file").value = "";
       document.getElementById("status-preview-img").classList.add("hidden");
+      const previewVideo = document.getElementById("status-preview-video");
+      previewVideo.pause(); previewVideo.removeAttribute("src"); previewVideo.load(); previewVideo.classList.add("hidden");
       document.getElementById("status-creator-modal").classList.remove("hidden");
     };
 
     window.handleStatusImageSelect = (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      pendingStatusVideoFile = null;
+      if (pendingStatusVideoObjectUrl) URL.revokeObjectURL(pendingStatusVideoObjectUrl);
+      pendingStatusVideoObjectUrl = "";
+      document.getElementById("status-video-file").value = "";
+      document.getElementById("status-preview-video").classList.add("hidden");
       compressImage(file, 600, (base64) => {
         pendingStatusImage = base64;
         const img = document.getElementById("status-preview-img");
@@ -2184,18 +2449,63 @@
       });
     };
 
+    window.handleStatusVideoSelect = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const isMp4 = file.type === "video/mp4" || file.name.toLowerCase().endsWith(".mp4");
+      if (!isMp4 || file.size > 20 * 1024 * 1024) {
+        pendingStatusVideoFile = null;
+        if (pendingStatusVideoObjectUrl) URL.revokeObjectURL(pendingStatusVideoObjectUrl);
+        pendingStatusVideoObjectUrl = "";
+        document.getElementById("status-preview-video").classList.add("hidden");
+        showToast("Status üçün 20 MB-dan kiçik MP4 video seçin.");
+        e.target.value = "";
+        return;
+      }
+      pendingStatusImage = "";
+      pendingStatusVideoFile = file;
+      document.getElementById("status-image-file").value = "";
+      document.getElementById("status-preview-img").classList.add("hidden");
+      const preview = document.getElementById("status-preview-video");
+      if (pendingStatusVideoObjectUrl) URL.revokeObjectURL(pendingStatusVideoObjectUrl);
+      pendingStatusVideoObjectUrl = URL.createObjectURL(file);
+      preview.src = pendingStatusVideoObjectUrl;
+      preview.classList.remove("hidden");
+    };
+
     window.publishStatus = async () => {
+      if (!currentUserData || !firebaseConfigured) return;
       const text = document.getElementById("status-text-input").value.trim();
-      if (!text && !pendingStatusImage) return;
-      await addDoc(collection(db, "statuses"), {
+      if (!text && !pendingStatusImage && !pendingStatusVideoFile) return;
+      const status = {
         uid: currentUserData.uid,
         username: currentUserData.username,
         text,
         image: pendingStatusImage,
+        visibility: document.getElementById("status-visibility").value,
+        mediaType: pendingStatusVideoFile ? "video" : pendingStatusImage ? "image" : "text",
         createdAt: Date.now()
-      });
-      closeModal("status-creator-modal");
-      loadStories();
+      };
+      try {
+        if (pendingStatusVideoFile) {
+          showToast("Status videosu yüklənir…");
+          const safeName = pendingStatusVideoFile.name.replace(/[^a-z0-9._-]/gi, "_");
+          const uploadRef = ref(storage, `statuses/${currentUserData.uid}/${Date.now()}-${safeName}`);
+          const uploaded = await uploadBytes(uploadRef, pendingStatusVideoFile, { contentType: "video/mp4" });
+          status.mediaUrl = await getDownloadURL(uploaded.ref);
+        }
+        await addDoc(collection(db, "statuses"), status);
+        closeModal("status-creator-modal");
+        if (pendingStatusVideoObjectUrl) URL.revokeObjectURL(pendingStatusVideoObjectUrl);
+        pendingStatusVideoObjectUrl = "";
+        pendingStatusVideoFile = null;
+        pendingStatusImage = "";
+        await loadStories();
+        showToast("Status paylaşıldı.");
+      } catch (error) {
+        console.error("Status upload failed", error);
+        showToast("Status göndərilmədi. Firebase Storage icazələrini yoxlayın.");
+      }
     };
 
     async function loadStories() {
@@ -2204,32 +2514,54 @@
       bar.innerHTML = "";
       bar.appendChild(addBtn);
 
-      if (!gOpt("g32_stories_24h")) return;
+      if (!currentUserData || !gOpt("g32_stories_24h")) return;
 
       const cutoff = Date.now() - 24 * 60 * 60 * 1000;
       const snap = await getDocs(collection(db, "statuses"));
+      const contacts = new Set(currentUserData.contacts || []);
+      const blockedUsers = new Set(currentUserData.blockedUsers || []);
+      const statuses = [];
       snap.forEach((docSnap) => {
         const st = docSnap.data();
-        if (st.createdAt < cutoff) return;
-        const showImg = st.image && gOpt("g33_story_previews");
-
+        const createdAt = Number(st.createdAt) || 0;
+        if (createdAt < cutoff) return;
+        const isVisible = !blockedUsers.has(st.uid) && (st.uid === currentUserData.uid || st.visibility === "public" || (st.visibility !== "private" && contacts.has(st.uid)));
+        if (isVisible) statuses.push({ ...st, createdAt });
+      });
+      statuses.sort((a, b) => a.createdAt - b.createdAt);
+      statuses.forEach((st) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "flex flex-col items-center gap-1 shrink-0";
-        btn.innerHTML = `
-          <div class="w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-indigo-500 via-pink-500 to-amber-400">
-            <div class="w-full h-full rounded-full bg-app-card flex items-center justify-center font-bold text-xs overflow-hidden">
-              ${showImg ? `<img src="${st.image}" class="w-full h-full object-cover" />` : st.username.charAt(0).toUpperCase()}
-            </div>
-          </div>
-          <span class="text-[10px] text-app-main max-w-[54px] truncate">${st.username}</span>
-        `;
+        const ring = document.createElement("div");
+        ring.className = "w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-indigo-500 via-pink-500 to-amber-400";
+        const avatar = document.createElement("div");
+        avatar.className = "w-full h-full rounded-full bg-app-card flex items-center justify-center font-bold text-xs overflow-hidden";
+        if (st.image && gOpt("g33_story_previews")) {
+          const img = document.createElement("img"); img.src = st.image; img.alt = ""; img.className = "w-full h-full object-cover"; avatar.appendChild(img);
+        } else if (st.mediaType === "video") {
+          avatar.textContent = "▶";
+        } else {
+          avatar.textContent = (st.username || "?").charAt(0).toUpperCase();
+        }
+        ring.appendChild(avatar);
+        const label = document.createElement("span");
+        label.className = "text-[10px] text-app-main max-w-[54px] truncate";
+        label.textContent = st.username || "İstifadəçi";
+        btn.append(ring, label);
         btn.onclick = () => {
           document.getElementById("viewer-status-user").textContent = st.username;
+          viewedStatusOwnerUid = st.uid;
           document.getElementById("viewer-status-time").textContent = new Date(st.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
           document.getElementById("viewer-status-text").textContent = st.text || "";
           const vImg = document.getElementById("viewer-status-img");
-          if (st.image) {
+          const vVideo = document.getElementById("viewer-status-video");
+          vVideo.pause(); vVideo.removeAttribute("src"); vVideo.load(); vVideo.classList.add("hidden");
+          if (st.mediaType === "video" && st.mediaUrl) {
+            vImg.classList.add("hidden");
+            vVideo.src = st.mediaUrl;
+            vVideo.classList.remove("hidden");
+          } else if (st.image) {
             vImg.src = st.image;
             vImg.classList.remove("hidden");
           } else {
@@ -2241,17 +2573,35 @@
       });
     }
 
-    // ================= SUNUCU / TOPLULUQ / QRUP (DİSCORD İLHAMLI 40 AYAR) =================
-    window.switchRailMode = () => {
-      activeServer = null;
-      document.getElementById("rail-dm-btn").classList.add("active-rail");
-      document.querySelectorAll(".server-rail-item").forEach((el) => el.classList.remove("active-rail"));
-      document.getElementById("sidebar-title").textContent = "HexaChat";
-      document.getElementById("dm-sidebar-content").classList.remove("hidden");
-      document.getElementById("server-sidebar-content").classList.add("hidden");
+    window.openStatusOwnerProfile = () => {
+      if (!viewedStatusOwnerUid) return;
+      closeModal("status-viewer-modal");
+      openProfileView(viewedStatusOwnerUid);
     };
 
-    window.openCreateHubModal = () => document.getElementById("create-hub-modal").classList.remove("hidden");
+    // ================= SUNUCU / TOPLULUQ / QRUP (DİSCORD İLHAMLI 40 AYAR) =================
+    window.switchRailMode = (mode = "dm") => {
+      activeServer = null;
+      const exploring = mode === "explore";
+      document.getElementById("rail-dm-btn").classList.toggle("active-rail", !exploring);
+      document.getElementById("rail-explore-btn").classList.toggle("active-rail", exploring);
+      document.querySelectorAll(".server-rail-item").forEach((el) => el.classList.remove("active-rail"));
+      document.getElementById("sidebar-title").textContent = exploring ? "Kəşf et" : "HexaChat";
+      document.getElementById("dm-sidebar-content").classList.toggle("hidden", exploring);
+      document.getElementById("server-sidebar-content").classList.add("hidden");
+      document.getElementById("explore-sidebar-content").classList.toggle("hidden", !exploring);
+      document.getElementById("explore-sidebar-content").classList.toggle("flex", exploring);
+      if (exploring) document.body.classList.remove("mobile-chat-open");
+    };
+
+    window.openCreateHubModal = () => {
+      window.syncDiscoverability();
+      document.getElementById("create-hub-modal").classList.remove("hidden");
+    };
+
+    window.syncDiscoverability = () => {
+      document.getElementById("hub-public-listing").checked = document.getElementById("hub-type-select").value === "community";
+    };
 
     window.createServerOrCommunity = async () => {
       const type = document.getElementById("hub-type-select").value;
@@ -2268,13 +2618,20 @@
         ownerId: currentUserData.uid,
         members: [currentUserData.uid],
         channels: ["general", "announcements", "media"],
-        communitySettings40: default40
+        communitySettings40: default40,
+        publicListing: document.getElementById("hub-public-listing").checked
       });
 
       await updateDoc(doc(db, "users", currentUserData.uid), { servers: arrayUnion(serverRef.id) });
+      currentUserData.servers = [...new Set([...(currentUserData.servers || []), serverRef.id])];
       document.getElementById("hub-name-input").value = "";
       document.getElementById("hub-desc-input").value = "";
       closeModal("create-hub-modal");
+      await loadServersRail();
+      showToast(document.getElementById("hub-public-listing").checked ? "Kəşf bölməsində göstəriləcək." : "Sunucu yaradıldı.");
+      if (document.getElementById("explore-sidebar-content").classList.contains("flex")) await window.loadExploreCatalog(type);
+      await loadServersRail();
+      if (document.getElementById("explore-sidebar-content").classList.contains("flex")) await loadExploreCatalog(type);
     };
 
     window.joinServerByCode = async () => {
@@ -2321,6 +2678,7 @@
     function selectServer(srv, btnEl) {
       activeServer = srv;
       document.getElementById("rail-dm-btn").classList.remove("active-rail");
+      document.getElementById("rail-explore-btn").classList.remove("active-rail");
       document.querySelectorAll(".server-rail-item").forEach((el) => el.classList.remove("active-rail"));
       if (btnEl) btnEl.classList.add("active-rail");
 
@@ -2331,6 +2689,8 @@
 
       document.getElementById("dm-sidebar-content").classList.add("hidden");
       document.getElementById("server-sidebar-content").classList.remove("hidden");
+      document.getElementById("explore-sidebar-content").classList.add("hidden");
+      document.getElementById("explore-sidebar-content").classList.remove("flex");
       renderServerChannels();
     }
 
@@ -2587,37 +2947,78 @@
       }
     };
 
-    window.openCommunityExplorer = async () => {
-      document.getElementById("explorer-modal").classList.remove("hidden");
-      const list = document.getElementById("public-communities-list");
-      list.innerHTML = `<p class="text-xs text-app-muted text-center py-6">...</p>`;
+    window.openCommunityExplorer = () => {
+      window.switchRailMode("explore");
+      window.loadExploreCatalog("community");
+    };
 
-      const q = query(collection(db, "servers"), where("type", "==", "community"));
-      const snap = await getDocs(q);
-      list.innerHTML = "";
+    window.loadExploreCatalog = async (kind = "community") => {
+      if (!currentUserData) return;
+      const list = document.getElementById("explore-list");
+      const communityTab = document.getElementById("explore-tab-communities");
+      const serverTab = document.getElementById("explore-tab-servers");
+      const activeClass = "py-2 rounded-lg bg-app-accent text-white text-[11px] font-semibold";
+      const inactiveClass = "py-2 rounded-lg text-app-muted hover:text-app-main text-[11px] font-semibold";
+      communityTab.className = kind === "community" ? activeClass : inactiveClass;
+      serverTab.className = kind === "server" ? activeClass : inactiveClass;
+      list.innerHTML = `<p class="text-xs text-app-muted text-center py-6">Yüklənir…</p>`;
 
-      snap.forEach((docSnap) => {
-        const c = docSnap.data();
-        const isJoined = (currentUserData.servers || []).includes(docSnap.id);
-        const card = document.createElement("div");
-        card.className = "p-3.5 rounded-2xl bg-app-input border border-app flex items-center justify-between gap-3";
-        card.innerHTML = `
-          <div class="min-w-0">
-            <div class="font-bold text-sm truncate">${c.name}</div>
-            <p class="text-xs text-app-muted truncate">${c.desc}</p>
-            <span class="text-[10px] font-mono text-app-accent">${c.members?.length || 1} • ${c.code}</span>
-          </div>
-          <button type="button" class="px-3.5 py-1.5 rounded-xl bg-app-accent text-white text-xs font-semibold shrink-0">${t("join")}</button>
-        `;
-        card.querySelector("button").onclick = async () => {
-          if (!isJoined) {
-            await updateDoc(doc(db, "servers", docSnap.id), { members: arrayUnion(currentUserData.uid) });
-            await updateDoc(doc(db, "users", currentUserData.uid), { servers: arrayUnion(docSnap.id) });
-          }
-          closeModal("explorer-modal");
-        };
-        list.appendChild(card);
-      });
+      try {
+        const snap = await getDocs(collection(db, "servers"));
+        const visible = snap.docs
+          .map((item) => ({ id: item.id, ...item.data() }))
+          .filter((item) => item.type === kind && (item.publicListing === true || (kind === "community" && item.publicListing === undefined)));
+        list.innerHTML = "";
+        if (!visible.length) {
+          const empty = document.createElement("p");
+          empty.className = "text-xs text-app-muted text-center py-6";
+          empty.textContent = kind === "community" ? "Hələ açıq topluluq yoxdur." : "Hələ kəşfə açıq sunucu yoxdur.";
+          list.appendChild(empty);
+          return;
+        }
+
+        visible.sort((a, b) => (b.members?.length || 0) - (a.members?.length || 0));
+        visible.forEach((community) => {
+          const isJoined = (currentUserData.servers || []).includes(community.id);
+          const card = document.createElement("div");
+          card.className = "p-3.5 rounded-2xl bg-app-input border border-app flex items-center justify-between gap-3";
+          const copy = document.createElement("div");
+          copy.className = "min-w-0";
+          const title = document.createElement("div");
+          title.className = "font-bold text-sm truncate";
+          title.textContent = community.name || "Adsız topluluq";
+          const description = document.createElement("p");
+          description.className = "text-xs text-app-muted truncate";
+          description.textContent = community.desc || "";
+          const count = document.createElement("span");
+          count.className = "text-[10px] font-mono text-app-accent";
+          count.textContent = `${community.members?.length || 1} üzv • ${community.code || ""}`;
+          copy.append(title, description, count);
+          const join = document.createElement("button");
+          join.type = "button";
+          join.className = "px-3.5 py-1.5 rounded-xl bg-app-accent text-white text-xs font-semibold shrink-0";
+          join.textContent = isJoined ? "Üzvsən" : t("join");
+          join.disabled = isJoined;
+          join.onclick = async () => {
+            try {
+              await updateDoc(doc(db, "servers", community.id), { members: arrayUnion(currentUserData.uid) });
+              await updateDoc(doc(db, "users", currentUserData.uid), { servers: arrayUnion(community.id) });
+              currentUserData.servers = [...new Set([...(currentUserData.servers || []), community.id])];
+              await loadServersRail();
+              await window.loadExploreCatalog(kind);
+              showToast("Topluluğa qoşuldunuz.");
+            } catch (error) {
+              console.error("Community join failed", error);
+              showToast("Qoşulmaq mümkün olmadı.");
+            }
+          };
+          card.append(copy, join);
+          list.appendChild(card);
+        });
+      } catch (error) {
+        console.error("Explore catalog load failed", error);
+        list.innerHTML = `<p class="text-xs text-rose-400 text-center py-6">Siyahı yüklənmədi. Firebase oxu icazələrini yoxlayın.</p>`;
+      }
     };
 
     // ================= QRUPLAR =================
@@ -2701,9 +3102,13 @@
     async function loadContacts() {
       const listEl = document.getElementById("contacts-list");
       const countEl = document.getElementById("contacts-count");
-      const contactUids = currentUserData.contacts || [];
+      const blockedUsers = new Set(currentUserData.blockedUsers || []);
+      const contactUids = (currentUserData.contacts || []).filter((uid) => !blockedUsers.has(uid));
       countEl.textContent = contactUids.length;
-      if (contactUids.length === 0) return;
+      if (contactUids.length === 0) {
+        listEl.innerHTML = `<div class="text-center p-5"><p class="text-xs text-app-muted leading-relaxed">Hələ söhbət yoxdur. Yuxarıda dostun #ID kodunu yazın.</p></div>`;
+        return;
+      }
 
       const fragment = document.createDocumentFragment();
       for (const uid of contactUids) {
@@ -2769,7 +3174,9 @@
       if (snap.empty) return;
 
       const peer = snap.docs[0].data();
+      if ((currentUserData.blockedUsers || []).includes(peer.uid)) { showToast("Bu istifadəçi bloklanıb. Əvvəl profilindən blokdan çıxarın."); return; }
       await updateDoc(doc(db, "users", currentUserData.uid), { contacts: arrayUnion(peer.uid) });
+      currentUserData.contacts = [...new Set([...(currentUserData.contacts || []), peer.uid])];
       document.getElementById("search-id-input").value = "";
 
       const roomId = [currentUserData.customId, peer.customId].sort().join("_");
@@ -2786,6 +3193,10 @@
 
     // ================= OTAQ AÇMA & MESAJLAR =================
     function openRoom(room) {
+      if (room.type === "dm" && room.peerUid && (currentUserData?.blockedUsers || []).includes(room.peerUid)) {
+        showToast("Bu istifadəçi bloklanıb.");
+        return;
+      }
       currentRoom = room;
       clearReply();
       markRoomAsRead(room.id);
@@ -2874,7 +3285,16 @@
             bubble.appendChild(rep);
           }
 
-          if (m.type === "image") {
+          if (m.type === "audio" && m.audioDataUrl) {
+            const wrap = document.createElement("div");
+            wrap.className = "flex flex-col gap-1.5 min-w-0 w-full max-w-full";
+            const title = document.createElement("div");
+            title.className = "flex items-center justify-between gap-2 text-[11px] font-semibold";
+            title.innerHTML = `<span>🎙 Səsli mesaj</span><span class="font-mono opacity-85">${m.duration || ""}</span>`;
+            const audio = document.createElement("audio");
+            audio.controls = true; audio.preload = "metadata"; audio.src = m.audioDataUrl; audio.className = "voice-note-audio";
+            wrap.append(title, audio); bubble.appendChild(wrap);
+          } else if (m.type === "image") {
             const pic = document.createElement("img");
             pic.src = m.mediaUrl;
             pic.className = "max-h-64 rounded-xl object-contain cursor-pointer";
@@ -2882,12 +3302,31 @@
             bubble.appendChild(pic);
           } else if (m.type === "video") {
             const vidContainer = document.createElement("div");
-            vidContainer.className = "w-64 sm:w-72 rounded-xl overflow-hidden bg-black";
-            const ytMatch = m.mediaUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
+            vidContainer.className = "w-full max-w-sm rounded-xl overflow-hidden bg-black";
+            const mediaUrl = String(m.mediaUrl || "");
+            const ytMatch = mediaUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
             if (ytMatch) {
-              vidContainer.innerHTML = `<iframe class="w-full h-40" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allowfullscreen></iframe>`;
+              const frame = document.createElement("iframe");
+              frame.className = "w-full aspect-video";
+              frame.src = `https://www.youtube.com/embed/${ytMatch[1]}`;
+              frame.title = "YouTube video";
+              frame.allowFullscreen = true;
+              frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+              vidContainer.appendChild(frame);
             } else {
-              vidContainer.innerHTML = `<video src="${m.mediaUrl}" controls class="w-full max-h-52"></video>`;
+              const video = document.createElement("video");
+              video.src = mediaUrl;
+              video.controls = true;
+              video.preload = "metadata";
+              video.playsInline = true;
+              video.className = "w-full max-h-72";
+              vidContainer.appendChild(video);
+            }
+            if (m.text && m.text !== "Video") {
+              const name = document.createElement("div");
+              name.className = "px-2.5 py-1.5 text-[11px] text-white/80 truncate";
+              name.textContent = m.text;
+              vidContainer.appendChild(name);
             }
             bubble.appendChild(vidContainer);
           } else if (m.type === "sticker") {
@@ -2944,6 +3383,10 @@
 
     async function dispatchPayload(payload) {
       if (!currentRoom || !currentUserData) return;
+      if (currentRoom.type === "dm" && (currentUserData.blockedUsers || []).includes(currentRoom.peerUid)) {
+        showToast("Bloklanmış istifadəçiyə mesaj göndərilmədi.");
+        return;
+      }
       await addDoc(collection(db, "chats", currentRoom.id, "messages"), {
         senderId: currentUserData.uid,
         senderName: currentUserData.username,
@@ -2984,14 +3427,127 @@
       });
     };
 
-    window.openVideoModal = () => document.getElementById("video-modal").classList.remove("hidden");
+    function setVoiceNoteRecordingUI(recording) {
+      const bar = document.getElementById("voice-recording-bar");
+      const button = document.getElementById("voice-rec-btn");
+      bar.classList.toggle("hidden", !recording); bar.classList.toggle("flex", recording);
+      button.classList.toggle("bg-rose-600", recording); button.classList.toggle("text-white", recording);
+      document.getElementById("voice-rec-mic-icon").classList.toggle("hidden", recording);
+      document.getElementById("voice-rec-stop-icon").classList.toggle("hidden", !recording);
+      button.setAttribute("aria-label", recording ? "Yazını bitir və göndər" : "Səsli mesaj yaz");
+      button.title = recording ? "Yazını bitir və göndər" : "Səsli mesaj yaz";
+    }
 
-    window.sendVideoLink = async () => {
-      const url = document.getElementById("video-url-input").value.trim();
-      if (!url) return;
-      document.getElementById("video-url-input").value = "";
-      closeModal("video-modal");
-      await dispatchPayload({ type: "video", text: "Video", mediaUrl: url });
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error("Səsli mesaj oxunmadı."));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    window.toggleVoiceNoteRecording = async () => {
+      if (!currentRoom || !currentUserData) { showToast("Əvvəl söhbət seç."); return; }
+      if (voiceNoteRecorder?.state === "recording") { window.stopAndSendVoiceNote(); return; }
+      if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) { showToast("Bu brauzerdə səs yazısı dəstəklənmir."); return; }
+      try {
+        ensureCallMediaSupport();
+        voiceNoteStream = await navigator.mediaDevices.getUserMedia({ audio: getCallAudioConstraints(), video: false });
+        voiceNoteChunks = []; discardVoiceNote = false; voiceNoteRoomId = currentRoom.id; voiceNoteStartedAt = Date.now();
+        const mimeType = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type));
+        const options = { audioBitsPerSecond: 32000 };
+        if (mimeType) options.mimeType = mimeType;
+        const recorder = new MediaRecorder(voiceNoteStream, options);
+        voiceNoteRecorder = recorder;
+        recorder.ondataavailable = (event) => { if (event.data?.size) voiceNoteChunks.push(event.data); };
+        recorder.onerror = (event) => { console.error("Voice note recording failed", event.error); showToast("Səs yazısı zamanı xəta baş verdi."); };
+        recorder.onstop = async () => {
+          clearInterval(voiceNoteTimer); clearTimeout(voiceNoteTimeout); voiceNoteTimer = voiceNoteTimeout = null;
+          setVoiceNoteRecordingUI(false);
+          voiceNoteStream?.getTracks().forEach((track) => track.stop()); voiceNoteStream = null;
+          const chunks = voiceNoteChunks; voiceNoteChunks = [];
+          const seconds = Math.max(1, Math.round((Date.now() - voiceNoteStartedAt) / 1000));
+          const roomId = voiceNoteRoomId; voiceNoteRoomId = null; voiceNoteRecorder = null;
+          if (discardVoiceNote || !chunks.length) { discardVoiceNote = false; return; }
+          if (currentRoom?.id !== roomId) { showToast("Söhbət dəyişdiyi üçün səsli mesaj göndərilmədi."); return; }
+          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+          if (blob.size > 750000) { showToast("Səs yazısı çox böyükdür. Daha qısa yaz."); return; }
+          try {
+            const audioDataUrl = await blobToDataUrl(blob);
+            const duration = formatDuration(seconds);
+            await dispatchPayload({ type: "audio", text: `Səsli mesaj (${duration})`, audioDataUrl, duration });
+          } catch (error) { showToast(error.message || "Səsli mesaj göndərilmədi."); }
+        };
+        recorder.start(250); setVoiceNoteRecordingUI(true);
+        document.getElementById("voice-rec-timer").textContent = "00:00";
+        voiceNoteTimer = setInterval(() => { document.getElementById("voice-rec-timer").textContent = formatDuration(Math.floor((Date.now() - voiceNoteStartedAt) / 1000)); }, 500);
+        voiceNoteTimeout = setTimeout(() => {
+          if (voiceNoteRecorder === recorder && recorder.state === "recording") { showToast("Səs yazısı 60 saniyəyə çatdı və göndərilir."); window.stopAndSendVoiceNote(); }
+        }, 60000);
+      } catch (error) {
+        voiceNoteStream?.getTracks().forEach((track) => track.stop());
+        voiceNoteStream = null; voiceNoteRecorder = null; setVoiceNoteRecordingUI(false);
+        showToast(error.message || "Mikrofon icazəsi alınmadı.");
+      }
+    };
+
+    window.stopAndSendVoiceNote = () => {
+      if (voiceNoteRecorder?.state === "recording") { discardVoiceNote = false; voiceNoteRecorder.stop(); }
+    };
+
+    window.cancelVoiceRecording = () => {
+      discardVoiceNote = true;
+      if (voiceNoteRecorder?.state === "recording") voiceNoteRecorder.stop();
+      else {
+        clearInterval(voiceNoteTimer); clearTimeout(voiceNoteTimeout);
+        voiceNoteStream?.getTracks().forEach((track) => track.stop());
+        voiceNoteStream = null; voiceNoteRecorder = null; voiceNoteChunks = []; voiceNoteRoomId = null;
+        setVoiceNoteRecordingUI(false);
+      }
+    };
+
+    window.openVideoModal = () => {
+      selectedChatVideoFile = null;
+      document.getElementById("chat-video-file").value = "";
+      document.getElementById("selected-video-name").textContent = "";
+      document.getElementById("video-modal").classList.remove("hidden");
+    };
+
+    window.updateSelectedVideoName = (e) => {
+      selectedChatVideoFile = e.target.files?.[0] || null;
+      document.getElementById("selected-video-name").textContent = selectedChatVideoFile?.name || "";
+    };
+
+    window.sendVideoFile = async () => {
+      if (!currentRoom || !currentUserData) { showToast("Əvvəl söhbət seçin."); return; }
+      const file = selectedChatVideoFile;
+      if (!file) { showToast("Göndərmək üçün MP4 video seçin."); return; }
+      const isMp4 = file.type === "video/mp4" || file.name.toLowerCase().endsWith(".mp4");
+      if (!isMp4 || file.size > 25 * 1024 * 1024) { showToast("25 MB-dan kiçik MP4 fayl seçin."); return; }
+
+      const sendButton = document.querySelector('#video-modal button[onclick="sendVideoFile()"]');
+      sendButton.disabled = true;
+      sendButton.textContent = "Yüklənir…";
+      try {
+        const roomKey = currentRoom.id.replace(/[^a-z0-9_-]/gi, "_");
+        const safeName = file.name.replace(/[^a-z0-9._-]/gi, "_");
+        const uploadRef = ref(storage, `chat-videos/${roomKey}/${currentUserData.uid}/${Date.now()}-${safeName}`);
+        const uploaded = await uploadBytes(uploadRef, file, { contentType: "video/mp4" });
+        const mediaUrl = await getDownloadURL(uploaded.ref);
+        await dispatchPayload({ type: "video", text: file.name, mediaUrl, mediaType: "video/mp4" });
+        closeModal("video-modal");
+        selectedChatVideoFile = null;
+        document.getElementById("chat-video-file").value = "";
+        document.getElementById("selected-video-name").textContent = "";
+        showToast("Video göndərildi.");
+      } catch (error) {
+        console.error("Chat video upload failed", error);
+        showToast("Video yüklənmədi. Firebase Storage və fayl icazələrini yoxlayın.");
+      } finally {
+        sendButton.disabled = false;
+        sendButton.textContent = "Videonu göndər";
+      }
     };
 
     function compressImage(file, maxWidth, callback) {
@@ -3110,6 +3666,7 @@
     };
 
     window.logoutUser = async () => {
+      window.cancelVoiceRecording();
       await endActiveCall();
       await setPresence(false);
       stopPresenceHeartbeat();
@@ -3124,3 +3681,4 @@
   </script>
 </body>
 </html>
+
